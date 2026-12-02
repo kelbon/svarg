@@ -1010,7 +1010,7 @@ TEST("generated server") {
   REQUIRE(rsps[6].status == 200);
   REQUIRE(!from_response(rsps[6], item).failed());
   REQUIRE(item.body == "item5/10/all");
-  std::erase_if(rsps[6].headers, [](auto& h) { return h.name() == "x-version"; });
+  rsps[6].headers.erase(rsps[6].headers.find("x-version"));
   item = {};
   item.headers.x_version = 7;
   REQUIRE(!from_response(rsps[6], item).failed());

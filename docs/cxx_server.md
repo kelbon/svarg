@@ -11,13 +11,15 @@ struct my_server : api::server {
                                        hidi::request_context ctx) override {
     api::getItem::response_200 rsp;
     rsp.body = ...;
-    co_return make_response(rsp);
+    co_return make_response(rsp, req.reuse_for_response());
   }
 };
 ```
 
 Обработчик возвращает сырой `http_response`: обычно его строит `make_response` из описанного в спеке
 ответа, но можно вернуть что угодно. Ответ потоковым медиа типом отправляется через `ctx.stream_response`
+
+`make_response(rsp, req.reuse_for_response())` - оптимизация. Делает ровно то же, что и `make_response(rsp)`, но оптимальнее
 
 JSON тела пишется `svarg::to_json_raw` без проверки по схеме, валидация отправляемого только в дебаге
 

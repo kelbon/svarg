@@ -226,7 +226,7 @@ std::string renderer::render_instantiations(const ir::operation& op, bool is_ext
     if (!(rsp.bodies && rsp.bodies->size() == 1 && is_stream_body(*rsp.bodies->begin())))
       r += std::format(
           "{0}template ::hidi::http_response svarg::cxx_support::make_response<{1}>(const {1}&, "
-          "const ::svarg::content_type_params&);\n",
+          "::hidi::http_response, const ::svarg::content_type_params&);\n",
           ext, t);
     r += std::format(
         "{0}template ::svarg::error_code svarg::cxx_support::from_response<{1}>(const "

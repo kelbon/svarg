@@ -84,16 +84,14 @@ struct stream_body {
 // тело медиа типа `MediaType`. `params` - параметры хедера content-type, кодек может их дополнить
 // (boundary у multipart)
 template <constexpr_string MediaType, typename T>
-[[nodiscard]] http_body_bytes serialize_body(const T& body, content_type_params& params) {
+void serialize_body(const T& body, content_type_params& params, http_body_bytes& out) {
   if constexpr (std::is_same_v<T, stream_body>) {
     throw serialize_error(
         "body of media type `{}` is a stream: send it by ctx.stream_response(rsp.status, "
         "make_response_headers(rsp), body)",
         MediaType.str());
   } else {
-    http_body_bytes bytes;
-    codec_for<MediaType>::serialize(body, MediaType.str(), params, bytes);
-    return bytes;
+    codec_for<MediaType>::serialize(body, MediaType.str(), params, out);
   }
 }
 

@@ -166,7 +166,7 @@ template <svarg::cxx_support::an_operation Op>
 struct svarg::cxx_support::operation_hooks<Op> {
   static void before_send(const Op& op, hidi::http_request& req) {
     if (!op.headers.authorization && test_codecs::current_token)
-      req.headers.emplace_back("authorization", "Bearer " + *test_codecs::current_token);
+      req.headers.push_back("authorization", "Bearer " + *test_codecs::current_token);
   }
   static dd::task<hidi::http_response> do_handle_request(Op& op, hidi::http_request& req, auto& server,
                                                          hidi::request_context& ctx) {

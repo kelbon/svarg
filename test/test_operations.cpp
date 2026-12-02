@@ -255,7 +255,7 @@ TEST("response") {
 
   bad = raw;
   bad.body.clear();  // обязательное тело
-  std::erase_if(bad.headers, [](auto& h) { return h.name() == "content-type"; });
+  bad.headers.erase(bad.headers.find("content-type"));
   REQUIRE(from_response(bad, out).failed());
 }
 

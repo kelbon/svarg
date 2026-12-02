@@ -139,8 +139,8 @@ void serialize_headers_of(T&& v, http_headers_t& out) {
   if constexpr (has_header_params<std::decay_t<T>>) {
     FOR_EACH_FIELD_INDEX_OF(headers_t<T>) {
       if (is_field_present<I>(v.headers))
-        out.emplace_back(std::string(get_field_name<I, headers_t<T>>()),
-                         serialize_param_field<param_location_e::header, I>(v.headers));
+        out.push_back(get_field_name<I, headers_t<T>>(),
+                      serialize_param_field<param_location_e::header, I>(v.headers));
     };
   }
 }
@@ -180,15 +180,18 @@ void visit_body(const T& x, Vtor&& vtor) {
   }
 }
 
-// вызывает `out(content_type_header_value, bytes)`, если тело присутствует
+// если тело присутствует, дописывает его в `body` и возвращает content-type, иначе пустую строку
 template <typename T>
-void serialize_body_of(const T& x, const content_type_params& ctparams, auto&& out) {
+[[nodiscard]] std::string serialize_body_of(const T& x, const content_type_params& ctparams,
+                                            http_body_bytes& body) {
+  std::string content_type;
   visit_body(x, [&]<constexpr_string MediaType>(const auto& value) {
     // кодек может дополнить параметры хедера (boundary у multipart)
     content_type_params params = ctparams;
-    http_body_bytes bytes = serialize_body<MediaType>(value, params);
-    out(media_type_to_hdr_value(MediaType.str(), params), std::move(bytes));
+    serialize_body<MediaType>(value, params, body);
+    content_type = media_type_to_hdr_value(MediaType.str(), params);
   });
+  return content_type;
 }
 
 // пустые content type и данные означают отсутствие тела
@@ -278,14 +281,11 @@ http_request make_request(const Op& op, const content_type_params& ctparams = {}
       }
     };
     if (!cookie_header.empty())
-      req.headers.emplace_back(std::string(cookie_hdr), std::move(cookie_header));
+      req.headers.push_back_lowercase(cookie_hdr, std::move(cookie_header));
   }
 
   if constexpr (has_body<Op>) {
-    noexport::serialize_body_of(op, ctparams, [&](std::string ct, http_body_bytes data) {
-      req.body.content_type = std::move(ct);
-      req.body.data = std::move(data);
-    });
+    req.body.content_type = noexport::serialize_body_of(op, ctparams, req.body.data);
   }
 
   before_send(op, req);
@@ -449,30 +449,37 @@ template <a_response R>
         throw serialize_error("body of media type `{}` is not a stream: send it by make_response(rsp)",
                               MediaType.str());
       else
-        headers.emplace_back(std::string(content_type_hdr), std::string(MediaType.str()));
+        headers.push_back_lowercase(content_type_hdr, MediaType.str());
     });
   }
   return headers;
 }
 
+// использует blank только как заготовку (оптимизация)
 template <a_response R>
-[[nodiscard]] http_response make_response(const R& rsp, const content_type_params& ctparams = {}) {
+[[nodiscard]] http_response make_response(const R& rsp, http_response blank,
+                                          const content_type_params& ctparams = {}) {
   static_assert(
       !is_stream_only_response<R>,
       "response body is a stream: return ctx.stream_response(rsp.status, make_response_headers(rsp), "
       "body)");
-  http_response rawrsp;
   assert(rsp.status != 0);  // unset
-  rawrsp.status = rsp.status;
-  serialize_headers_of(rsp, rawrsp.headers);
+  blank.status = rsp.status;
+  blank.headers.clear();
+  blank.body.clear();
+  serialize_headers_of(rsp, blank.headers);
 
   if constexpr (has_body<R>) {
-    noexport::serialize_body_of(rsp, ctparams, [&](std::string ct, http_body_bytes data) {
-      rawrsp.headers.emplace_back(std::string(content_type_hdr), std::move(ct));
-      rawrsp.body = std::move(data);
-    });
+    std::string ct = noexport::serialize_body_of(rsp, ctparams, blank.body);
+    if (!ct.empty())
+      blank.headers.push_back_lowercase(content_type_hdr, std::move(ct));
   }
-  return rawrsp;
+  return blank;
+}
+
+template <a_response R>
+[[nodiscard]] http_response make_response(const R& rsp, const content_type_params& ctparams = {}) {
+  return make_response(rsp, http_response{}, ctparams);
 }
 
 [[nodiscard]] inline http_response bad_request_response(const error_code& ec) {
@@ -482,7 +489,7 @@ template <a_response R>
       {"status", 400},
       {"detail", ec.message()},
   });
-  rsp.headers.emplace_back(std::string(content_type_hdr), "application/problem+json");
+  rsp.headers.push_back_lowercase(content_type_hdr, "application/problem+json");
   rsp.body.assign(body.begin(), body.end());
   return rsp;
 }
@@ -731,7 +738,7 @@ dd::task<operation_result<Op>, Ctx> receive_response(any_client& client, http_re
   bool body_parsed = false;  // тело уже разобрано в result
   auto on_header = [&](std::string_view name, std::string_view value) {
     // трейлеры и промежуточные ответы могут примешаться, можно обработать в мидлваре
-    rsp.headers.emplace_back(std::string(name), std::string(value));
+    rsp.headers.push_back(name, value);
   };
   // DATA приходит после HEADERS: статус и content-type уже известны
   auto on_data_part = [&](std::span<const hidi::byte_t> part, bool last) {
