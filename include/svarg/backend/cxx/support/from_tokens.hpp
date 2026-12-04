@@ -14,7 +14,7 @@
 #include <bitset>
 #include <format>
 
-namespace svarg::cxx_support {
+namespace svarg::cxx {
 
 template <>
 struct from_tokens<boolean> {
@@ -472,4 +472,4 @@ struct from_tokens<T> {
   }
 };
 
-}  // namespace svarg::cxx_support
+}  // namespace svarg::cxx

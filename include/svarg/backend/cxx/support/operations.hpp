@@ -19,7 +19,7 @@
 
 #include <hidi/http_base.hpp>
 
-namespace svarg::cxx_support {
+namespace svarg::cxx {
 
 template <an_operation Op>
 constexpr http_method_e get_operation_method() {
@@ -790,4 +790,4 @@ template <an_operation Op, typename Ctx = dd::null_context>
   return noexport::receive_response<Op, Ctx>(client, std::move(req), on_part, deadline);
 }
 
-}  // namespace svarg::cxx_support
+}  // namespace svarg::cxx

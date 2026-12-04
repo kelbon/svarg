@@ -9,7 +9,7 @@
 #include "svarg/errors.hpp"
 #include "svarg/utils/path_tools.hpp"
 
-namespace svarg::cxx_support {
+namespace svarg::cxx {
 
 // ROUTE_TRIE
 
@@ -172,4 +172,4 @@ std::optional<router::id_t> router::find(hidi::http_method_e method, std::string
   return templates[m].find(path);
 }
 
-}  // namespace svarg::cxx_support
+}  // namespace svarg::cxx

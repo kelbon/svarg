@@ -19,7 +19,7 @@
 
 // тела запросов и ответов: кодек выбирается по медиа типу тела (codec.hpp)
 
-namespace svarg::cxx_support {
+namespace svarg::cxx {
 
 // application/x-www-form-urlencoded: объект, поле кодируется кодеком своего медиа типа
 // (encoding.contentType), по умолчанию как параметр query (без JSON кавычек), если это простое значение,
@@ -107,4 +107,4 @@ template <constexpr_string MediaType, typename T>
     return codec_for<MediaType>::parse(content_type, data, out);
 }
 
-}  // namespace svarg::cxx_support
+}  // namespace svarg::cxx

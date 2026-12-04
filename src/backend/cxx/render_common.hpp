@@ -21,20 +21,18 @@
 
 namespace svarg::cxx {
 
-using cxx_support::special_field_name;
-
 // используется для опциональных полей
 inline constexpr std::string_view optional_str = "std::optional";
 inline constexpr std::string_view variant_str = "std::variant";
 // используется также как optional, но когда поля рекурсивные (т.е. нельзя сделать optional)
 inline constexpr std::string_view box_str = "::metel::box";
 // название шаблона куда подставлять аргументы allOf
-inline constexpr std::string_view allof_str = "::svarg::cxx_support::allof";
-inline constexpr std::string_view anyof_str = "::svarg::cxx_support::anyof";
-inline constexpr std::string_view oneof_str = "::svarg::cxx_support::oneof";
-inline constexpr std::string_view array_str = "::svarg::cxx_support::arrayof";
+inline constexpr std::string_view allof_str = "::svarg::cxx::allof";
+inline constexpr std::string_view anyof_str = "::svarg::cxx::anyof";
+inline constexpr std::string_view oneof_str = "::svarg::cxx::oneof";
+inline constexpr std::string_view array_str = "::svarg::cxx::arrayof";
 // куда вставлять аргумент 'not' из openapi
-inline constexpr std::string_view not_str = "::svarg::cxx_support::not_a";
+inline constexpr std::string_view not_str = "::svarg::cxx::not_a";
 // для схемы без имени. Она будет в отдельном уникальном неймспейсе с этим именем
 inline constexpr std::string_view inline_schema_name = "_schema";
 // добавляется в конце каждой схемы
@@ -45,7 +43,7 @@ inline constexpr std::string_view typelist_str = "::metel::typelist";
 
 // выключено, чтобы генерировать любые апи. Ошибка будет выдана на этапе попытки записи в такой формат
 // static void throw_if_unsupported_content_type(const ir::content_type_t& t) {
-//   cxx_support::content_type_e e;
+//   cxx::content_type_e e;
 //   if (!efromstr(t.str(), e))
 //     throw render_error("content type `{}` unsupported", t.str());
 // }
@@ -148,10 +146,10 @@ inline std::string render_string(std::string_view s) {
 }
 
 // static constexpr svarg_parse_tag - по нему рантайм определяет вид сгенерированного типа
-inline std::string render_parse_tag(cxx_support::parse_tag_e tag) {
+inline std::string render_parse_tag(cxx::parse_tag_e tag) {
   return std::format(
-      "\nstatic constexpr svarg::cxx_support::parse_tag_e svarg_parse_tag = "
-      "svarg::cxx_support::parse_tag_e::{};\n\n",
+      "\nstatic constexpr svarg::cxx::parse_tag_e svarg_parse_tag = "
+      "svarg::cxx::parse_tag_e::{};\n\n",
       e2str(tag));
 }
 

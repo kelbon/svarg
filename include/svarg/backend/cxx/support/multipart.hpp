@@ -24,7 +24,7 @@
 // Медиа тип части - encoding.contentType свойства, по умолчанию text/plain для простых значений и
 // application/json для остальных
 
-namespace svarg::cxx_support {
+namespace svarg::cxx {
 
 namespace noexport {
 
@@ -289,20 +289,20 @@ error_code multipart_codec::parse(std::string_view content_type, std::string_vie
   return {};
 }
 
-}  // namespace svarg::cxx_support
+}  // namespace svarg::cxx
 
 namespace svarg {
 
 template <typename T, typename H>
-struct from_json_value<cxx_support::part<T, H>> {
-  static error_code operator()(const boost::json::value& j, cxx_support::part<T, H>& v) {
+struct from_json_value<cxx::part<T, H>> {
+  static error_code operator()(const boost::json::value& j, cxx::part<T, H>& v) {
     return try_from_json(j, v.value);
   }
 };
 
 template <typename T, typename H>
-struct to_json_value<cxx_support::part<T, H>> {
-  static boost::json::value operator()(const cxx_support::part<T, H>& v) {
+struct to_json_value<cxx::part<T, H>> {
+  static boost::json::value operator()(const cxx::part<T, H>& v) {
     return to_json(v.value);
   }
 };

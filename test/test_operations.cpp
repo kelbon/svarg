@@ -5,7 +5,7 @@
 // операция повторяет то, что генерирует бекенд: структуры параметров без svarg_parse_tag,
 // сначала обязательные поля, затем опциональные
 
-using namespace svarg::cxx_support;
+using namespace svarg::cxx;
 
 struct name_t {
   static constexpr parse_tag_e svarg_parse_tag = parse_tag_e::fundamental;

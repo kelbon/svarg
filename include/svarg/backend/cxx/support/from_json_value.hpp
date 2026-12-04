@@ -19,40 +19,40 @@
 
 namespace svarg {
 
-using cxx_support::fields_count;
-using cxx_support::get_special_field;
+using cxx::fields_count;
+using cxx::get_special_field;
 
-template <cxx_support::an_fundamental T>
+template <cxx::an_fundamental T>
 struct from_json_value<T> {
   static error_code operator()(const boost::json::value& j, T& v) {
     error_code ec = try_from_json(j, get_special_field(v));
     if (ec)
       return ec;
-    return cxx_support::validate_required_schemas(j, v);
+    return cxx::validate_required_schemas(j, v);
   }
 };
 
-template <cxx_support::an_array T>
+template <cxx::an_array T>
 struct from_json_value<T> {
   static error_code operator()(const boost::json::value& j, T& v) {
     error_code ec = try_from_json(j, get_special_field(v));
     if (ec)
       return ec;
-    return cxx_support::validate_required_schemas(j, v);
+    return cxx::validate_required_schemas(j, v);
   }
 };
 
-template <cxx_support::a_not_a T>
+template <cxx::a_not_a T>
 struct from_json_value<T> {
   static error_code operator()(const boost::json::value& j, T& v) {
     error_code ec = try_from_json(j, get_special_field(v));
     if (ec)
       return ec;
-    return cxx_support::validate_required_schemas(j, v);
+    return cxx::validate_required_schemas(j, v);
   }
 };
 
-template <cxx_support::a_string_enum T>
+template <cxx::a_string_enum T>
 struct from_json_value<T> {
   static error_code operator()(const boost::json::value& j, T& v) {
     // по сути парсер для строки + встроенная валидация
@@ -68,7 +68,7 @@ struct from_json_value<T> {
   }
 };
 
-template <cxx_support::an_open_string_enum T>
+template <cxx::an_open_string_enum T>
 struct from_json_value<T> {
   static error_code operator()(const boost::json::value& j, T& v) {
     if (!j.is_string())
@@ -78,7 +78,7 @@ struct from_json_value<T> {
   }
 };
 
-template <cxx_support::an_enum T>
+template <cxx::an_enum T>
 struct from_json_value<T> {
   static error_code operator()(const boost::json::value& j, T& v) {
     using underlying = std::decay_t<decltype(get_special_field(v))>;
@@ -88,8 +88,8 @@ struct from_json_value<T> {
     };
     // рендер не создаёт енамов нетривиального типа
     // только bool, int64_t, double, null
-    if constexpr (std::is_same_v<underlying, cxx_support::integer>) {
-      cxx_support::integer i;
+    if constexpr (std::is_same_v<underlying, cxx::integer>) {
+      cxx::integer i;
       if (j.is_int64())
         i = j.get_int64();
       else if (j.is_uint64())
@@ -99,10 +99,10 @@ struct from_json_value<T> {
       if (!std::ranges::contains(T::values, i))
         return invalid_value(i);
       get_special_field(v) = i;
-    } else if constexpr (std::is_same_v<underlying, cxx_support::boolean>) {
+    } else if constexpr (std::is_same_v<underlying, cxx::boolean>) {
       if (!j.is_bool())
         return parse_error("expected bool, got {}", e2str(j.kind()));
-      cxx_support::boolean b = j.get_bool();
+      cxx::boolean b = j.get_bool();
       if (!std::ranges::contains(T::values, b))
         return invalid_value(b);
       get_special_field(v) = b;
@@ -119,7 +119,7 @@ struct from_json_value<T> {
       if (!std::ranges::contains(T::values, d))  // сравнивает на ==, плевать
         return invalid_value(d);
       get_special_field(v) = d;
-    } else if constexpr (std::is_same_v<underlying, cxx_support::null>) {
+    } else if constexpr (std::is_same_v<underlying, cxx::null>) {
       if (!j.is_null())
         return parse_error("expected null, got {}", e2str(j.kind()));
     } else {
@@ -147,7 +147,7 @@ template <typename T>
       return parse_error("unknown discriminator value `{}` of `{}`", value, type_name<T>());
     } else {
       auto& field = get_special_field(v);
-      if constexpr (cxx_support::tagged_as<T>(cxx_support::parse_tag_e::anyof))
+      if constexpr (cxx::tagged_as<T>(cxx::parse_tag_e::anyof))
         return try_from_json(j, field.template get<X>().emplace());
       else
         return try_from_json(j, field.template emplace<X>());
@@ -158,12 +158,12 @@ template <typename T>
 }  // namespace noexport
 
 template <typename T>
-  requires(cxx_support::an_anyof<T> || cxx_support::a_oneof<T>)
+  requires(cxx::an_anyof<T> || cxx::a_oneof<T>)
 struct from_json_value<T> {
   static error_code operator()(const boost::json::value& j, T& v) {
     error_code ec;
     // дискриминатор - свойство объекта, остальные значения разбираются как без него
-    if constexpr (cxx_support::has_discriminator<T>) {
+    if constexpr (cxx::has_discriminator<T>) {
       if (j.is_object())
         ec = noexport::parse_discriminated(j, v);
       else
@@ -173,21 +173,21 @@ struct from_json_value<T> {
     }
     if (ec)
       return ec;
-    return cxx_support::validate_required_schemas(j, v);
+    return cxx::validate_required_schemas(j, v);
   }
 };
 
-template <cxx_support::an_allof T>
+template <cxx::an_allof T>
 struct from_json_value<T> {
   static error_code operator()(const boost::json::value& j, T& v) {
     error_code ec = try_from_json(j, get_special_field(v));
     if (ec)
       return ec;
-    return cxx_support::validate_required_schemas(j, v);
+    return cxx::validate_required_schemas(j, v);
   }
 };
 
-template <cxx_support::an_object A>
+template <cxx::an_object A>
 error_code aggregate_from_json(A& v, const boost::json::value& j) {
   const auto* obj = j.if_object();
   error_code ec;
@@ -195,18 +195,18 @@ error_code aggregate_from_json(A& v, const boost::json::value& j) {
     ec = parse_error(" object expected, got `{}`", e2str(j.kind()));
     return ec;
   }
-  std::bitset unparsed = cxx_support::get_required_bits_mask<A>();
+  std::bitset unparsed = cxx::get_required_bits_mask<A>();
 
   for (auto&& [key, value] : *obj) {
     // объект может состоять только из additional properties
     if constexpr (fields_count<A>() > 0) {
-      if (std::optional<size_t> i = cxx_support::get_field_index<A>(key)) {
-        cxx_support::visit_field_index<fields_count<A>()>(
+      if (std::optional<size_t> i = cxx::get_field_index<A>(key)) {
+        cxx::visit_field_index<fields_count<A>()>(
             [&]<size_t I>() {
-              if constexpr (cxx_support::get_field_info<I, A>().required)
+              if constexpr (cxx::get_field_info<I, A>().required)
                 if (!value.is_null())  // null - отсутствие значения
                   unparsed.set(I, false);
-              ec = try_from_json(value, cxx_support::get_field<I>(v));
+              ec = try_from_json(value, cxx::get_field<I>(v));
             },
             *i);
         if (ec)
@@ -214,13 +214,13 @@ error_code aggregate_from_json(A& v, const boost::json::value& j) {
         continue;
       }
     }
-    if constexpr (cxx_support::has_additional_properties<A>) {
-      cxx_support::additional_properties_schema_t<A> property;
+    if constexpr (cxx::has_additional_properties<A>) {
+      cxx::additional_properties_schema_t<A> property;
       ec = try_from_json(value, property);
       if (ec)
         return ec;
-      cxx_support::get_additional_properties(v).try_emplace(key, std::move(property));
-    } else if constexpr (cxx_support::forbids_additional_properties<A>) {
+      cxx::get_additional_properties(v).try_emplace(key, std::move(property));
+    } else if constexpr (cxx::forbids_additional_properties<A>) {
       return parse_error("field `{}` unexpected in type `{}`", std::string_view(key), type_name<A>());
     }
   }
@@ -232,36 +232,36 @@ error_code aggregate_from_json(A& v, const boost::json::value& j) {
   return {};
 }
 
-template <cxx_support::an_object T>
+template <cxx::an_object T>
 struct from_json_value<T> {
   static error_code operator()(const boost::json::value& j, T& v) {
-    static_assert(cxx_support::valid_generated_object<T>());
+    static_assert(cxx::valid_generated_object<T>());
     error_code ec = aggregate_from_json(v, j);
     if (ec)
       return ec;
-    return cxx_support::validate_required_schemas(j, v);
+    return cxx::validate_required_schemas(j, v);
   }
 };
 
-template <cxx_support::a_body T>
+template <cxx::a_body T>
 struct from_json_value<T> {
   static error_code operator()(const boost::json::value& j, T& v) {
     // encoding игнорируется, так как для application/json не имеет смысла
-    return try_from_json(j, cxx_support::get_special_field(v));
+    return try_from_json(j, cxx::get_special_field(v));
   }
 };
 
-template <cxx_support::a_response T>
+template <cxx::a_response T>
 struct from_json_value<T> {
   static error_code operator()(const boost::json::value& j, T& v) {
     // encoding игнорируется, так как для application/json не имеет смысла
-    return try_from_json(j, cxx_support::get_special_field(v));
+    return try_from_json(j, cxx::get_special_field(v));
   }
 };
 
 }  // namespace svarg
 
-namespace svarg::cxx_support {
+namespace svarg::cxx {
 
 // значение по умолчанию поля из спецификации, разбирается из JSON один раз
 template <typename T, constexpr_string Json>
@@ -274,4 +274,4 @@ template <typename T, constexpr_string Json>
   return value;
 }
 
-}  // namespace svarg::cxx_support
+}  // namespace svarg::cxx

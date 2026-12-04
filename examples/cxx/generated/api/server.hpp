@@ -23,7 +23,7 @@ struct server : hidi::h2server {
   // операция найдена, но запрос не соответствует ей (параметры, тело...)
   virtual dd::task<hidi::http_response> on_bad_request(hidi::http_request, svarg::error_code ec,
                                                        hidi::request_context) {
-    co_return ::svarg::cxx_support::bad_request_response(ec);
+    co_return ::svarg::cxx::bad_request_response(ec);
   }
 
   // маршрут пользователя: id >= user_route_begin
@@ -36,14 +36,14 @@ struct server : hidi::h2server {
 
   static constexpr size_t user_route_begin = 1;
 
-  ::svarg::cxx_support::router& routes() noexcept {
+  ::svarg::cxx::router& routes() noexcept {
     return routes_;
   }
 
  private:
-  static ::svarg::cxx_support::router make_routes();
+  static ::svarg::cxx::router make_routes();
 
-  ::svarg::cxx_support::router routes_ = make_routes();
+  ::svarg::cxx::router routes_ = make_routes();
 };
 
 }  // namespace api

@@ -23,7 +23,7 @@
 // События to_tokens пишутся прямо в буфер, без boost::json::value. to_json_raw - запись значения целиком, так
 // пишутся тела application/json (json_codec)
 
-namespace svarg::cxx_support {
+namespace svarg::cxx {
 
 // рост буфера писателя. Записанное до конца всегда перезаписывается, поэтому заполнять новое не нужно там,
 // где это можно не делать
@@ -197,7 +197,7 @@ struct json_writer {
   }
 };
 
-}  // namespace svarg::cxx_support
+}  // namespace svarg::cxx
 
 namespace svarg {
 
@@ -205,13 +205,13 @@ namespace svarg {
 template <typename T, typename B>
 void to_json_raw(const T& x, B& out) {
   const size_t start = out.size();
-  cxx_support::json_writer<B> w{.b = out, .ix = start};
+  cxx::json_writer<B> w{.b = out, .ix = start};
   try {
-    cxx_support::write_tokens(x, w);
+    cxx::write_tokens(x, w);
 #ifndef NDEBUG
     T value;
-    cxx_support::parsing_writer<T> validator(value);
-    cxx_support::write_tokens(x, validator);
+    cxx::parsing_writer<T> validator(value);
+    cxx::write_tokens(x, validator);
     validator.finish();
 #endif
   } catch (...) {

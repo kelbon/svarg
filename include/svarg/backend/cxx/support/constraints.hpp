@@ -26,7 +26,7 @@
 // ограничения JSON Schema (ir::constraints_schema), проверяются по уже разобранному значению
 // генерируются в тип-владелец как `static constexpr std::array<constraints_t, N> constraints`
 
-namespace svarg::cxx_support {
+namespace svarg::cxx {
 
 // граница для чисел. Целые сравниваются точно, остальное через double
 using bound_t = std::variant<int64_t, uint64_t, double>;
@@ -278,4 +278,4 @@ template <has_constraints T>
   return ec;
 }
 
-}  // namespace svarg::cxx_support
+}  // namespace svarg::cxx

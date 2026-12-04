@@ -8,7 +8,7 @@
 #include "svarg/backend/cxx/support/value_format.hpp"
 #include "svarg/utils/path_tools.hpp"
 
-namespace svarg::cxx_support {
+namespace svarg::cxx {
 
 struct application_x_www_form_urlencoded {
  private:
@@ -51,4 +51,4 @@ struct application_x_www_form_urlencoded {
   }
 };
 
-}  // namespace svarg::cxx_support
+}  // namespace svarg::cxx

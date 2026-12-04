@@ -8,7 +8,7 @@
 
 #include <hidi/h2client.hpp>
 
-namespace svarg::cxx_support {
+namespace svarg::cxx {
 
 // `on_header` и `on_data_part` могут быть nullptr - хедеры / тело игнорируются
 anyany_method2_n(send_request_m, send_request,
@@ -37,4 +37,4 @@ struct client_ref {
 // ответ целиком: хедеры и тело собираются в http_response, ошибки транспорта - исключения
 [[nodiscard]] dd::task<hidi::http_response> send_buffered(any_client&, hidi::http_request, hidi::deadline_t);
 
-}  // namespace svarg::cxx_support
+}  // namespace svarg::cxx

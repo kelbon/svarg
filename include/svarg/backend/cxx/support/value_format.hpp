@@ -19,7 +19,7 @@
 // встроенные кодеки значений (json_codec, raw_codec) и медиа типы свойств: параметр с `content:`, поле
 // form-urlencoded тела, часть multipart
 
-namespace svarg::cxx_support {
+namespace svarg::cxx {
 
 // значение, которое кодируется текстом без JSON (см. parse_nonbody_from)
 template <typename T>
@@ -133,7 +133,7 @@ struct raw_codec {
     static_assert(
         is_plain_value<T>,
         "media type without codec (text/plain, application/octet-stream...) requires string, number, "
-        "boolean or enum schema. For other schemas specialize svarg::cxx_support::media_codec "
+        "boolean or enum schema. For other schemas specialize svarg::cxx::media_codec "
         "for this media type (see codec.hpp)");
   }
 };
@@ -156,4 +156,4 @@ template <size_t FieldIndex, typename T>
     return parse_nonbody_from(value, get_field<FieldIndex>(f));
 }
 
-}  // namespace svarg::cxx_support
+}  // namespace svarg::cxx

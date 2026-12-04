@@ -11,30 +11,29 @@
 
 namespace svarg::cxx {
 
-// граница для cxx_support::bound_t
+// граница для cxx::bound_t
 static std::string render_bound(const number& n) {
   return std::visit(
       []<typename T>(T v) -> std::string {
         if constexpr (std::is_same_v<T, int64_t>) {
           if (v == std::numeric_limits<int64_t>::min())
-            return "::svarg::cxx_support::bound_t(std::numeric_limits<int64_t>::min())";
-          return std::format("::svarg::cxx_support::bound_t(int64_t({}))", v);
+            return "::svarg::cxx::bound_t(std::numeric_limits<int64_t>::min())";
+          return std::format("::svarg::cxx::bound_t(int64_t({}))", v);
         } else if constexpr (std::is_same_v<T, uint64_t>) {
-          return std::format("::svarg::cxx_support::bound_t(uint64_t({}u))", v);
+          return std::format("::svarg::cxx::bound_t(uint64_t({}u))", v);
         } else {
           // {} даёт кратчайшее представление, которое читается обратно в то же значение
-          return std::format("::svarg::cxx_support::bound_t(double({}))", v);
+          return std::format("::svarg::cxx::bound_t(double({}))", v);
         }
       },
       n.data);
 }
 
 // ограничения рендерятся в тип-владелец, а не отдельными типами
-// поля в порядке объявления cxx_support::constraints_t (designated initializers)
+// поля в порядке объявления cxx::constraints_t (designated initializers)
 static std::string render_constraints(const std::vector<const ir::constraints_schema*>& cs) {
   std::string result = std::format(
-      "static constexpr std::array<::svarg::cxx_support::constraints_t, {}> svarg_constraints = {{{{\n",
-      cs.size());
+      "static constexpr std::array<::svarg::cxx::constraints_t, {}> svarg_constraints = {{{{\n", cs.size());
   for (const ir::constraints_schema* c : cs) {
     std::string fields;
     auto add = [&](std::string_view name, std::string value) {
@@ -66,7 +65,7 @@ static std::string render_constraints(const std::vector<const ir::constraints_sc
       add("min_properties", std::format("{}u", *c->minProperties));
     if (c->maxProperties)
       add("max_properties", std::format("{}u", *c->maxProperties));
-    result += std::format("::svarg::cxx_support::constraints_t{{\n{}}},\n", fields);
+    result += std::format("::svarg::cxx::constraints_t{{\n{}}},\n", fields);
   }
   result += "}};\n";
   return result;
@@ -167,7 +166,7 @@ schema_ref_result renderer::render_fundamental_type(const ir::fundamental_e f) c
   // полностью квалифицированные, генерируемый код находится в неймспейсе спеки
   if (f == ir::fundamental_e::string)
     return {.typeref = "std::string", .is_alias = true};
-  return {.typeref = std::format("::svarg::cxx_support::{}", e2str(f)), .is_alias = true};
+  return {.typeref = std::format("::svarg::cxx::{}", e2str(f)), .is_alias = true};
 }
 
 // дискриминатор anyOf/oneOf, nullptr если его нет
@@ -385,15 +384,15 @@ std::string renderer::render_default_value(const ir::schema_ref& type, const Any
         return v.get_bool() ? "true" : "false";
       case ir::fundamental_e::integer:
         if (v.is_int64())
-          return std::format("::svarg::cxx_support::integer({})", v.get_int64());
+          return std::format("::svarg::cxx::integer({})", v.get_int64());
         throw invalid();
       case ir::fundamental_e::number:
         if (v.is_int64())
-          return std::format("::svarg::cxx_support::number(int64_t({}))", v.get_int64());
+          return std::format("::svarg::cxx::number(int64_t({}))", v.get_int64());
         if (v.is_uint64())
-          return std::format("::svarg::cxx_support::number(uint64_t({}ull))", v.get_uint64());
+          return std::format("::svarg::cxx::number(uint64_t({}ull))", v.get_uint64());
         if (v.is_double())
-          return std::format("::svarg::cxx_support::number(double({}))", v.get_double());
+          return std::format("::svarg::cxx::number(double({}))", v.get_double());
         throw invalid();
       case ir::fundamental_e::string:
         if (!v.is_string())
@@ -403,7 +402,7 @@ std::string renderer::render_default_value(const ir::schema_ref& type, const Any
         break;
     }
   }
-  return std::format("::svarg::cxx_support::default_value<{}, {}>()",
+  return std::format("::svarg::cxx::default_value<{}, {}>()",
                      render_schema_ref(type, relspec, relative).typeref,
                      render_string(boost::json::serialize(v)));
 }
@@ -490,9 +489,9 @@ std::string renderer::render_object_fields(const arrayof<ir::object_field_info>&
   auto render_field = [&](const ir::object_field_info& f) {
     // часть multipart с хедерами: part<T, хедеры>
     if (part_headers && part_headers->contains(f.name)) {
-      std::string type = std::format("::svarg::cxx_support::part<{}, {}>",
-                                     render_schema_ref(f.type, relspec, relative).typeref,
-                                     part_headers_struct_name(f.name, options));
+      std::string type =
+          std::format("::svarg::cxx::part<{}, {}>", render_schema_ref(f.type, relspec, relative).typeref,
+                      part_headers_struct_name(f.name, options));
       if (f.required)
         return std::format("{} {};\n", type, make_cxx_ident(f.name, options));
       return std::format("{}<{}> {};\n", optional_str, type, make_cxx_ident(f.name, options));
@@ -512,17 +511,16 @@ std::string renderer::render_object_fields(const arrayof<ir::object_field_info>&
   }
   // не задано - неописанные свойства пропускаются при разборе, never - отвергаются
   if (!additional_properties || additional_properties->is_fundamental(ir::fundamental_e::never)) {
-    result += std::format("\nusing {} = void;\n", cxx_support::additional_properties_schema_alias_name);
+    result += std::format("\nusing {} = void;\n", cxx::additional_properties_schema_alias_name);
     if (additional_properties)
-      result += std::format("static constexpr bool {} = true;\n",
-                            cxx_support::additional_properties_forbidden_name);
+      result += std::format("static constexpr bool {} = true;\n", cxx::additional_properties_forbidden_name);
     result += "\n";
   } else {
-    result += std::format("\nusing {} = {};\n\n", cxx_support::additional_properties_schema_alias_name,
+    result += std::format("\nusing {} = {};\n\n", cxx::additional_properties_schema_alias_name,
                           render_schema_ref(*additional_properties, relspec, relative).typeref);
-    result += std::format("::svarg::cxx_support::additional_properties_t<{}> {};\n\n",
-                          cxx_support::additional_properties_schema_alias_name,
-                          cxx_support::additional_properties_field_name);
+    result +=
+        std::format("::svarg::cxx::additional_properties_t<{}> {};\n\n",
+                    cxx::additional_properties_schema_alias_name, cxx::additional_properties_field_name);
   }
   // описания полей в порядке объявления (сначала требуемые, затем опциональные): имена из спецификации
   // (C++ имена могут не совпадать), обязательность, медиа тип значения
@@ -539,14 +537,13 @@ std::string renderer::render_object_fields(const arrayof<ir::object_field_info>&
     if (info && info->explode)
       r += std::format(", .explode = {}", *info->explode);
     if (info && info->style)
-      r += std::format(", .style = ::svarg::cxx_support::param_style_e::{}", *info->style);
+      r += std::format(", .style = ::svarg::cxx::param_style_e::{}", *info->style);
     if (info && info->null_when_absent)
       r += ", .null_when_absent = true";
     return r + "},\n";
   };
-  result +=
-      std::format("static constexpr std::array<::svarg::cxx_support::field_info, {}> svarg_fields = {{{{\n",
-                  fields.size());
+  result += std::format("static constexpr std::array<::svarg::cxx::field_info, {}> svarg_fields = {{{{\n",
+                        fields.size());
   for (auto&& f : fields)
     if (f.required)
       result += field_info(f);
@@ -606,14 +603,14 @@ std::string renderer::render_struct_content(const ir::schema& s, std::string typ
   std::string r = render_special_field_type(s, s.spec, s.jsonptr);
   if (!r.empty()) {
     // тип мог бы быть алиасом, но у него есть имя или требования, поэтому это структура с одним полем
-    using enum cxx_support::parse_tag_e;
-    cxx_support::parse_tag_e tag = std::visit(
-        matcher_r<cxx_support::parse_tag_e>(
+    using enum cxx::parse_tag_e;
+    cxx::parse_tag_e tag = std::visit(
+        matcher_r<cxx::parse_tag_e>(
             [](const ir::fundamental_e&) { return fundamental; },
             [](const ir::array_schema&) { return array; }, [](const ir::allof_schema&) { return allof; },
             [](const ir::anyof_schema&) { return anyof; }, [](const ir::oneof_schema&) { return oneof; },
             [](const ir::not_schema&) { return not_a; },
-            [](const auto&) -> cxx_support::parse_tag_e { metel::unreachable(); }),
+            [](const auto&) -> cxx::parse_tag_e { metel::unreachable(); }),
         s.type.data);
     std::string result = render_parse_tag(tag) + render_special_field(r) + render_requirements();
     if (const ir::discriminator_desc* d = discriminator_of(s.type))
@@ -639,7 +636,7 @@ std::string renderer::render_struct_content(const ir::schema& s, std::string typ
         if (is_string_enum && e.open && *e.open)
           return render_open_string_enum(e, s);
         if (is_string_enum) {
-          result += render_parse_tag(cxx_support::parse_tag_e::string_enum);
+          result += render_parse_tag(cxx::parse_tag_e::string_enum);
           result += std::format("static constexpr inline std::array<std::string_view, {}> values = {{",
                                 e.values.size());
           // строковое значение - как есть, остальное (см. ниже) - сериализованным
@@ -667,7 +664,7 @@ std::string renderer::render_struct_content(const ir::schema& s, std::string typ
           result += "enum struct svarg_values_e {";
           // константы попадают в структуру (using enum): совпавшая с её членом или другой константой
           // (например "+1" и "-1" в простом режиме) получает суффикс '_', как у открытого enum
-          std::set<std::string> used = {"values", "get", std::string(cxx_support::special_field_name),
+          std::set<std::string> used = {"values", "get", std::string(cxx::special_field_name),
                                         get_schema_name(s, options)};
           for (auto&& v : e.values) {
             // боюсь представить идентификатор созданный из какого-то объекта, но ты сам виноват если такое
@@ -680,7 +677,7 @@ std::string renderer::render_struct_content(const ir::schema& s, std::string typ
           result += "};\nusing enum svarg_values_e;\n\n";  // end svarg_values_e
           result += render_special_field("svarg_values_e");
         } else {
-          result += render_parse_tag(cxx_support::parse_tag_e::enum_);
+          result += render_parse_tag(cxx::parse_tag_e::enum_);
           result += std::format("static const inline std::array<{}, {}> values = {{", type, e.values.size());
           if (e.type.is_fundamental(ir::fundamental_e::boolean)) {
             for (auto&& v : e.values)
@@ -696,7 +693,7 @@ std::string renderer::render_struct_content(const ir::schema& s, std::string typ
               if (!v.value.is_null())
                 throw parse_error("cannot parse `null` from not null json value `{}`",
                                   to_json_text(v, /*pretty=*/false));
-              result += "::svarg::cxx_support::null{},";
+              result += "::svarg::cxx::null{},";
             }
           } else {
             throw render_error("not fundamental types in enums are not supported");
@@ -710,7 +707,7 @@ std::string renderer::render_struct_content(const ir::schema& s, std::string typ
         return result;
       },
       [&](const ir::object_schema& a) -> std::string {
-        std::string result = render_parse_tag(cxx_support::parse_tag_e::object);
+        std::string result = render_parse_tag(cxx::parse_tag_e::object);
         const ir::body* body = find_body_encodings(s);
         const string_map<std::set<ir::header>>* part_headers =
             body && body->membersHeaders ? &*body->membersHeaders : nullptr;
@@ -744,7 +741,7 @@ std::string renderer::render_struct_content(const ir::schema& s, std::string typ
 // совпало с членом структуры или другой константой, получает суффикс '_'
 std::string renderer::render_open_string_enum(const ir::enum_schema& e, const ir::schema& s) const {
   std::string name = get_schema_name(s, options);
-  std::string result = render_parse_tag(cxx_support::parse_tag_e::open_string_enum);
+  std::string result = render_parse_tag(cxx::parse_tag_e::open_string_enum);
   result += "// известные значения, допустима любая строка\n";
   std::set<std::string> used = {"value", "values", "is_known", name};
   std::vector<std::string> consts;

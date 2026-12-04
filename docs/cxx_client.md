@@ -5,7 +5,7 @@
 операции:
 
 ```cpp
-api::client cli{svarg::cxx_support::client_ref(&h2client)};
+api::client cli{svarg::cxx::client_ref(&h2client)};
 api::getItem::result_t r = co_await cli.send(api::getItem{...}, hidi::deadline_t::never());
 ```
 
@@ -18,7 +18,7 @@ api::getItem::result_t r = co_await cli.send(api::getItem{...}, hidi::deadline_t
 
 Второй получает уже закодированный нетипизированный запрос - `any_client`
 
-`svarg::cxx_support::any_client` - всё, что умеет отправить запрос. Интерфейс состоит из одного метода:
+`svarg::cxx::any_client` - всё, что умеет отправить запрос. Интерфейс состоит из одного метода:
 
 ```cpp
 dd::task<hidi::status_t> send_request(hidi::client_request_context&, on_header_fn_ptr, on_data_part_fn_ptr,
@@ -34,7 +34,7 @@ dd::task<hidi::status_t> send_request(hidi::client_request_context&, on_header_f
 ```cpp
 // добавляет x-request-id в каждый запрос и пишет в лог путь и статус ответа
 struct request_log {
-  svarg::cxx_support::any_client next;
+  svarg::cxx::any_client next;
   std::string service = "shop";
   size_t counter = 0;
 
@@ -50,7 +50,7 @@ struct request_log {
 };
 
 hidi::h2client h2{hidi::endpoint(boost::asio::ip::address_v4::loopback(), 8080)};
-shop::client cli{request_log{svarg::cxx_support::client_ref(&h2)}};
+shop::client cli{request_log{svarg::cxx::client_ref(&h2)}};
 ```
 
 Ответ сгенерированный клиент собирает и парсит сам поверх этого метода
@@ -58,14 +58,14 @@ shop::client cli{request_log{svarg::cxx_support::client_ref(&h2)}};
 ## Хуки
 
  Хук это специализация
-`svarg::cxx_support::operation_hooks` на операцию. Для удобства в каждой спеке генерируется `spec` - имя спеки откуда взята операция
+`svarg::cxx::operation_hooks` на операцию. Для удобства в каждой спеке генерируется `spec` - имя спеки откуда взята операция
 
 Пример:
 
 ```cpp
-template <svarg::cxx_support::an_operation Op>
+template <svarg::cxx::an_operation Op>
   requires(Op::spec == "shop")
-struct svarg::cxx_support::operation_hooks<Op> {
+struct svarg::cxx::operation_hooks<Op> {
   // клиент: в конце make_request, запрос уже собран
   static void before_send(const Op& op, hidi::http_request& req) {
     if constexpr (requires { op.headers.authorization; })

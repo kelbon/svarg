@@ -20,7 +20,7 @@
 #include "svarg/backend/cxx/support/to_json_value.hpp"
 #include "svarg/backend/cxx/support/stream_parsing.hpp"
 
-namespace svarg::cxx_support {
+namespace svarg::cxx {
 
 template <typename T>
 struct to_tokens;  // не определён: тип обходится через to_json
@@ -388,4 +388,4 @@ struct to_tokens<T> {
   }
 };
 
-}  // namespace svarg::cxx_support
+}  // namespace svarg::cxx

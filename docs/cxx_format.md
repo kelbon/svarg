@@ -27,7 +27,7 @@
 ```cpp
 // текст: параметры, поля form, text/plain, части multipart
 template <>
-struct svarg::cxx_support::text_value<my::date> {
+struct svarg::cxx::text_value<my::date> {
   static std::string serialize(const my::date&);
   static svarg::error_code parse(std::string_view, my::date&);
 };
@@ -46,9 +46,9 @@ struct svarg::from_json_value<my::date> {
 
 ```cpp
 template <>
-struct svarg::cxx_support::to_tokens<my::date> {
+struct svarg::cxx::to_tokens<my::date> {
   static void operator()(const my::date& v, auto& w) {
-    w.on_string(svarg::cxx_support::text_value<my::date>::serialize(v));
+    w.on_string(svarg::cxx::text_value<my::date>::serialize(v));
   }
 };
 ```

@@ -17,7 +17,7 @@ TAG(ignore_requirements, "removes all requirements before generating."
 RENAME(ignore_requirements, "ignore-requirements")
 
 OPTION(std::string, file_prefix, "text inserted at the beginning of every generated header, e.g. "
-       "'#include \"my_codecs.hpp\"' with svarg::cxx_support::media_codec specializations",
+       "'#include \"my_codecs.hpp\"' with svarg::cxx::media_codec specializations",
        default_value(std::string{}))
 RENAME(file_prefix, "file-prefix")
 
@@ -32,7 +32,7 @@ OPTION(clinok::multiarg<std::string>, stream_content_types, "response media type
 RENAME(stream_content_types, "stream-content-type")
 
 OPTION(clinok::multiarg<std::string>, add_formats, "C++ type of schemas with format: <type>+<format>=<C++ type>, "
-       "e.g. string+date=my::date. type is string, integer or number. svarg::cxx_support::text_value, "
+       "e.g. string+date=my::date. type is string, integer or number. svarg::cxx::text_value, "
        "svarg::to_json_value and svarg::from_json_value must be specialized for the C++ type (see --file-prefix). "
        "Built in: integer+int32, integer+int64, number+float, number+double",
        default_value(clinok::multiarg<std::string>{}))

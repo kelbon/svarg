@@ -2,7 +2,7 @@
 
 #include "svarg/backend/cxx/support/router.hpp"
 
-using namespace svarg::cxx_support;
+using namespace svarg::cxx;
 using hidi::http_method_e;
 
 static bool throws(auto&& f) {

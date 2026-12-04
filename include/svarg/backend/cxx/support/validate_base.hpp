@@ -8,7 +8,7 @@
 #include "svarg/backend/cxx/support/concepts.hpp"
 #include "svarg/errors.hpp"
 
-namespace svarg::cxx_support {
+namespace svarg::cxx {
 
 template <typename T>
 using required_schemas_t = decltype([] {
@@ -66,4 +66,4 @@ template <typename T>
 using all_required_schemas_t = decltype(noexport::typelist_rm<std::decay_t<T>>(
     noexport::all_required_schemas<std::decay_t<T>>(metel::typelist<>{})));
 
-}  // namespace svarg::cxx_support
+}  // namespace svarg::cxx

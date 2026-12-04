@@ -8,7 +8,7 @@
 #include <hidi/http_base.hpp>
 #include <hidi/h2server.hpp>
 
-namespace svarg::cxx_support {
+namespace svarg::cxx {
 
 using hidi::deadline_t;
 using hidi::duration_t;
@@ -26,4 +26,4 @@ using hidi::http_response;
 using hidi::internet_address;
 using hidi::request_context;
 
-}  // namespace svarg::cxx_support
+}  // namespace svarg::cxx

@@ -9,7 +9,7 @@
 
 #include "svarg/backend/cxx/support/http_base.hpp"
 
-namespace svarg::cxx_support {
+namespace svarg::cxx {
 
 // специализаии, выполняют функцию типизированной middleware,
 // в отличие от any_client который не знает про типы
@@ -54,4 +54,4 @@ dd::task<http_response> to_plain_task(dd::task<http_response, Ctx> t) {
   co_return co_await std::move(t);
 }
 
-}  // namespace svarg::cxx_support
+}  // namespace svarg::cxx

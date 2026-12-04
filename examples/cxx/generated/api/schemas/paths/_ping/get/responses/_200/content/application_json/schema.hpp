@@ -5,13 +5,13 @@
 namespace api::paths::_ping::get::responses::_200::content::application_json {
 
 struct schema {
-  static constexpr svarg::cxx_support::parse_tag_e svarg_parse_tag = svarg::cxx_support::parse_tag_e::object;
+  static constexpr svarg::cxx::parse_tag_e svarg_parse_tag = svarg::cxx::parse_tag_e::object;
 
   std::string status;
 
   using svarg_additional_properties_type = void;
 
-  static constexpr std::array<::svarg::cxx_support::field_info, 1> svarg_fields = {{
+  static constexpr std::array<::svarg::cxx::field_info, 1> svarg_fields = {{
       {.name = "status", .required = true},
   }};
 

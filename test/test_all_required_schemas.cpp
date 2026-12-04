@@ -2,9 +2,9 @@
 
 #include <moko3/moko3.hpp>
 
-using svarg::cxx_support::all_required_schemas_t;
-using svarg::cxx_support::has_recursive_requirements;
-using svarg::cxx_support::is_recursive_requirement;
+using svarg::cxx::all_required_schemas_t;
+using svarg::cxx::has_recursive_requirements;
+using svarg::cxx::is_recursive_requirement;
 
 TEST("all required schemas") {
   struct A {

@@ -11,7 +11,7 @@ std::string renderer::render_body_type(const ir::body& body, std::string_view sp
                                        bool response) const {
   // данные потока не хранятся: сервер отправляет их ctx.stream_response, клиент получает в колбэк
   if (response && is_stream_body(body))
-    return "::svarg::cxx_support::stream_body";
+    return "::svarg::cxx::stream_body";
   // без схемы (@any@) и без встроенного кодека (octet-stream, image/png...) - байты как есть
   if (body.schema.is_fundamental(ir::fundamental_e::any) &&
       body_format_of(body.contentType.str()) == body_format_e::raw)
@@ -26,7 +26,7 @@ rendered_with_name renderer::render_body(const ir::body& body, std::string_view 
   std::string result;
   result += std::format("struct {} {{\n", name);
   result += std::format("static constexpr bool is_required = {};\n", body.required);
-  result += render_parse_tag(cxx_support::parse_tag_e::body);
+  result += render_parse_tag(cxx::parse_tag_e::body);
   assert(is_lowered(body.contentType.str()));
   result += std::format("static constexpr std::string_view content_type = {};\n\n",
                         render_string(body.contentType));
@@ -110,7 +110,7 @@ rendered_with_name renderer::render_response(const ir::response_desc& rsp, std::
 
   result += std::format("struct {} {{\n\n", struct_name);
 
-  result += render_parse_tag(cxx_support::parse_tag_e::response);
+  result += render_parse_tag(cxx::parse_tag_e::response);
 
   if (!rsp.is_default()) {
     if (!rsp.is_range())
@@ -202,24 +202,24 @@ std::string renderer::render_instantiations(const ir::operation& op, bool is_ext
   std::string_view ext = is_extern ? "extern " : "";
   std::string r;
   r += std::format(
-      "{0}template ::hidi::http_request svarg::cxx_support::make_request<{1}>(const {1}&, "
+      "{0}template ::hidi::http_request svarg::cxx::make_request<{1}>(const {1}&, "
       "const ::svarg::content_type_params&, std::string_view);\n",
       ext, opname);
   r += std::format(
-      "{0}template ::svarg::error_code svarg::cxx_support::from_request<{1}>(const ::hidi::http_request&, "
+      "{0}template ::svarg::error_code svarg::cxx::from_request<{1}>(const ::hidi::http_request&, "
       "{1}&, std::string_view);\n",
       ext, opname);
   if (op.servers) {
     if (has_stream_responses(op))
       r += std::format(
-          "{0}template {2} svarg::cxx_support::send_streaming<{3}>("
-          "::svarg::cxx_support::any_client&, ::hidi::http_request, "
-          "::svarg::cxx_support::on_stream_part_fn_ptr, ::hidi::deadline_t);\n",
+          "{0}template {2} svarg::cxx::send_streaming<{3}>("
+          "::svarg::cxx::any_client&, ::hidi::http_request, "
+          "::svarg::cxx::on_stream_part_fn_ptr, ::hidi::deadline_t);\n",
           ext, opname, task_type(opname + "::result_t"), send_template_args(opname));
     else
       r += std::format(
-          "{0}template {2} svarg::cxx_support::send_request<{3}>("
-          "::svarg::cxx_support::any_client&, ::hidi::http_request, ::hidi::deadline_t);\n",
+          "{0}template {2} svarg::cxx::send_request<{3}>("
+          "::svarg::cxx::any_client&, ::hidi::http_request, ::hidi::deadline_t);\n",
           ext, opname, task_type(opname + "::result_t"), send_template_args(opname));
   }
   auto response = [&](std::string_view struct_name, const ir::response_desc& rsp) {
@@ -228,11 +228,11 @@ std::string renderer::render_instantiations(const ir::operation& op, bool is_ext
     // ctx.stream_response
     if (!(rsp.bodies && rsp.bodies->size() == 1 && is_stream_body(*rsp.bodies->begin())))
       r += std::format(
-          "{0}template ::hidi::http_response svarg::cxx_support::make_response<{1}>(const {1}&, "
+          "{0}template ::hidi::http_response svarg::cxx::make_response<{1}>(const {1}&, "
           "::hidi::http_response, const ::svarg::content_type_params&);\n",
           ext, t);
     r += std::format(
-        "{0}template ::svarg::error_code svarg::cxx_support::from_response<{1}>(const "
+        "{0}template ::svarg::error_code svarg::cxx::from_response<{1}>(const "
         "::hidi::http_response&, "
         "{1}&);\n",
         ext, t);
@@ -289,7 +289,7 @@ render_result renderer::render_operation(const ir::operation& op, bool is_webhoo
   result += std::format("struct {} {{\n", make_cxx_ident(op.id, options));
 
   // parse tag
-  result += render_parse_tag(cxx_support::parse_tag_e::operation);
+  result += render_parse_tag(cxx::parse_tag_e::operation);
 
   // spec
   result += std::format("static constexpr inline std::string_view spec = {};\n\n", render_string(op.spec));

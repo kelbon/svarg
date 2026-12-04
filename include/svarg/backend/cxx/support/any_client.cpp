@@ -5,7 +5,7 @@
 
 #include <exception>
 
-namespace svarg::cxx_support {
+namespace svarg::cxx {
 
 dd::task<hidi::http_response> send_buffered(any_client& client, hidi::http_request req,
                                             hidi::deadline_t deadline) {
@@ -25,4 +25,4 @@ dd::task<hidi::http_response> send_buffered(any_client& client, hidi::http_reque
   co_return rsp;
 }
 
-}  // namespace svarg::cxx_support
+}  // namespace svarg::cxx

@@ -19,7 +19,7 @@ struct ping_server : task_context::server {
     handled_with_ctx = true;
     task_context::ping::response_200 rsp;
     rsp.body.n = 42;
-    co_return svarg::cxx_support::make_response(rsp);
+    co_return svarg::cxx::make_response(rsp);
   }
 };
 
@@ -40,7 +40,7 @@ TEST("generated tasks with context") {
   task_context::ping::result_t result;
   int unknown_status = 0;
   auto run = [&]() -> dd::task<void> {
-    task_context::client cli{svarg::cxx_support::client_ref(&h2)};
+    task_context::client cli{svarg::cxx::client_ref(&h2)};
     result = co_await cli.send(task_context::ping{}, hidi::deadline_t::never());
     hidi::http_response rsp =
         co_await h2.send_request(hidi::http_request{.path = "/unknown"}, hidi::deadline_t::never());

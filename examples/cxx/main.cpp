@@ -10,7 +10,7 @@ struct example_server : api::server {
   dd::task<hidi::http_response> handle(api::ping, hidi::http_request, hidi::request_context) override {
     api::ping::response_200 rsp;
     rsp.body.status = "ok";
-    co_return svarg::cxx_support::make_response(rsp);
+    co_return svarg::cxx::make_response(rsp);
   }
 };
 
@@ -21,7 +21,7 @@ int main() {
 
   hidi::h2client h2{hidi::endpoint(addr)};
   // транспорт можно обернуть в свои middleware (ретраи, хедеры...), см. any_client.hpp
-  api::client cli{svarg::cxx_support::client_ref(&h2)};
+  api::client cli{svarg::cxx::client_ref(&h2)};
 
   bool done = false;
   auto ping = [&]() -> dd::task<void> {

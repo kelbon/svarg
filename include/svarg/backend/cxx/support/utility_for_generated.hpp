@@ -10,7 +10,7 @@
 
 #include "svarg/backend/cxx/support/concepts.hpp"
 
-namespace svarg::cxx_support {
+namespace svarg::cxx {
 
 template <size_t Count, typename F>
 constexpr decltype(auto) visit_field_index(F&& f, size_t i) {
@@ -83,12 +83,12 @@ template <size_t I, typename T>
 }
 
 // возвращает битовую маску где единицы расставлены на места требуемых полей
-template <cxx_support::has_named_fields O>
+template <cxx::has_named_fields O>
 consteval std::bitset<fields_count<O>()> get_required_bits_mask() {
   std::bitset<fields_count<O>()> mask;
 
   APPLY_INDEXES(fields_count<O>()) {
-    (mask.set(Is, cxx_support::get_field_info<Is, O>().required), ...);
+    (mask.set(Is, cxx::get_field_info<Is, O>().required), ...);
   };
   return mask;
 }
@@ -101,4 +101,4 @@ constexpr std::optional<size_t> get_field_index(std::string_view field_name) {
   };
 }
 
-}  // namespace svarg::cxx_support
+}  // namespace svarg::cxx

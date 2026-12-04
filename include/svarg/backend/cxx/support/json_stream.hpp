@@ -8,7 +8,7 @@
 
 #include "svarg/backend/cxx/support/from_tokens.hpp"
 
-namespace svarg::cxx_support {
+namespace svarg::cxx {
 
 // потоковый разбор JSON текста (json_codec): токены сразу разбираются в `out` (from_tokens) с проверками
 // требований схемы
@@ -43,7 +43,7 @@ struct json_stream_parser {
   }
 };
 
-}  // namespace svarg::cxx_support
+}  // namespace svarg::cxx
 
 namespace svarg {
 
@@ -52,7 +52,7 @@ namespace svarg {
 template <typename T>
 [[nodiscard]] T from_json_string(std::string_view str) {
   T value;
-  cxx_support::json_stream_parser<T>("application/json", value).feed(str, /*last=*/true);
+  cxx::json_stream_parser<T>("application/json", value).feed(str, /*last=*/true);
   return value;
 }
 

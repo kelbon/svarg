@@ -24,14 +24,14 @@
 // (строка "abc", а не "\"abc\""). Сначала значение разбирается по представлению (типу),
 // затем проверяется по схемам-требованиям и ограничениям, как и при разборе JSON
 
-namespace svarg::cxx_support {
+namespace svarg::cxx {
 
 // Своё текстовое представление типа (параметры path/query/header/cookie, поля form, text/plain, части
 // multipart) - специализация text_value. В JSON тип переводится специализациями svarg::to_json_value и
 // svarg::from_json_value:
 //
 //   template <>
-//   struct svarg::cxx_support::text_value<my::date> {
+//   struct svarg::cxx::text_value<my::date> {
 //     static std::string serialize(const my::date&);
 //     static svarg::error_code parse(std::string_view, my::date&);
 //   };
@@ -164,4 +164,4 @@ template <typename T>
   }
 }
 
-}  // namespace svarg::cxx_support
+}  // namespace svarg::cxx

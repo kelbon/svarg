@@ -9,7 +9,7 @@
 #include "svarg/backend/cxx/support/validate_base.hpp"
 #include "svarg/backend/cxx/support/constraints.hpp"
 
-namespace svarg::cxx_support {
+namespace svarg::cxx {
 
 // значение должно подходить и под схему-требование: она разбирается из того же JSON
 template <typename RequiredSchema>
@@ -40,4 +40,4 @@ error_code validate_required_schemas(const boost::json::value& json, const T& re
   return ec;
 }
 
-}  // namespace svarg::cxx_support
+}  // namespace svarg::cxx

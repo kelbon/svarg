@@ -3,12 +3,12 @@
 ```cpp
 // указывает, что "application/vnd.github.object" ведёт себя как "application/json"
 template <>
-struct svarg::cxx_support::media_type_base<"application/vnd.github.object"> {
+struct svarg::cxx::media_type_base<"application/vnd.github.object"> {
   static constexpr std::string_view value = "application/json";
 };
 // указывает что все кодеки заканчивающиеся на "+kv" ведут себя как "application/json"
 template <>
-struct svarg::cxx_support::media_type_base<"+kv"> {
+struct svarg::cxx::media_type_base<"+kv"> {
   static constexpr std::string_view value = "application/json";
 };
 // по умолчанию уже +json, +xml кодеки ссылаются на json/xml соответственно
@@ -32,7 +32,7 @@ struct my_xml_codec {
 };
 
 template <>
-struct svarg::cxx_support::media_codec<"application/xml"> : my_xml_codec {};
+struct svarg::cxx::media_codec<"application/xml"> : my_xml_codec {};
 ```
 
 Кодек может разбирать и потоком - тогда клиент разбирает им тело ответа по мере прихода, не собирая его

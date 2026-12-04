@@ -89,7 +89,7 @@ static string_map<std::vector<route>> order_routes_for_path_matching(std::vector
 static bool has_mixed_segment(std::string_view path) {
   bool mixed = false;
   visit_path_segments(path, [&](std::string_view seg) {
-    if (!cxx_support::is_param_segment(seg) && (seg.contains('{') || seg.contains('}')))
+    if (!cxx::is_param_segment(seg) && (seg.contains('{') || seg.contains('}')))
       mixed = true;
   });
   return mixed;
@@ -166,7 +166,7 @@ std::string renderer::render_server(const std::vector<const ir::operation*>& ope
       "// операция найдена, но запрос не соответствует ей (параметры, тело...)\n"
       "virtual {1} on_bad_request(hidi::http_request, svarg::error_code ec, "
       "hidi::request_context) {{\n"
-      "co_return ::svarg::cxx_support::bad_request_response(ec);\n}}\n\n"
+      "co_return ::svarg::cxx::bad_request_response(ec);\n}}\n\n"
       "// маршрут пользователя: id >= user_route_begin\n"
       "virtual {1} on_user_route(size_t, hidi::http_request req, "
       "hidi::request_context ctx) {{\n"
@@ -174,16 +174,16 @@ std::string renderer::render_server(const std::vector<const ir::operation*>& ope
       "dd::task<hidi::http_response> handle_request(hidi::http_request req, hidi::request_context ctx) "
       "override;\n\n"
       "static constexpr size_t user_route_begin = {0};\n\n"
-      "::svarg::cxx_support::router& routes() noexcept {{\nreturn routes_;\n}}\n\n"
+      "::svarg::cxx::router& routes() noexcept {{\nreturn routes_;\n}}\n\n"
       "private:\n"
-      "static ::svarg::cxx_support::router make_routes();\n\n"
-      "::svarg::cxx_support::router routes_ = make_routes();\n",
+      "static ::svarg::cxx::router make_routes();\n\n"
+      "::svarg::cxx::router routes_ = make_routes();\n",
       ordered.size(), task_type("hidi::http_response"));
   result += "};\n\n}\n";  // end struct, namespace
 
   std::string& impl = source;
   impl += std::format("namespace {} {{\n\n", make_namespace(spec, {}));
-  impl += "::svarg::cxx_support::router server::make_routes() {\n::svarg::cxx_support::router r;\n";
+  impl += "::svarg::cxx::router server::make_routes() {\n::svarg::cxx::router r;\n";
   for (size_t i = 0; i < ordered.size(); ++i) {
     auto& [method, r] = ordered[i];
     impl +=
@@ -197,7 +197,7 @@ std::string renderer::render_server(const std::vector<const ir::operation*>& ope
   auto plain = [&](std::string call) {
     if (options.task_context.empty())
       return call;
-    return std::format("svarg::cxx_support::to_plain_task({})", call);
+    return std::format("svarg::cxx::to_plain_task({})", call);
   };
   // значения параметров пути роутер не возвращает: from_request разбирает путь по шаблону операции
   impl += std::format(
@@ -212,9 +212,9 @@ std::string renderer::render_server(const std::vector<const ir::operation*>& ope
     impl += std::format(
         "case {}: {{\n"
         "{} op;\n"
-        "svarg::error_code ec = svarg::cxx_support::from_request(req, op, {});\n"
+        "svarg::error_code ec = svarg::cxx::from_request(req, op, {});\n"
         "if (ec) return {};\n"
-        "if (dd::task t = svarg::cxx_support::do_handle_request(op, req, *this, ctx))\n"
+        "if (dd::task t = svarg::cxx::do_handle_request(op, req, *this, ctx))\n"
         "return t;\n"
         "return {};\n"
         "}}\n",
@@ -262,7 +262,7 @@ std::string renderer::render_client(const std::vector<const ir::operation*>& ope
       name = std::format("client_{}", make_cxx_ident(url, options));
     }
     res += std::format("struct {} {{\n", name);
-    res += "svarg::cxx_support::any_client transport;\n";
+    res += "svarg::cxx::any_client transport;\n";
     res += "// путь из url сервера, добавляется перед путём каждой операции\n";
     res += std::format("std::string base_path = {};\n\n", render_string(server_base_path(first)));
 
@@ -273,15 +273,15 @@ std::string renderer::render_client(const std::vector<const ir::operation*>& ope
       if (has_stream_responses(*op)) {
         res += std::format(
             "// тело ответа потоком отдаётся в on_part по мере прихода, остальные ответы разбираются\n"
-            "{2} send(const {0}& op, svarg::cxx_support::on_stream_part_fn_ptr on_part, "
+            "{2} send(const {0}& op, svarg::cxx::on_stream_part_fn_ptr on_part, "
             "hidi::deadline_t deadline, const svarg::content_type_params& ctp = {{}});\n",
             opname, name, task_type(opname + "::result_t"));
         source += std::format(
-            "{2} {1}::send(const {0}& op, svarg::cxx_support::on_stream_part_fn_ptr "
+            "{2} {1}::send(const {0}& op, svarg::cxx::on_stream_part_fn_ptr "
             "on_part, "
             "hidi::deadline_t deadline, const svarg::content_type_params& ctp) {{\n"
-            "return svarg::cxx_support::send_streaming<{3}>(transport, "
-            "svarg::cxx_support::make_request(op, ctp, base_path), on_part, deadline);\n"
+            "return svarg::cxx::send_streaming<{3}>(transport, "
+            "svarg::cxx::make_request(op, ctp, base_path), on_part, deadline);\n"
             "}}\n\n",
             opname, name, task_type(opname + "::result_t"), send_template_args(opname));
         continue;
@@ -294,8 +294,8 @@ std::string renderer::render_client(const std::vector<const ir::operation*>& ope
       source += std::format(
           "{2} {1}::send(const {0}& op, hidi::deadline_t deadline, "
           "const svarg::content_type_params& ctp) {{\n"
-          "return svarg::cxx_support::send_request<{3}>(transport, "
-          "svarg::cxx_support::make_request(op, ctp, base_path), deadline);\n"
+          "return svarg::cxx::send_request<{3}>(transport, "
+          "svarg::cxx::make_request(op, ctp, base_path), deadline);\n"
           "}}\n\n",
           opname, name, task_type(opname + "::result_t"), send_template_args(opname));
     }

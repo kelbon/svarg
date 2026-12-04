@@ -44,13 +44,13 @@
 // Свой кодек - специализация media_codec для медиа типа:
 //
 //   template <>
-//   struct svarg::cxx_support::media_codec<"application/xml"> : my_xml_codec {};
+//   struct svarg::cxx::media_codec<"application/xml"> : my_xml_codec {};
 //
 // Медиа тип, который кодируется как другой, - специализация media_type_base для медиа типа или суффикса
 // структурного синтаксиса ("+xml"):
 //
 //   template <>
-//   struct svarg::cxx_support::media_type_base<"+xml"> {
+//   struct svarg::cxx::media_type_base<"+xml"> {
 //     static constexpr std::string_view value = "application/xml";
 //   };
 //
@@ -60,7 +60,7 @@
 // всех сгенерированных файлах (иначе разные единицы трансляции выберут разные кодеки), поэтому заголовок с
 // ними подключается в начало каждого файла опцией генератора: svarg --file-prefix '#include "my_codecs.hpp"'
 
-namespace svarg::cxx_support {
+namespace svarg::cxx {
 
 using hidi::http_body;
 
@@ -159,4 +159,4 @@ template <constexpr_string MediaType, typename T>
   return codec_for<MediaType>::parse(MediaType.str(), data, out);
 }
 
-}  // namespace svarg::cxx_support
+}  // namespace svarg::cxx

@@ -5,7 +5,7 @@
 
 // типы повторяют то, что генерирует бекенд для схем с ограничениями (minLength, minimum и т.д.)
 
-using namespace svarg::cxx_support;
+using namespace svarg::cxx;
 using svarg::arrayof;
 
 struct name_t {
@@ -298,7 +298,7 @@ struct date {
 }  // namespace test_types
 
 template <>
-struct svarg::cxx_support::text_value<test_types::date> {
+struct svarg::cxx::text_value<test_types::date> {
   static std::string serialize(const test_types::date& v) {
     return std::format("{:04}-{:02}-{:02}", v.y, v.m, v.d);
   }

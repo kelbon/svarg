@@ -24,7 +24,7 @@
 // (/items/special/info и /items/{id}/details: запрос /items/special/details находит второй), и хвост, если
 // не дошла и ветка параметра (/items/{id} и /items/{id}/details: /items/5/x находит первый с id = 5/x)
 
-namespace svarg::cxx_support {
+namespace svarg::cxx {
 
 struct route_trie {
   using id_t = size_t;
@@ -66,4 +66,4 @@ struct route_trie {
          seg.find_first_of("{}", 1) == seg.size() - 1;
 }
 
-}  // namespace svarg::cxx_support
+}  // namespace svarg::cxx

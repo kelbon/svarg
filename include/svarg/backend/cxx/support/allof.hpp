@@ -9,7 +9,7 @@
 #include "svarg/from_json_value.hpp"
 #include "svarg/to_json_value.hpp"
 
-namespace svarg::cxx_support {
+namespace svarg::cxx {
 
 template <typename... Types>
 struct allof : private std::tuple<Types...> {
@@ -57,15 +57,15 @@ struct allof : private std::tuple<Types...> {
   }
 };
 
-}  // namespace svarg::cxx_support
+}  // namespace svarg::cxx
 
 namespace std {
 
 template <typename... Types>
-struct tuple_size<::svarg::cxx_support::allof<Types...>> : std::tuple_size<std::tuple<Types...>> {};
+struct tuple_size<::svarg::cxx::allof<Types...>> : std::tuple_size<std::tuple<Types...>> {};
 
 template <size_t I, typename... Types>
-struct tuple_element<I, ::svarg::cxx_support::allof<Types...>>
+struct tuple_element<I, ::svarg::cxx::allof<Types...>>
     : std::type_identity<std::tuple_element_t<I, std::tuple<Types...>>> {};
 
 }  // namespace std
@@ -73,8 +73,8 @@ struct tuple_element<I, ::svarg::cxx_support::allof<Types...>>
 namespace svarg {
 
 template <typename... Types>
-struct from_json_value<cxx_support::allof<Types...>> {
-  static error_code operator()(const boost::json::value& j, cxx_support::allof<Types...>& v) {
+struct from_json_value<cxx::allof<Types...>> {
+  static error_code operator()(const boost::json::value& j, cxx::allof<Types...>& v) {
     error_code ec;
     auto parse_one = [&]<typename T>(std::type_identity<T>) -> bool {
       ec = try_from_json(j, v.template get<T>());
@@ -123,8 +123,8 @@ struct from_json_value<cxx_support::allof<Types...>> {
 }
 
 template <typename... Types>
-struct to_json_value<cxx_support::allof<Types...>> {
-  static boost::json::value operator()(const cxx_support::allof<Types...>& v) {
+struct to_json_value<cxx::allof<Types...>> {
+  static boost::json::value operator()(const cxx::allof<Types...>& v) {
     static_assert(sizeof...(Types) > 1);  // IR должен был отработать
     boost::json::value values[] = {to_json(v.template get<Types>())...};
     for (size_t i = 1; i < sizeof...(Types); ++i)

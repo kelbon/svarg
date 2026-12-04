@@ -11,7 +11,7 @@
 #include "svarg/to_json_value.hpp"
 #include "svarg/backend/cxx/support/allof.hpp"
 
-namespace svarg::cxx_support {
+namespace svarg::cxx {
 
 template <typename... Types>
 struct anyof : private std::tuple<metel::box<Types>...> {
@@ -58,15 +58,15 @@ struct anyof : private std::tuple<metel::box<Types>...> {
   }
 };
 
-}  // namespace svarg::cxx_support
+}  // namespace svarg::cxx
 
 namespace std {
 
 template <typename... Types>
-struct tuple_size<::svarg::cxx_support::anyof<Types...>> : std::tuple_size<std::tuple<Types...>> {};
+struct tuple_size<::svarg::cxx::anyof<Types...>> : std::tuple_size<std::tuple<Types...>> {};
 
 template <size_t I, typename... Types>
-struct tuple_element<I, ::svarg::cxx_support::anyof<Types...>>
+struct tuple_element<I, ::svarg::cxx::anyof<Types...>>
     : std::type_identity<::metel::box<std::tuple_element_t<I, std::tuple<Types...>>>> {};
 
 }  // namespace std
@@ -75,8 +75,8 @@ namespace svarg {
 
 // части обходятся по индексу: одинаковые типы в anyOf допустимы, а в tuple лежат box<T>
 template <typename... Types>
-struct from_json_value<cxx_support::anyof<Types...>> {
-  static error_code operator()(const boost::json::value& j, cxx_support::anyof<Types...>& v) {
+struct from_json_value<cxx::anyof<Types...>> {
+  static error_code operator()(const boost::json::value& j, cxx::anyof<Types...>& v) {
     size_t success = 0;
     [&]<size_t... Is>(std::index_sequence<Is...>) {
       auto parse_one = [&]<size_t I>(std::index_sequence<I>) {
@@ -95,8 +95,8 @@ struct from_json_value<cxx_support::anyof<Types...>> {
 };
 
 template <typename... Types>
-struct to_json_value<cxx_support::anyof<Types...>> {
-  static boost::json::value operator()(const cxx_support::anyof<Types...>& v) {
+struct to_json_value<cxx::anyof<Types...>> {
+  static boost::json::value operator()(const cxx::anyof<Types...>& v) {
     size_t count = 0;
     boost::json::value values[sizeof...(Types)];
     [&]<size_t... Is>(std::index_sequence<Is...>) {

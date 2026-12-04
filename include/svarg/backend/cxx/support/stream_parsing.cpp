@@ -5,4 +5,4 @@
 
 #include <metel/macro.hpp>
 
-namespace svarg::cxx_support {}  // namespace svarg::cxx_support
+namespace svarg::cxx {}  // namespace svarg::cxx

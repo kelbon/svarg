@@ -23,7 +23,7 @@ static dd::task<void> download(api::client& cli, std::string name) {
 
 int main() {
   hidi::h2client h2{hidi::endpoint(boost::asio::ip::address_v4::loopback(), 8080)};
-  api::client cli{svarg::cxx_support::client_ref(&h2)};
+  api::client cli{svarg::cxx::client_ref(&h2)};
 
   auto run = [&]() -> dd::task<void> {
     try {

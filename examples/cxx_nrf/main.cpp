@@ -13,8 +13,8 @@
 namespace nrf = TS29510_Nnrf_NFManagement;
 using namespace nrf::components::schemas;                 // NFProfile, NFType, NFStatus...
 using namespace TS29571_CommonData::components::schemas;  // общие типы 3GPP: ProblemDetails, PatchItem...
-using svarg::cxx_support::get_additional_properties;
-using svarg::cxx_support::make_response;
+using svarg::cxx::get_additional_properties;
+using svarg::cxx::make_response;
 
 static constexpr std::string_view api_root = "/nnrf-nfm/v1";
 
@@ -178,7 +178,7 @@ struct nrf_server : nrf::server {
       // не пройдёт проверку схемы при сериализации
       if (event == NotificationEventType::NF_REGISTERED)
         n.body->completeNfProfile = nf;
-      hidi::http_request req = svarg::cxx_support::make_request(n);
+      hidi::http_request req = svarg::cxx::make_request(n);
       std::println("  -> {}: {}", sub.nfStatusNotificationUri, req.body_strview());
     }
   }
@@ -278,7 +278,7 @@ int main() {
 
   hidi::h2client h2{hidi::endpoint(addr)};
   // транспорт можно обернуть в свои middleware (ретраи, авторизация...), см. any_client.hpp
-  nrf::client cli{svarg::cxx_support::client_ref(&h2)};
+  nrf::client cli{svarg::cxx::client_ref(&h2)};
 
   bool done = false;
   int rc = 0;

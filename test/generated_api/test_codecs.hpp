@@ -16,7 +16,7 @@ namespace test_codecs {
 // токен, который хук before_send добавляет в незаполненную авторизацию
 inline std::optional<std::string> current_token;
 
-using namespace svarg::cxx_support;
+using namespace svarg::cxx;
 
 // "a=x;n=1" для объектов с простыми свойствами
 struct kv_codec {
@@ -84,7 +84,7 @@ struct point {
 
 // текст (параметры) и JSON для типа формата
 template <>
-struct svarg::cxx_support::text_value<test_codecs::date> {
+struct svarg::cxx::text_value<test_codecs::date> {
   static std::string serialize(const test_codecs::date& v) {
     return std::format("{:04}-{:02}-{:02}", v.y, v.m, v.d);
   }
@@ -99,15 +99,15 @@ struct svarg::cxx_support::text_value<test_codecs::date> {
 template <>
 struct svarg::to_json_value<test_codecs::date> {
   boost::json::value operator()(const test_codecs::date& v) const {
-    return boost::json::string(svarg::cxx_support::text_value<test_codecs::date>::serialize(v));
+    return boost::json::string(svarg::cxx::text_value<test_codecs::date>::serialize(v));
   }
 };
 
 // JSON без boost::json::value (to_tokens). У point его нет: он обходится через to_json_value
 template <>
-struct svarg::cxx_support::to_tokens<test_codecs::date> {
+struct svarg::cxx::to_tokens<test_codecs::date> {
   static void operator()(const test_codecs::date& v, auto& w) {
-    w.on_string(svarg::cxx_support::text_value<test_codecs::date>::serialize(v));
+    w.on_string(svarg::cxx::text_value<test_codecs::date>::serialize(v));
   }
 };
 
@@ -116,7 +116,7 @@ struct svarg::from_json_value<test_codecs::date> {
   svarg::error_code operator()(const boost::json::value& j, test_codecs::date& v) const {
     if (!j.is_string())
       return svarg::parse_error("date must be a string");
-    return svarg::cxx_support::text_value<test_codecs::date>::parse(j.get_string(), v);
+    return svarg::cxx::text_value<test_codecs::date>::parse(j.get_string(), v);
   }
 };
 
@@ -141,28 +141,28 @@ struct svarg::from_json_value<test_codecs::my::point> {
 };
 
 template <>
-struct svarg::cxx_support::media_codec<"application/x-kv"> : test_codecs::kv_codec {};
+struct svarg::cxx::media_codec<"application/x-kv"> : test_codecs::kv_codec {};
 
 // по суффиксу: любой медиа тип ...+kv кодируется как application/x-kv
 template <>
-struct svarg::cxx_support::media_type_base<"+kv"> {
+struct svarg::cxx::media_type_base<"+kv"> {
   static constexpr std::string_view value = "application/x-kv";
 };
 
 // по точному медиа типу
 template <>
-struct svarg::cxx_support::media_codec<"application/x-upper"> : test_codecs::upper_codec {};
+struct svarg::cxx::media_codec<"application/x-upper"> : test_codecs::upper_codec {};
 
 // JSON без суффикса +json
 template <>
-struct svarg::cxx_support::media_type_base<"application/vnd.test.object"> {
+struct svarg::cxx::media_type_base<"application/vnd.test.object"> {
   static constexpr std::string_view value = "application/json";
 };
 
 // хуки для всех операций спеки с хедером authorization
-template <svarg::cxx_support::an_operation Op>
+template <svarg::cxx::an_operation Op>
   requires(Op::spec == "api" && requires(Op op) { op.headers.authorization; })
-struct svarg::cxx_support::operation_hooks<Op> {
+struct svarg::cxx::operation_hooks<Op> {
   static void before_send(const Op& op, hidi::http_request& req) {
     if (!op.headers.authorization && test_codecs::current_token)
       req.headers.push_back("authorization", "Bearer " + *test_codecs::current_token);

@@ -11,7 +11,7 @@
 #include <metel/meta.hpp>
 #include <strswitch/strswitch.hpp>
 
-namespace svarg::cxx_support {
+namespace svarg::cxx {
 
 constexpr inline std::string_view cookie_hdr = "cookie";
 
@@ -103,4 +103,4 @@ constexpr std::string_view e2str(parse_tag_e e) noexcept {
   return true;
 }
 
-}  // namespace svarg::cxx_support
+}  // namespace svarg::cxx

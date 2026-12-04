@@ -5,8 +5,8 @@
 
 #include "api/server.hpp"
 
-using svarg::cxx_support::make_response;
-using svarg::cxx_support::make_response_headers;
+using svarg::cxx::make_response;
+using svarg::cxx::make_response_headers;
 
 static const std::map<std::string, std::string, std::less<>> files = {
     {"hello.txt", "hello from svarg, streamed in parts\n"},

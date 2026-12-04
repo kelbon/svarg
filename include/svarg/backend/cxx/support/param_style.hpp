@@ -46,7 +46,7 @@
 // Элементы кодируются по отдельности, разделители остаются как есть: в query "a%2Cb" - один элемент "a,b".
 // В хедерах и куках percent-encoding нет, поэтому там запятая в элементе неотличима от разделителя
 
-namespace svarg::cxx_support {
+namespace svarg::cxx {
 
 enum struct param_location_e { path, query, header, cookie };
 
@@ -587,4 +587,4 @@ struct param_pairs_parser {
   }
 };
 
-}  // namespace svarg::cxx_support
+}  // namespace svarg::cxx

@@ -15,7 +15,7 @@
 #include <svarg/backend/cxx/support/json_writer.hpp>
 #include <svarg/backend/cxx/support/parsing_writer.hpp>
 
-using namespace svarg::cxx_support;
+using namespace svarg::cxx;
 
 struct test_server : api::server {
   using api::server::server;

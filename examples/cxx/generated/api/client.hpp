@@ -8,7 +8,7 @@ namespace api {
 // servers:
 //   /
 struct client {
-  svarg::cxx_support::any_client transport;
+  svarg::cxx::any_client transport;
   // путь из url сервера, добавляется перед путём каждой операции
   std::string base_path = "";
 

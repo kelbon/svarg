@@ -23,8 +23,8 @@
 | `enum` строк | `struct` с `get()` и константами: `order.status.get() = Order_::properties::status::paid` |
 | `anyOf: [enum строк, string]` | `struct` со строкой `value`, константами и `is_known()` |
 | `allOf` объектов | один `struct` со всеми полями |
-| `oneOf` | `struct` с `get()` -> `svarg::cxx_support::oneof<Card, Cash>` |
-| `anyOf` | `struct` с `get()` -> `svarg::cxx_support::anyof<Card, Named>`, `get<Card>()` - `metel::box<Card>`, заполнен если значение подошло под `Card` |
+| `oneOf` | `struct` с `get()` -> `svarg::cxx::oneof<Card, Cash>` |
+| `anyOf` | `struct` с `get()` -> `svarg::cxx::anyof<Card, Named>`, `get<Card>()` - `metel::box<Card>`, заполнен если значение подошло под `Card` |
 | ограничения (`maxLength`, `minimum`...) | `struct` с `get()` и `svarg_constraints`, значение проверяется при разборе и отправке |
 
 `oneOf`/`anyOf` и рекурсивные поля не оборачиваются в `std::optional`: они сами могут быть пустыми

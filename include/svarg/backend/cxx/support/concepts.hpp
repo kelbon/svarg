@@ -26,8 +26,8 @@
 #include "svarg/backend/cxx/support/names.hpp"
 
 // эти 2 макроса только для генерируемых типов
-#define APPLY_FIELD_INDEXES(T) APPLY_INDEXES(::svarg::cxx_support::fields_count<T>())
-#define FOR_EACH_FIELD_INDEX_OF(T) FOR_EACH_INDEX(::svarg::cxx_support::fields_count<T>())
+#define APPLY_FIELD_INDEXES(T) APPLY_INDEXES(::svarg::cxx::fields_count<T>())
+#define FOR_EACH_FIELD_INDEX_OF(T) FOR_EACH_INDEX(::svarg::cxx::fields_count<T>())
 
 // описание генерируемых по умолчанию структур - операций и схем
 
@@ -47,7 +47,7 @@ using deoptional_type_t = typename deoptional_type<std::decay_t<T>>::type;
 
 }  // namespace svarg::noexport
 
-namespace svarg::cxx_support {
+namespace svarg::cxx {
 
 template <typename T>
 constexpr bool has_required_schemas = requires { typename T::svarg_required_schemas; };
@@ -312,4 +312,4 @@ template <size_t I, typename T>
   }
 }
 
-}  // namespace svarg::cxx_support
+}  // namespace svarg::cxx

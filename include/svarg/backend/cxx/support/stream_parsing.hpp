@@ -10,7 +10,7 @@
 #include "svarg/backend/cxx/support/concepts.hpp"
 #include "svarg/backend/cxx/support/from_json_value.hpp"
 
-namespace svarg::cxx_support {
+namespace svarg::cxx {
 
 using omo::sax_token;
 using omo::sax_token_value;
@@ -59,4 +59,4 @@ tokens_consumer from_tokens_parser(T& v, sax_token& tok, dd::with_stack_resource
   return from_tokens<std::remove_cvref_t<T>>{}(v, tok, r);
 }
 
-}  // namespace svarg::cxx_support
+}  // namespace svarg::cxx

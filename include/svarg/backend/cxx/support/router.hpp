@@ -33,7 +33,7 @@
 // Роутер не хранит обработчиков, поэтому маршруты можно добавлять и удалять когда угодно, в том числе пока
 // обрабатывается запрос, найденный по удаляемому маршруту.
 
-namespace svarg::cxx_support {
+namespace svarg::cxx {
 
 struct router {
   using id_t = route_trie::id_t;
@@ -66,4 +66,4 @@ struct router {
   std::array<route_trie, methods_count> templates;
 };
 
-}  // namespace svarg::cxx_support
+}  // namespace svarg::cxx

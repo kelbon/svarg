@@ -2,7 +2,7 @@
 
 #include "svarg/backend/cxx/support/common_types.hpp"
 
-using namespace svarg::cxx_support;
+using namespace svarg::cxx;
 
 TEST("oneOf: exactly one schema") {
   using T = oneof<integer, std::string>;

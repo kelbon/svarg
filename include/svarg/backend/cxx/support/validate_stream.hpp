@@ -12,7 +12,7 @@
 #include <span>
 #include <tuple>
 
-namespace svarg::cxx_support {
+namespace svarg::cxx {
 
 template <typename T>
 tokens_consumer from_tokens_subobject(T& v, sax_token& tok, dd::with_stack_resource r);
@@ -143,4 +143,4 @@ auto make_make_parser_for(T& out) {
   };
 }
 
-}  // namespace svarg::cxx_support
+}  // namespace svarg::cxx
