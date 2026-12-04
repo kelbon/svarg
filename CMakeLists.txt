@@ -98,7 +98,8 @@ if(SVARG_BUILD_CXX_SUPPORT AND NOT SVARG_BUILD_GENERATOR)
   string(SHA1 svarg_source_hash "${CMAKE_CURRENT_SOURCE_DIR}")
   string(SUBSTRING "${svarg_source_hash}" 0 8 svarg_source_hash)
   set(svarg_generator_dir "${CMAKE_CURRENT_BINARY_DIR}/svarg_generator_${svarg_source_hash}")
-  set(svarg_generator_args -DCMAKE_BUILD_TYPE=Release -DSVARG_GENERATOR_ONLY=ON)
+  set(svarg_generator_args -DCMAKE_BUILD_TYPE=Release -DSVARG_GENERATOR_ONLY=ON
+                           -DSVARG_ENABLE_NETWORK_REFS=${SVARG_ENABLE_NETWORK_REFS})
   if(NOT CMAKE_CROSSCOMPILING)
     list(APPEND svarg_generator_args -DCMAKE_C_COMPILER=${CMAKE_C_COMPILER}
                                      -DCMAKE_CXX_COMPILER=${CMAKE_CXX_COMPILER})
@@ -113,7 +114,7 @@ if(SVARG_BUILD_CXX_SUPPORT AND NOT SVARG_BUILD_GENERATOR)
     list(APPEND svarg_generator_args -DCPM_SOURCE_CACHE=${CPM_SOURCE_CACHE})
   endif()
   # общие зависимости уже скачаны: не скачивать их второй раз
-  foreach(pkg BOOST STRSWITCH KELCORO ANYANY LOGIC_GUARDS OMO METEL)
+  foreach(pkg BOOST STRSWITCH KELCORO ANYANY LOGIC_GUARDS OMO METEL HIDI)
     if(${pkg}_SOURCE_DIR)
       list(APPEND svarg_generator_args -DCPM_${pkg}_SOURCE=${${pkg}_SOURCE_DIR})
     endif()
