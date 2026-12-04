@@ -211,21 +211,21 @@ TEST("request body") {
   put_name op;
   op.body.emplace().svarg_implfield = "abc";
   http_request req = make_request(op);
-  REQUIRE(req.body.content_type == "application/json");
-  REQUIRE(req.body.strview() == R"("abc")");
+  REQUIRE(header(req, "content-type") == "application/json");
+  REQUIRE(req.body_strview() == R"("abc")");
 
   put_name out;
   REQUIRE(parses(req, out));
   REQUIRE(out.body && out.body->svarg_implfield == "abc");
 
-  req.body.content_type = "Application/JSON; charset=utf-8";
+  req.headers.set_content_type("Application/JSON; charset=utf-8");
   REQUIRE(parses(req, out));
 
-  req.body.content_type = "text/plain";
+  req.headers.set_content_type("text/plain");
   REQUIRE(!parses(req, out));
 
-  req.body.content_type = "application/json";
-  auto set_body = [&](std::string_view b) { req.body.data.assign(b.begin(), b.end()); };
+  req.headers.set_content_type("application/json");
+  auto set_body = [&](std::string_view b) { req.body.assign(b.begin(), b.end()); };
   set_body(R"("A")");  // pattern
   REQUIRE(!parses(req, out));
   set_body(R"("abc)");  // некорректный JSON
@@ -233,7 +233,7 @@ TEST("request body") {
 
   // необязательное тело отсутствует
   req = make_request(put_name{});
-  REQUIRE(req.body.content_type.empty() && req.body.data.empty());
+  REQUIRE(!req.headers.find_content_type() && req.body.empty());
   REQUIRE(parses(req, out));
   REQUIRE(!out.body);
 }

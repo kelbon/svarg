@@ -93,7 +93,7 @@ constexpr auto field_encoding_v =
 
 struct json_codec {
   template <typename T>
-  static void serialize(const T& value, std::string_view, content_type_params&, http_body_bytes& out) {
+  static void serialize(const T& value, std::string_view, content_type_params&, http_body& out) {
     to_json_raw(value, out);
   }
   template <typename T>
@@ -114,7 +114,7 @@ struct json_codec {
 // значение как есть (text/plain "abc", а не "\"abc\""), для медиа типов без своего кодека
 struct raw_codec {
   template <typename T>
-  static void serialize(const T& value, std::string_view, content_type_params&, http_body_bytes& out) {
+  static void serialize(const T& value, std::string_view, content_type_params&, http_body& out) {
     check<T>();
     append(out, serialize_nonbody_into(value));
   }

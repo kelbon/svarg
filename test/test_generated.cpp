@@ -357,7 +357,8 @@ TEST("webhook") {
   api::itemChanged hook;
   hook.body.id = 5;
   http_request req = make_request(hook);
-  REQUIRE(req.method == hidi::http_method_e::POST && req.body.content_type == "application/json");
+  const std::string* ct = req.headers.find_content_type();
+  REQUIRE(req.method == hidi::http_method_e::POST && ct && *ct == "application/json");
   // получатель вебхука разбирает запрос так же, как сервер операции
   api::itemChanged parsed;
   REQUIRE(!from_request(req, parsed) && parsed.body.id == 5);
@@ -463,7 +464,7 @@ static std::string json_outcome(svarg::error_code& ec, const T& v) {
   } else {
     try {
       svarg::content_type_params params;
-      http_body_bytes out;
+      http_body out;
       json_codec::serialize(v, "application/json", params, out);
       // json_codec пишет через to_json_raw: сверка с to_json
       check_raw_json(v, std::string_view((const char*)out.data(), out.size()));
@@ -711,7 +712,7 @@ TEST("raw json") {
   std::map<std::string, std::optional<int64_t>> nullable_map{{"a", std::nullopt}, {"b", 1}};
   REQUIRE(svarg::to_json_string(nullable_map) == R"({"a":null,"b":1})");
   // дописывает в конец буфера
-  http_body_bytes out;
+  http_body out;
   out.assign({'[', ' '});
   svarg::to_json_raw(std::string("a"), out);
   REQUIRE(std::string_view((const char*)out.data(), out.size()) == R"([ "a")");
@@ -849,7 +850,7 @@ TEST("generated server") {
   http_request wrong_method = with_base_path(make_request(up), "/v2");
   wrong_method.method = hidi::http_method_e::GET;
   http_request bad_upload = with_base_path(make_request(up), "/v2");
-  bad_upload.body.data.clear();  // пустая строка, minLength
+  bad_upload.body.clear();  // пустая строка, minLength
   http_request no_query = bad_get;
   no_query.path = "/v1/items/5";
   http_request bad_limit = bad_get;
@@ -857,29 +858,29 @@ TEST("generated server") {
   http_request put_raw;
   put_raw.method = hidi::http_method_e::PUT;
   put_raw.path = "/v1/items/5/data";
-  put_raw.body.content_type = "application/json";
+  put_raw.headers.set_content_type("application/json");
   http_request form_raw;
   form_raw.method = hidi::http_method_e::POST;
   form_raw.path = "/v1/login";
-  form_raw.body.content_type = "application/x-www-form-urlencoded";
+  form_raw.headers.set_content_type("application/x-www-form-urlencoded");
   // meta - с encoding application/json
   std::string_view form = "attempts=3&user=a+b%21&meta=%22m%22";
-  form_raw.body.data.assign(form.begin(), form.end());
+  form_raw.body.assign(form.begin(), form.end());
   REQUIRE(make_request([] {
             api::login l;
             l.body.user = "u";
             l.body.meta = "m";
             return l;
           }())
-              .body.strview() == "user=u&remember=false&meta=%22m%22");
+              .body_strview() == "user=u&remember=false&meta=%22m%22");
   http_request form_bad = form_raw;
-  form_bad.body.data.assign(form.begin(), form.begin() + 10);  // нет обязательного user
+  form_bad.body.assign(form.begin(), form.begin() + 10);  // нет обязательного user
   // части не по порядку свойств, разбираются по content type; бинарные данные с нулевым байтом
   using namespace std::string_view_literals;
   http_request related;
   related.method = hidi::http_method_e::POST;
   related.path = "/v1/messages";
-  related.body.content_type = R"(Multipart/Related; type="application/json"; boundary="b 1")";
+  related.headers.set_content_type(R"(Multipart/Related; type="application/json"; boundary="b 1")");
   std::string_view related_body =
       "preamble\r\n"
       "--b 1\r\n"
@@ -897,10 +898,10 @@ TEST("generated server") {
       "\r\n"
       "N1\r\n"
       "--b 1--\r\n"sv;
-  related.body.data.assign(related_body.begin(), related_body.end());
+  related.body.assign(related_body.begin(), related_body.end());
   http_request related_bad = related;
   std::string_view bad_body = "--b 1\r\nContent-Type: text/html\r\n\r\nx\r\n--b 1--"sv;
-  related_bad.body.data.assign(bad_body.begin(), bad_body.end());
+  related_bad.body.assign(bad_body.begin(), bad_body.end());
   // значения пути закодированы: '/' и разделитель '.' внутри значения
   api::getFile file;
   file.path.name = "a/b.c d%+";
@@ -940,10 +941,10 @@ TEST("generated server") {
   kv.body.a = "hi";
   kv.body.n = 3;
   http_request kv_req = with_base_path(make_request(kv), "/v1");
-  REQUIRE(kv_req.body.strview() == "a=hi;n=3");
+  REQUIRE(kv_req.body_strview() == "a=hi;n=3");
   std::string_view item_json =
       R"({"name":"n","child":{"name":"c","color":"red"},"color":"purple","filter":{"kind":"k","id":"1"}})";
-  put_raw.body.data.assign(item_json.begin(), item_json.end());
+  put_raw.body.assign(item_json.begin(), item_json.end());
 
   test_server server(hidi::server_ssl_context_ptr(nullptr));
   // свои маршруты рядом с операциями спеки: литерал и "ДО" выигрывают у шаблона /v1/items/{id}
@@ -993,13 +994,13 @@ TEST("generated server") {
 
   // параметр с content: application/json кодируется JSON, а не текстом
   get.headers.x_trace = "t";
-  REQUIRE(std::ranges::contains(make_request(get).headers, hidi::http_header_t{"x-trace", R"("t")"}));
+  REQUIRE(std::ranges::contains(make_request(get).headers, hidi::http_header{"x-trace", R"("t")"}));
 
   REQUIRE(rsps[1].status == 404);
   REQUIRE(rsps[2].status == 404);
   REQUIRE(rsps[3].status == 400);
-  REQUIRE(std::ranges::contains(rsps[3].headers,
-                                hidi::http_header_t{"content-type", "application/problem+json"}));
+  REQUIRE(
+      std::ranges::contains(rsps[3].headers, hidi::http_header{"content-type", "application/problem+json"}));
   REQUIRE(boost::json::parse(rsps[3].body_strview()).at("detail") == "0 is less than minimum 1");
 
   REQUIRE(rsps[4].status == 204);
@@ -1084,8 +1085,8 @@ struct counting {
   any_client next;
   int* count;
 
-  dd::task<int> send_request(hidi::client_request_context& ctx, hidi::on_header_fn_ptr h,
-                             hidi::on_data_part_fn_ptr d, http_request req, hidi::deadline_t dl) {
+  dd::task<hidi::status_t> send_request(hidi::client_request_context& ctx, hidi::on_header_fn_ptr h,
+                                        hidi::on_data_part_fn_ptr d, http_request req, hidi::deadline_t dl) {
     ++*count;
     return next.send_request(ctx, h, d, std::move(req), dl);
   }

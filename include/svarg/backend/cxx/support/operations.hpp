@@ -135,7 +135,7 @@ template <an_operation Op>
 }
 
 template <typename T>
-void serialize_headers_of(T&& v, http_headers_t& out) {
+void serialize_headers_of(T&& v, headers_vector& out) {
   if constexpr (has_header_params<std::decay_t<T>>) {
     FOR_EACH_FIELD_INDEX_OF(headers_t<T>) {
       if (is_field_present<I>(v.headers))
@@ -183,7 +183,7 @@ void visit_body(const T& x, Vtor&& vtor) {
 // если тело присутствует, дописывает его в `body` и возвращает content-type, иначе пустую строку
 template <typename T>
 [[nodiscard]] std::string serialize_body_of(const T& x, const content_type_params& ctparams,
-                                            http_body_bytes& body) {
+                                            http_body& body) {
   std::string content_type;
   visit_body(x, [&]<constexpr_string MediaType>(const auto& value) {
     // кодек может дополнить параметры хедера (boundary у multipart)
@@ -228,7 +228,6 @@ template <typename T>
 }  // namespace noexport
 
 // не заполняет req.path, если у операции нет пути (вебхук...)
-// складывает content_type не в headers, а в req.body.content_type
 // не выставляет req.scheme и req.authority, это должно заполняться уже клиентом при отправке
 // в конце вызывает хук operation_hooks<Op>::before_send, если он есть (см. hooks.hpp)
 // `base_path` - путь из url сервера (например "/v1"), добавляется перед путём операции
@@ -285,7 +284,9 @@ http_request make_request(const Op& op, const content_type_params& ctparams = {}
   }
 
   if constexpr (has_body<Op>) {
-    req.body.content_type = noexport::serialize_body_of(op, ctparams, req.body.data);
+    std::string ct = noexport::serialize_body_of(op, ctparams, req.body);
+    if (!ct.empty())
+      req.headers.push_back_lowercase(content_type_hdr, std::move(ct));
   }
 
   before_send(op, req);
@@ -301,7 +302,6 @@ parse_error unparsed_error(const auto& unparsed, std::string_view what) {
 
 }  // namespace noexport
 
-// content-type берётся не из headers, а из req.body.content_type
 // `base_path` - путь из url сервера (например "/v1"), с которого начинается req.path
 template <an_operation Op>
 [[nodiscard]] error_code from_request(const http_request& req, Op& op, std::string_view base_path = {}) {
@@ -346,11 +346,19 @@ template <an_operation Op>
     }
   }();
 
+  [[maybe_unused]] std::string_view content_type;
   for (auto&& [name, value] : req.headers) {
     if (!is_lowered(name)) [[unlikely]] {
       // привязано к HTTP/2
       ec = parse_error("header name `{}` is not lowered, HTTP/2 requires lower case", name);
       return ec;
+    }
+    if constexpr (has_body<Op>) {
+      // первый хедер content-type выигрывает, как в from_response
+      if (content_type.empty() && name == content_type_hdr) {
+        content_type = value;
+        continue;
+      }
     }
     if constexpr (has_cookie_params<Op>) {
       if (name == cookie_hdr) {
@@ -385,7 +393,7 @@ template <an_operation Op>
   }
 
   if constexpr (has_body<Op>) {
-    ec = noexport::parse_body_of(req.body.content_type, req.body.strview(), op);
+    ec = noexport::parse_body_of(content_type, req.body_strview(), op);
     if (ec)
       return ec;
   }
@@ -440,8 +448,8 @@ template <typename R>
 // хедеры ответа и content-type тела потоком: для ctx.stream_response(rsp.status, make_response_headers(rsp),
 // body). Если у ответа несколько тел, медиа тип потока выбирается телом: rsp.body.emplace<..._body>()
 template <a_response R>
-[[nodiscard]] http_headers_t make_response_headers(const R& rsp) {
-  http_headers_t headers;
+[[nodiscard]] headers_vector make_response_headers(const R& rsp) {
+  headers_vector headers;
   serialize_headers_of(rsp, headers);
   if constexpr (has_body<R>) {
     noexport::visit_body(rsp, [&]<constexpr_string MediaType>(const auto& value) {
@@ -586,8 +594,6 @@ template <typename Result, typename T>
 // исключение, неописанный статус - unexpected_response
 template <an_operation Op>
 [[nodiscard]] operation_result<Op> parse_response(http_response& rsp) {
-  if (rsp.status < 0)
-    throw_transport_error(rsp.status);
   return Op::visit_response_status(rsp.status, [&]<typename T>() -> operation_result<Op> {
     if constexpr (std::is_void_v<T>) {
       throw unexpected_response(std::move(rsp), type_name<Op>());
@@ -629,7 +635,7 @@ anyany_method2_n(feed_m, feed,
 using body_sink = aa::any_with<feed_m>;
 
 struct body_buffer {
-  http_body_bytes* body;
+  http_body* body;
 
   void feed(std::string_view part, bool) {
     body->insert(body->end(), part.begin(), part.end());
@@ -708,8 +714,8 @@ template <an_operation Op>
 bool select_body_sink(body_sink& sink, operation_result<Op>& result, http_response& rsp, int status,
                       on_stream_part_fn_ptr on_part) {
   // первый content-type, как в from_response
-  auto ct = std::ranges::find(rsp.headers, content_type_hdr, &http_header_t::hname);
-  std::string_view content_type = ct == rsp.headers.end() ? std::string_view{} : ct->value();
+  const std::string* ct = rsp.headers.find_content_type();
+  std::string_view content_type = ct ? std::string_view(*ct) : std::string_view{};
   if (on_part && is_stream_body_of<Op>(status, content_type)) {
     sink.emplace<stream_part_callback>(on_part, status, std::string(content_type));
     return false;
@@ -746,9 +752,10 @@ dd::task<operation_result<Op>, Ctx> receive_response(any_client& client, http_re
       body_parsed = select_body_sink<Op>(sink, result, rsp, ctx.status(), on_part);
     sink.feed(std::string_view((const char*)part.data(), part.size()), last);
   };
-  rsp.status = co_await client.send_request(ctx, &on_header, &on_data_part, std::move(req), deadline);
-  if (rsp.status < 0)
-    throw_transport_error(rsp.status);
+  hidi::status_t status =
+      co_await client.send_request(ctx, &on_header, &on_data_part, std::move(req), deadline);
+  status.rethrow_if_bad();
+  rsp.status = status.code;
   if (!body_parsed)
     co_return parse_response<Op>(rsp);
   // остались статус и хедеры

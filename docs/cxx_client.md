@@ -21,11 +21,11 @@ api::getItem::result_t r = co_await cli.send(api::getItem{...}, hidi::deadline_t
 `svarg::cxx_support::any_client` - всё, что умеет отправить запрос. Интерфейс состоит из одного метода:
 
 ```cpp
-dd::task<int> send_request(hidi::client_request_context&, on_header_fn_ptr, on_data_part_fn_ptr, http_request,
-                           deadline_t);
+dd::task<hidi::status_t> send_request(hidi::client_request_context&, on_header_fn_ptr, on_data_part_fn_ptr,
+                                      http_request, deadline_t);
 ```
 
-Результат - статус ответа или < 0 (`hidi::reqerr_e`).
+Результат - статус ответа
 
 Контекст заполняется на время запроса и нужен только для потоковых ответов - по нему в колбэках виден статус ответа до получения данных
 
@@ -38,13 +38,13 @@ struct request_log {
   std::string service = "shop";
   size_t counter = 0;
 
-  dd::task<int> send_request(hidi::client_request_context& ctx, hidi::on_header_fn_ptr on_header,
-                             hidi::on_data_part_fn_ptr on_data_part, hidi::http_request req,
-                             hidi::deadline_t deadline) {
-    req.headers.emplace_back("x-request-id", std::to_string(++counter));
+  dd::task<hidi::status_t> send_request(hidi::client_request_context& ctx, hidi::on_header_fn_ptr on_header,
+                                        hidi::on_data_part_fn_ptr on_data_part, hidi::http_request req,
+                                        hidi::deadline_t deadline) {
+    req.headers.push_back("x-request-id", std::to_string(++counter));
     std::string path = req.path;
-    int status = co_await next.send_request(ctx, on_header, on_data_part, std::move(req), deadline);
-    std::println("{} {} -> {}", service, path, status);  // < 0 - ошибка транспорта (hidi::reqerr_e)
+    hidi::status_t status = co_await next.send_request(ctx, on_header, on_data_part, std::move(req), deadline);
+    std::println("{} {} -> {}", service, path, status.message());
     co_return status;
   }
 };

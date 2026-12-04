@@ -23,7 +23,7 @@ namespace svarg::cxx_support {
 // иначе JSON. Как и для JSON объекта неизвестные поля - ошибка, если нет additional properties
 struct form_codec {
   template <typename T>
-  static void serialize(const T& obj, std::string_view, content_type_params&, http_body_bytes& out) {
+  static void serialize(const T& obj, std::string_view, content_type_params&, http_body& out) {
     static_assert(an_object<T>, "application/x-www-form-urlencoded requires object schema");
     application_x_www_form_urlencoded form;
     FOR_EACH_FIELD_INDEX_OF(T) {
@@ -84,7 +84,7 @@ struct stream_body {
 // тело медиа типа `MediaType`. `params` - параметры хедера content-type, кодек может их дополнить
 // (boundary у multipart)
 template <constexpr_string MediaType, typename T>
-void serialize_body(const T& body, content_type_params& params, http_body_bytes& out) {
+void serialize_body(const T& body, content_type_params& params, http_body& out) {
   if constexpr (std::is_same_v<T, stream_body>) {
     throw serialize_error(
         "body of media type `{}` is a stream: send it by ctx.stream_response(rsp.status, "

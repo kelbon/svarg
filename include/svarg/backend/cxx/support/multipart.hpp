@@ -77,7 +77,7 @@ template <typename H>
 
 // значение части кодируется кодеком медиа типа свойства (field_media_type)
 template <an_object T, size_t I>
-void serialize_part(const T& obj, std::string_view boundary, bool form_data, http_body_bytes& body) {
+void serialize_part(const T& obj, std::string_view boundary, bool form_data, http_body& body) {
   constexpr std::string_view media_type = field_media_type<T, I>();
   const auto& field = get_field<I>(obj);
   const auto& f = [&]() -> decltype(auto) {
@@ -189,7 +189,7 @@ struct multipart_codec {
   // `params` получает boundary (и type корневой части для multipart/related)
   template <typename T>
   static void serialize(const T& obj, std::string_view media_type, content_type_params& params,
-                        http_body_bytes& out) {
+                        http_body& out) {
     check<T>();
     std::string boundary = noexport::make_multipart_boundary();
     bool form_data = media_type == "multipart/form-data";

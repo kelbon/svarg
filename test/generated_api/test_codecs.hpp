@@ -21,7 +21,7 @@ using namespace svarg::cxx_support;
 // "a=x;n=1" для объектов с простыми свойствами
 struct kv_codec {
   template <typename T>
-  static void serialize(const T& obj, std::string_view, svarg::content_type_params&, http_body_bytes& out) {
+  static void serialize(const T& obj, std::string_view, svarg::content_type_params&, http_body& out) {
     std::string s;
     FOR_EACH_FIELD_INDEX_OF(T) {
       if (is_field_present<I>(obj))
@@ -50,8 +50,7 @@ struct kv_codec {
 
 // строка в верхнем регистре на проводе
 struct upper_codec {
-  static void serialize(const std::string& v, std::string_view, svarg::content_type_params&,
-                        http_body_bytes& out) {
+  static void serialize(const std::string& v, std::string_view, svarg::content_type_params&, http_body& out) {
     std::string s = v;
     std::ranges::transform(s, s.begin(), [](unsigned char c) { return std::toupper(c); });
     append(out, s);

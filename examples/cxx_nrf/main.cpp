@@ -179,7 +179,7 @@ struct nrf_server : nrf::server {
       if (event == NotificationEventType::NF_REGISTERED)
         n.body->completeNfProfile = nf;
       hidi::http_request req = svarg::cxx_support::make_request(n);
-      std::println("  -> {}: {}", sub.nfStatusNotificationUri, req.body.strview());
+      std::println("  -> {}: {}", sub.nfStatusNotificationUri, req.body_strview());
     }
   }
 };

@@ -19,7 +19,7 @@
 //     // boundary у multipart). Данные дописываются в конец `out`
 //     template <typename T>
 //     static void serialize(const T& value, std::string_view media_type, content_type_params& params,
-//                           http_body_bytes& out);
+//                           http_body& out);
 //     // `content_type` - значение хедера content-type целиком, с параметрами
 //     template <typename T>
 //     static error_code parse(std::string_view content_type, std::string_view data, T& out);
@@ -59,7 +59,7 @@
 
 namespace svarg::cxx_support {
 
-using hidi::http_body_bytes;
+using hidi::http_body;
 
 template <constexpr_string MediaType>
 struct media_codec;  // не определён: своего кодека нет
@@ -82,7 +82,7 @@ struct raw_codec;
 struct form_codec;
 struct multipart_codec;
 
-inline void append(http_body_bytes& out, std::string_view s) {
+inline void append(http_body& out, std::string_view s) {
   out.insert(out.end(), s.begin(), s.end());
 }
 
@@ -146,7 +146,7 @@ using codec_for = typename decltype(noexport::select_codec<MediaType>())::type;
 template <constexpr_string MediaType, typename T>
 [[nodiscard]] std::string encode_value(const T& value) {
   content_type_params unused;
-  http_body_bytes bytes;
+  http_body bytes;
   codec_for<MediaType>::serialize(value, MediaType.str(), unused, bytes);
   return std::string(reinterpret_cast<const char*>(bytes.data()), bytes.size());
 }

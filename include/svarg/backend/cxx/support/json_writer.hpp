@@ -8,7 +8,7 @@
 #include <string>
 #include <string_view>
 
-#include <hidi/http_body_bytes.hpp>
+#include <hidi/http_body.hpp>
 
 #include "svarg/errors.hpp"
 #include "svarg/backend/cxx/support/to_tokens.hpp"
@@ -32,8 +32,8 @@ struct json_buffer_traits {
 };
 
 template <>
-struct json_buffer_traits<hidi::http_body_bytes> {
-  static void grow(hidi::http_body_bytes& b, size_t size) {
+struct json_buffer_traits<hidi::http_body> {
+  static void grow(hidi::http_body& b, size_t size) {
     b.resize(size, hidi::uninitialized_byte);
   }
 };
@@ -57,7 +57,7 @@ inline constexpr std::array<char, 256> json_escapes = [] {
 
 }  // namespace noexport
 
-// JSON в буфер `b` (std::string, hidi::http_body_bytes...) с позиции `ix`. Буфер растёт с запасом, после
+// JSON в буфер `b` (std::string, hidi::http_body...) с позиции `ix`. Буфер растёт с запасом, после
 // записи его нужно обрезать до `ix`.
 // Запятая пишется после каждого значения, а лишняя перед '}', ']' и в конце (finish) затирается: так не
 // нужно помнить, было ли значение до этого
@@ -198,7 +198,7 @@ struct json_writer {
 
 namespace svarg {
 
-// дописывает JSON `x` в конец `out` (std::string, hidi::http_body_bytes...). При ошибке `out` не меняется
+// дописывает JSON `x` в конец `out` (std::string, hidi::http_body...). При ошибке `out` не меняется
 template <typename T, typename B>
 void to_json_raw(const T& x, B& out) {
   const size_t start = out.size();

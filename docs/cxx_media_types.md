@@ -25,7 +25,7 @@ struct my_xml_codec {
   // media_type - без параметров, в params можно добавить параметры content-type, данные - в конец out
   template <typename T>
   static void serialize(const T& value, std::string_view media_type, svarg::content_type_params& params,
-                        hidi::http_body_bytes& out);
+                        hidi::http_body& out);
   // content_type - значение хедера целиком
   template <typename T>
   static svarg::error_code parse(std::string_view content_type, std::string_view data, T& out);
