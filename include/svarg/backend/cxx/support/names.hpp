@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 kelbon (github.com/kelbon)
+
 #pragma once
 
 // имена и теги, общие для рантайма и генератора. Без hidi: генератор их использует, а hidi ему не нужен

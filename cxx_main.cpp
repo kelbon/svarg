@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 kelbon (github.com/kelbon)
 
 #include "svarg/ir/optimization_passes.hpp"
 #include "svarg/utils/clang_format_dir.hpp"

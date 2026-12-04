@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 kelbon (github.com/kelbon)
+
 #include "svarg/backend/cxx/namespace_strings.hpp"
 
 #include "svarg/backend/cxx/cxx_ident.hpp"

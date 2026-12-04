@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 kelbon (github.com/kelbon)
+
 #include "svarg/utils/clang_format_dir.hpp"
 
 #include <strswitch/strswitch.hpp>

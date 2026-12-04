@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 kelbon (github.com/kelbon)
+
 #include "svarg/frontend/openapi/openapi.hpp"
 #include "svarg/utils/yamljson.hpp"
 #include <boost/json/parse.hpp>

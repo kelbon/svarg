@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 kelbon (github.com/kelbon)
+
 // ОПЕРАЦИИ: файл операции - параметры, тела, ответы, result_t, extern инстанциации
 
 #include "render_common.hpp"

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 kelbon (github.com/kelbon)
+
 #include "svarg/frontend/openapi/generate_ir.hpp"
 #include "svarg/frontend/openapi/lowering_context.hpp"
 
