@@ -593,8 +593,8 @@ template <typename Result, typename T>
 }  // namespace noexport
 
 // разбирает ответ операции: выбирает описанный в спецификации ответ по статусу, тело - по content-type, и
-// разбирает их. Тело потокового медиа типа - stream_body без данных. Статус < 0 (ошибка транспорта) -
-// исключение, неописанный статус - unexpected_response
+// разбирает их. Тело потокового медиа типа - stream_body без данных. Неописанный статус -
+// unexpected_response. Статус - HTTP статус ответа, ошибки транспорта бросаются раньше (rethrow_if_bad)
 template <an_operation Op>
 [[nodiscard]] operation_result<Op> parse_response(http_response& rsp) {
   return Op::visit_response_status(rsp.status, [&]<typename T>() -> operation_result<Op> {

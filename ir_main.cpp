@@ -4,6 +4,7 @@
 #include <filesystem>
 #include "svarg/ir/optimization_passes.hpp"
 #include "svarg/utils/json_text.hpp"
+#include "svarg/cli/cli_options.hpp"
 #define program_options_file "svarg/cli/ir_options.def"
 #include <clinok/cli_interface.hpp>
 
@@ -33,8 +34,11 @@ using namespace svarg;
 
 int main(int argc, char* argv[]) try {
   cli::options cliopts = cli::parse_or_exit(argc, argv);
-  openapi_options options;
+  openapi_options options = make_openapi_options(cliopts);
   options.ir_opts.enable_optimizations = cliopts.optimize;
+  std::set<fs::path> read_files;
+  if (!cliopts.depfile.empty())
+    options.read_files = &read_files;
   std::optional f = ss::string_switch<format_e>(cliopts.out_format)
                         .case_("yaml", format_e::yaml)
                         .case_("json", format_e::json)
@@ -103,6 +107,8 @@ int main(int argc, char* argv[]) try {
     write_into(out, to_yaml_string(ir));
   else
     write_into(out, to_json_text(ir));
+  if (!cliopts.depfile.empty())
+    write_depfile(cliopts.depfile, std::span(&out, 1), read_files);
   std::println("output written to {}", fs::absolute(out).generic_string());
   return 0;
 } catch (std::exception& e) {

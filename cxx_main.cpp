@@ -2,7 +2,7 @@
 // Copyright 2026 kelbon (github.com/kelbon)
 
 #include "svarg/ir/optimization_passes.hpp"
-#include "svarg/utils/clang_format_dir.hpp"
+#include "svarg/cli/cli_options.hpp"
 #include "svarg/utils/json_text.hpp"
 #define CLINOK_NAMESPACE_NAME cxxcli
 #define program_options_file "svarg/cli/cxx_options.def"
@@ -17,8 +17,10 @@ using namespace svarg;
 
 int main(int argc, char* argv[]) try {
   cxxcli::options cliopts = cxxcli::parse_or_exit(argc, argv);
+  // до чтения IR: неверная опция - сразу ошибка
+  cxx::render_options options = make_render_options(cliopts);
 
-  std::vector<fs::path> inputs;
+  std::set<fs::path> inputs;
   for (fs::path p : cliopts.additional_args) {
     if (!fs::exists(p)) {
       std::println("IR file {} not found", fs::absolute(p).generic_string());
@@ -26,7 +28,7 @@ int main(int argc, char* argv[]) try {
     }
     if (!is_yaml_extension(p.extension().string()))
       std::println("warning: IR file extension is not yaml");
-    inputs.push_back(std::move(p));
+    inputs.insert(fs::absolute(p).lexically_normal());
   }
   ir::ir_object ir;
   for (fs::path p : cliopts.additional_args)
@@ -38,23 +40,11 @@ int main(int argc, char* argv[]) try {
   }
   if (cliopts.optimize || cliopts.ignore_requirements)
     ir = ir::optimization_pipeline(std::move(ir), ir::ir_options{});
-  cxx::render_options options;
-  options.simple_cxx_identifiers = cliopts.simple_identifiers;
-  options.unsetted_additional_properties = cliopts.unsetted_additional_properties;
-  if (cliopts.sources_per_spec < 1) {
-    std::println("--sources-per-spec must be at least 1");
-    return -1;
-  }
-  options.sources_per_spec = cliopts.sources_per_spec;
   cxx::renderer r(ir, options);
-  r.render2cxx(cliopts.out);
-  auto onfile = [](const fs::path& p, bool success) {
-    if (success)
-      std::println("file `{}` formatted", p.generic_string());
-    else
-      std::println("cannot format file `{}", p.generic_string());
-  };
-  clang_format_dir(cliopts.out, onfile);
+  std::vector generated = r.render2cxx(cliopts.out);
+  finish_generation(cliopts.out, generated, cliopts.dry_run);
+  if (!cliopts.depfile.empty())
+    write_depfile(cliopts.depfile, generated_sources(generated), inputs);
   std::println("output written to {} directory", fs::absolute(cliopts.out).generic_string());
   return 0;
 } catch (std::exception& e) {

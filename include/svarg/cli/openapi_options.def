@@ -1,0 +1,19 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 kelbon (github.com/kelbon)
+
+// опции чтения спек OpenAPI, общие для svarg и svarg-ir
+
+OPTION(clinok::multiarg<std::string>, include_dirs, "include directories. If not absolute, relative to CWD",
+    default_value(clinok::multiarg<std::string>{}))
+RENAME(include_dirs, "include-dirs")
+ALIAS(I, include-dirs)
+
+DECLARE_STRING_ENUM(allow_remove_e, noone, only_inline_schemas, any)
+OPTION(allow_remove_e, allow_remove, "which schemas optimization is allowed to remove", default("only_inline_schemas"))
+RENAME(allow_remove, "allow-remove")
+
+BOOLEAN(allow_network_refs, "allows references like https://... in openapi files", default_value(false))
+RENAME(allow_network_refs, "allow-network-refs")
+
+INTEGER(references_max_recursion_depth, "max recursion depth for $ref's", default_value(50))
+RENAME(references_max_recursion_depth, "references-max-recursion-depth")

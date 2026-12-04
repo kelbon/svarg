@@ -7,10 +7,10 @@ endif()
 
 # рантайм: json и pfr сам, system asio stacktrace - hidi. Генератор: json pfr, process iostreams
 set(BOOST_INCLUDE_LIBRARIES pfr json)
-if(svarg_BUILD_CXX_SUPPORT OR svarg_ENABLE_NETWORK_REFS)
+if(SVARG_BUILD_CXX_SUPPORT OR SVARG_ENABLE_NETWORK_REFS)
   list(APPEND BOOST_INCLUDE_LIBRARIES system asio stacktrace)
 endif()
-if(svarg_BUILD_GENERATOR)
+if(SVARG_BUILD_GENERATOR)
   list(APPEND BOOST_INCLUDE_LIBRARIES iostreams process)
 endif()
 CPMAddPackage(
@@ -30,7 +30,7 @@ CPMAddPackage(
   GIT_TAG v1.1.1
 )
 
-if(svarg_BUILD_GENERATOR)
+if(SVARG_BUILD_GENERATOR)
   CPMAddPackage(
     NAME RAPIDYAML
     GITHUB_REPOSITORY biojppm/rapidyaml
@@ -40,7 +40,7 @@ if(svarg_BUILD_GENERATOR)
 endif()
 
 # cmake tools, только для разработки svarg
-if(PROJECT_IS_TOP_LEVEL AND NOT svarg_GENERATOR_ONLY)
+if(PROJECT_IS_TOP_LEVEL AND NOT SVARG_GENERATOR_ONLY)
   CPMAddPackage(
     NAME CCOZY
     GITHUB_REPOSITORY kelbon/ccozy
@@ -71,7 +71,7 @@ CPMAddPackage(
 )
 
 # CLI interface, clinoklib
-if(svarg_BUILD_GENERATOR)
+if(SVARG_BUILD_GENERATOR)
   CPMAddPackage(
     NAME CLINOK
     GITHUB_REPOSITORY kelbon/clinok
@@ -79,7 +79,7 @@ if(svarg_BUILD_GENERATOR)
   )
 endif()
 
-if(svarg_BUILD_CXX_SUPPORT OR svarg_ENABLE_NETWORK_REFS)
+if(SVARG_BUILD_CXX_SUPPORT OR SVARG_ENABLE_NETWORK_REFS)
   CPMAddPackage(
     NAME HIDI
     GIT_REPOSITORY https://github.com/kelbon/hidi
@@ -101,7 +101,7 @@ CPMAddPackage(
   GIT_TAG v0.0.11
 )
 
-if (svarg_ENABLE_TESTING)
+if (SVARG_ENABLE_TESTING)
   CPMAddPackage(
     NAME MOKO3
     GITHUB_REPOSITORY kelbon/moko3

@@ -81,10 +81,10 @@ std::string do_get_request_to(std::string_view url) {
 
 #else
 
-// без hidi (CMake опция svarg_ENABLE_NETWORK_REFS выключена): генератору не нужен HTTP клиент ради редкого
+// без hidi (CMake опция SVARG_ENABLE_NETWORK_REFS выключена): генератору не нужен HTTP клиент ради редкого
 // случая
 std::string do_get_request_to(std::string_view url) {
-  throw parse_error("cannot load url `{}`: svarg is built without network refs (svarg_ENABLE_NETWORK_REFS)",
+  throw parse_error("cannot load url `{}`: svarg is built without network refs (SVARG_ENABLE_NETWORK_REFS)",
                     url);
 }
 

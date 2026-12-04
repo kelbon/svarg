@@ -3,7 +3,7 @@
 IR - YAML или JSON файл. Посмотреть IR своей спеки:
 
 ```
-svarg-ir -s <папка со спеками> -O2 -o api.ir.yaml api.yaml
+svarg-ir -s <папка со спеками> --optimize -o api.ir.yaml api.yaml
 ```
 
 Для такой спеки:

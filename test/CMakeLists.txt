@@ -1,9 +1,9 @@
 
 # every file in /test/ dir matching test_*.cpp added as test
 
-file(GLOB svarg_TESTS CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/test_*.cpp")
+file(GLOB SVARG_TESTS CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/test_*.cpp")
 
-foreach(test_src ${svarg_TESTS})
+foreach(test_src ${SVARG_TESTS})
     # file name without extension
     get_filename_component(test_name ${test_src} NAME_WE)
 
@@ -16,7 +16,7 @@ foreach(test_src ${svarg_TESTS})
 		CXX_STANDARD 23
 		CMAKE_CXX_STANDARD_REQUIRED ON
 	)
-    if (svarg_CI)
+    if (SVARG_CI)
         target_compile_definitions(${test_name} PRIVATE SVARG_CI)
     endif()
     add_test(NAME ${test_name} COMMAND ${test_name})

@@ -1,0 +1,39 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 kelbon (github.com/kelbon)
+
+// опции генерации C++, общие для svarg и svarg-ir-cxx
+
+BOOLEAN(unsetted_additional_properties, "if additional properties in object is not set, this means = true or false? 'false' ignored for objects without properties", default_value(true))
+RENAME(unsetted_additional_properties, "unsetted-additional-properties")
+
+INTEGER(sources_per_spec, "into how many .cpp files the code of each spec is split (at least 1): <spec>.cpp with server and client and <spec>_1.cpp... with operations", default_value(1))
+RENAME(sources_per_spec, "sources-per-spec")
+
+BOOLEAN(simple_identifiers, "if false, C++ identifiers guaranteed to be unique and type names are fully qualified, but can be ugly", default_value(true))
+RENAME(simple_identifiers, "simple-identifiers")
+
+TAG(ignore_requirements, "removes all requirements before generating."
+                         " Reducing count of schemas, generates much less, but validation is not complete")
+RENAME(ignore_requirements, "ignore-requirements")
+
+OPTION(std::string, file_prefix, "text inserted at the beginning of every generated header, e.g. "
+       "'#include \"my_codecs.hpp\"' with svarg::cxx_support::media_codec specializations",
+       default_value(std::string{}))
+RENAME(file_prefix, "file-prefix")
+
+OPTION(std::string, task_context, "context type of generated tasks: handlers of the server and send of the "
+       "client return dd::task<T, <type>>. The type must be declared in --file-prefix. Empty - dd::task<T>",
+       default_value(std::string{}))
+RENAME(task_context, "task-context")
+
+OPTION(clinok::multiarg<std::string>, stream_content_types, "response media type whose body is a stream "
+       "(in addition to application/octet-stream): server sends it with ctx.stream_response, client receives "
+       "parts in a callback", default_value(clinok::multiarg<std::string>{}))
+RENAME(stream_content_types, "stream-content-type")
+
+OPTION(clinok::multiarg<std::string>, add_formats, "C++ type of schemas with format: <type>+<format>=<C++ type>, "
+       "e.g. string+date=my::date. type is string, integer or number. svarg::cxx_support::text_value, "
+       "svarg::to_json_value and svarg::from_json_value must be specialized for the C++ type (see --file-prefix). "
+       "Built in: integer+int32, integer+int64, number+float, number+double",
+       default_value(clinok::multiarg<std::string>{}))
+RENAME(add_formats, "add-format")

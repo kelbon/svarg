@@ -70,7 +70,7 @@ struct svarg::cxx_support::operation_hooks<Op> {
   static void before_send(const Op& op, hidi::http_request& req) {
     if constexpr (requires { op.headers.authorization; })
       if (!op.headers.authorization)
-        req.headers.emplace_back("authorization", "Bearer " + current_token());
+        req.headers.push_back("authorization", "Bearer " + current_token());
   }
   // сервер: после разбора запроса. Возвращённый ответ отправляется вместо вызова обработчика
   // NOTE: аргументы по ссылкам валидны до первого co_await. Поэтому при создании корутины сделайте move аргументов

@@ -7,8 +7,6 @@ STRING(passes, "list of additional optimization passes separated by whitespace. 
 "aer - allof extract requirements, mes - merge equal schemas",
  default(""))
 
-ALIAS(O2, optimize)
-
 // если имя не указано и дефолтное "a" уже занято, берётся другое
 STRING(out, "name of output file", default(""))
 ALIAS(o, out)
@@ -20,6 +18,11 @@ ALIAS(f, out-format)
 OPTION(std::string, specs_dir, "specs directory", default_value(std::filesystem::current_path().generic_string()))
 RENAME(specs_dir, "specs-dir")
 ALIAS(s, specs-dir)
+
+#include "svarg/cli/openapi_options.def"
+
+OPTION(std::string, depfile, "write a depfile (Makefile syntax) to this path: the IR file depends on every spec "
+       "file read, for build systems (CMake DEPFILE)", default_value(std::string{}))
 
 // берёт на вход файлы, делает из них IR
 ALLOW_ADDITIONAL_ARGS

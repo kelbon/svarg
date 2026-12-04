@@ -10,7 +10,7 @@
 
 #include "svarg/ir/optimization_passes.hpp"
 #include "svarg/utils/media_types.hpp"
-#include "svarg/utils/clang_format_dir.hpp"
+#include "svarg/cli/cli_options.hpp"
 #include "svarg/utils/svarg_assert.hpp"
 
 #include <svarg/ir/ir_object.hpp>
@@ -88,25 +88,11 @@ static std::set<fs::path> collect_input_files(fs::path specs_dir,
   return inputs;
 }
 
-// путь в синтаксисе Makefile (депфайл): пробел, # и $ экранируются
-[[nodiscard]] static std::string depfile_escape(const fs::path& p) {
-  std::string res;
-  for (char c : p.generic_string()) {
-    if (c == ' ' || c == '#')
-      res += '\\';
-    else if (c == '$')
-      res += '$';
-    res += c;
-  }
-  return res;
-}
-
 int main(int argc, char* argv[]) try {
   svarg_cli::options cliopts = svarg_cli::parse_or_exit(argc, argv);
   // до разбора спек: неверная опция - сразу ошибка
-  std::vector<std::pair<std::string, std::string>> formats;
-  for (const std::string& f : cliopts.add_formats.args)
-    formats.push_back(cxx::parse_format_option(f));
+  cxx::render_options renoptions = make_render_options(cliopts);
+  openapi_options options = make_openapi_options(cliopts);
 
   std::set<fs::path> inputs = collect_input_files(cliopts.specs_dir, cliopts.additional_args);
   for (const auto& p : inputs) {
@@ -115,30 +101,8 @@ int main(int argc, char* argv[]) try {
   }
 
   std::vector<fs::path> specs2generate(inputs.begin(), inputs.end());
-  openapi_options options;
-  for (auto&& inc : cliopts.include_dirs.args) {
-    if (!fs::exists(inc) || !fs::is_directory(inc)) {
-      std::println("include directory `{}` does not exists", inc);
-      return -1;
-    }
-    options.include_dirs.push_back(inc);
-  }
-
-  switch (cliopts.allow_remove) {
-    case svarg_cli::allow_remove_e::noone:
-      options.ir_opts.allow_rm_unused = svarg::ir::remove_category_e::noone;
-      break;
-    case svarg_cli::allow_remove_e::only_inline_schemas:
-      options.ir_opts.allow_rm_unused = svarg::ir::remove_category_e::only_inline_schemas;
-      break;
-    case svarg_cli::allow_remove_e::any:
-      options.ir_opts.allow_rm_unused = svarg::ir::remove_category_e::any;
-      break;
-  }
   options.ir_opts.enable_optimizations = cliopts.optimize;
   // options.ir_opts.marked_used;
-  options.resolve_url_refs = cliopts.allow_network_refs;
-  options.ref_max_depth = cliopts.references_max_recursion_depth;
 
   std::set<fs::path> read_files;
   if (!cliopts.depfile.empty())
@@ -153,62 +117,15 @@ int main(int argc, char* argv[]) try {
       ir = ir::optimization_pipeline(std::move(ir), options.ir_opts);
   }
 
-  cxx::render_options renoptions;
-  renoptions.dry_run = cliopts.dry_run;
-  renoptions.simple_cxx_identifiers = cliopts.simple_identifiers;
-  renoptions.file_prefix = cliopts.file_prefix;
-  renoptions.task_context = cliopts.task_context;
-  renoptions.unsetted_additional_properties = cliopts.unsetted_additional_properties;
-  if (cliopts.sources_per_spec < 1) {
-    std::println("--sources-per-spec must be at least 1");
-    return -1;
-  }
-  renoptions.sources_per_spec = cliopts.sources_per_spec;
-  for (const std::string& ct : cliopts.stream_content_types.args) {
-    std::string mt(without_media_type_parameters(monomorph_media_type(ct)));
-    if (!std::ranges::contains(renoptions.stream_content_types, mt))
-      renoptions.stream_content_types.push_back(std::move(mt));
-  }
-  for (auto& [key, type] : formats)
-    renoptions.formats.insert_or_assign(std::move(key), std::move(type));
   cxx::renderer r(ir, renoptions);
   // .cpp спек из командной строки пишутся всегда (имя спеки - имя файла без расширения, как во фронтенде)
   std::vector<std::string> sources_for;
   for (const fs::path& p : specs2generate)
     sources_for.push_back(p.filename().replace_extension().generic_string());
   std::vector generated = r.render2cxx(cliopts.out, sources_for);
-  if (cliopts.dry_run) {
-    std::string filelist;
-    for (const fs::path& p : generated) {
-      filelist += fs::relative(p, cliopts.out).generic_string();
-      filelist += '\n';
-    }
-    fs::create_directories(cliopts.out);
-    write_into(fs::path(cliopts.out) / "generated_files.txt", filelist);
-  } else {
-    auto onfile = [](const fs::path& p, bool success) {
-      if (success)
-        std::println("file `{}` formatted", p.generic_string());
-      else
-        std::println("cannot format file `{}", p.generic_string());
-    };
-    clang_format_dir(cliopts.out, onfile);
-  }
-  if (!cliopts.depfile.empty()) {
-    // цели - сгенерированные .cpp (их знает сборка), зависимости - все прочитанные спеки
-    std::string targets;
-    for (const fs::path& p : generated) {
-      if (p.extension() != ".cpp")
-        continue;
-      if (!targets.empty())
-        targets += ' ';
-      targets += depfile_escape(fs::absolute(p).lexically_normal());
-    }
-    std::string deps;
-    for (const fs::path& p : read_files)
-      deps += std::format(" \\\n  {}", depfile_escape(p));
-    write_into(cliopts.depfile, std::format("{}:{}\n", targets, deps));
-  }
+  finish_generation(cliopts.out, generated, cliopts.dry_run);
+  if (!cliopts.depfile.empty())
+    write_depfile(cliopts.depfile, generated_sources(generated), read_files);
   std::println("output written to {} directory", fs::absolute(cliopts.out).generic_string());
   return 0;
 } catch (std::exception& e) {
