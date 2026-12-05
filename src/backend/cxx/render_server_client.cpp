@@ -175,6 +175,7 @@ std::string renderer::render_server(const std::vector<const ir::operation*>& ope
       "override;\n\n"
       "static constexpr size_t user_route_begin = {0};\n\n"
       "::svarg::cxx::router& routes() noexcept {{\nreturn routes_;\n}}\n\n"
+      "const ::svarg::cxx::router& routes() const noexcept {{\nreturn routes_;\n}}\n\n"
       "private:\n"
       "static ::svarg::cxx::router make_routes();\n\n"
       "::svarg::cxx::router routes_ = make_routes();\n",
