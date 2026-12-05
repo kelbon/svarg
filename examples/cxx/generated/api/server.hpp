@@ -40,6 +40,10 @@ struct server : hidi::h2server {
     return routes_;
   }
 
+  const ::svarg::cxx::router& routes() const noexcept {
+    return routes_;
+  }
+
  private:
   static ::svarg::cxx::router make_routes();
 
