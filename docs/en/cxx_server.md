@@ -70,3 +70,39 @@ The rules are intuitive, complex cases are easier to check against the implement
 A path ending with a template captures everything remaining.
 So, for example, the path template `/repos/{owner}/{repo}/contents/{path}` parses the {path} argument in `/repos/me/svarg/contents/src/main.cpp`
 as `src/main.cpp`
+
+## Receiving a request as a stream on the server side
+
+To not only send a response as a stream but also receive the request in parts, you need to go one level lower - into the HTTP/2 library (hidi)
+
+To do this, override `answer_before_data(req)` and return `true` for requests that will be handled as a stream (`handle_request_stream` is called for them instead of the usual handling)
+
+NOTE: `answer_before_data` is called only for requests with a body. So requests can still get into the usual (non-streaming) handling if the body did not arrive. So it is wrong to rely on `handle` never being called
+
+```cpp
+struct my_server : api::server {
+  using api::server::server;
+
+  bool answer_before_data(const hidi::http_request& req) const noexcept override {
+    return svarg::cxx::match_request<api::upload>(req);
+  }
+
+  // body as a stream
+  dd::task<hidi::http_response> handle_request_stream(hidi::http_request req, hidi::memory_queue_ptr body,
+                                                      hidi::request_context ctx) override {
+    api::upload op;
+    if (svarg::error_code ec = svarg::cxx::from_request<api::upload, /*ParseBody=*/false>(req, op))
+      co_return co_await on_bad_request(std::move(req), std::move(ec), std::move(ctx));
+    while (!body->last_chunk_received()) {
+      hidi::bytes_t chunk = co_await body->next_chunk();
+      ...
+    }
+    ...
+  }
+
+  // a request without a body goes the usual way - here
+  dd::task<hidi::http_response> handle(api::upload, hidi::http_request, hidi::request_context) override {
+    ...
+  }
+};
+```

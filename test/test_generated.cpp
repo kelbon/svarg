@@ -1092,6 +1092,94 @@ struct counting {
   }
 };
 
+// тело upload потоком (answer_before_data + handle_request_stream), остальные запросы - как обычно
+struct stream_upload_server : test_server {
+  using test_server::test_server;
+
+  // у upload свои servers: https://upload.example.com/v2
+  static constexpr std::string_view upload_base_path = "/v2";
+  // запросы, пришедшие в handle_request_stream, и непустые куски их тел
+  size_t streamed = 0;
+  size_t chunks = 0;
+
+  bool answer_before_data(const hidi::http_request& req) const noexcept override {
+    return match_request<api::upload>(req, upload_base_path);
+  }
+
+  dd::task<hidi::http_response> handle_request_stream(hidi::http_request req, hidi::memory_queue_ptr body,
+                                                      hidi::request_context ctx) override {
+    ++streamed;
+    api::upload op;
+    if (svarg::error_code ec = from_request<api::upload, /*ParseBody=*/false>(req, op, upload_base_path))
+      co_return co_await on_bad_request(std::move(req), std::move(ec), std::move(ctx));
+    std::string data;
+    while (!body->last_chunk_received()) {
+      hidi::bytes_t chunk = co_await body->next_chunk();
+      if (!chunk.empty())
+        ++chunks;
+      data.append((const char*)chunk.data(), chunk.size());
+    }
+    // content-type есть и подходит - это проверил match_request
+    if (svarg::error_code ec = parse_body_of(*req.headers.find_content_type(), data, op))
+      co_return co_await on_bad_request(std::move(req), std::move(ec), std::move(ctx));
+    uploaded = op.body.get();
+    co_return make_response(api::upload::response_204{});
+  }
+};
+
+TEST("generated server: request body as stream") {
+  stream_upload_server server(hidi::server_ssl_context_ptr(nullptr));
+
+  // больше одного DATA кадра (16 КБ по умолчанию)
+  api::upload big;
+  big.body.get() = std::string(100'000, 'x');
+  big.body.get()[99'999] = 'y';
+  http_request no_body = with_base_path(make_request(big), "/v2");
+  no_body.body.clear();
+  http_request wrong_content_type = with_base_path(make_request(big), "/v2");
+  wrong_content_type.headers.set_content_type("application/json");
+  http_request no_content_type = with_base_path(make_request(big), "/v2");
+  no_content_type.headers.clear();
+  api::getItem get;
+  get.path.id.get() = 5;
+  REQUIRE(match_request<api::upload>(with_base_path(make_request(big), "/v2"), "/v2"));
+  REQUIRE(!match_request<api::upload>(make_request(big), "/v2"));  // без base path
+  REQUIRE(!match_request<api::upload>(with_base_path(make_request(get), "/v1"), "/v2"));
+  REQUIRE(!match_request<api::upload>(wrong_content_type, "/v2"));
+  REQUIRE(!match_request<api::upload>(no_content_type, "/v2"));
+  // несколько тел: подходит content-type любого из них
+  auto note = [](std::string_view content_type) {
+    http_request r{.path = "/v1/notes", .method = hidi::http_method_e::POST};
+    if (!content_type.empty())
+      r.headers.set_content_type(content_type);
+    return r;
+  };
+  REQUIRE(match_request<api::addNote>(note("application/json"), "/v1"));
+  REQUIRE(match_request<api::addNote>(note("application/vnd.note+json; charset=utf-8"), "/v1"));
+  REQUIRE(!match_request<api::addNote>(note("text/plain"), "/v1"));
+  REQUIRE(!match_request<api::addNote>(note(""), "/v1"));  // тело необязательное, но content-type нет
+
+  std::vector rsps = exchange(server, {
+                                          with_base_path(make_request(big), "/v2"),
+                                          // без тела - END_STREAM в HEADERS: answer_before_data не
+                                          // вызывается, обычный путь, обязательного тела нет - 400
+                                          no_body,
+                                          // не подходят match_request - обычная обработка, 400
+                                          wrong_content_type,
+                                          no_content_type,
+                                          with_base_path(make_request(get), "/v1"),
+                                      });
+  REQUIRE(rsps.size() == 5);
+  REQUIRE(rsps[0].status == 204);
+  REQUIRE(server.uploaded == big.body.get());
+  REQUIRE(rsps[1].status == 400);
+  REQUIRE(rsps[2].status == 400);
+  REQUIRE(rsps[3].status == 400);
+  REQUIRE(rsps[4].status == 200);  // не upload - обычная обработка
+  REQUIRE(server.streamed == 1);   // только big
+  REQUIRE(server.chunks >= 1);
+}
+
 TEST("generated client") {
   test_server server(hidi::server_ssl_context_ptr(nullptr));
   int count = 0;

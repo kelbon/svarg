@@ -70,3 +70,39 @@ server.routes().add_route(hidi::http_method_e::GET, "/health", my_server::user_r
 Путь оканчивающийся на шаблон захватывает всё оставшееся.
 Так, например, шаблон пути `/repos/{owner}/{repo}/contents/{path}` распарсит аргумент {path} в `/repos/me/svarg/contents/src/main.cpp`
 как `src/main.cpp`
+
+## Приём запрос потоком на стороне сервера
+
+Чтобы не только отдать ответ потоком, но и получить его по частям нужно спуститься на уровень ниже - в библиотеку HTTP/2 (hidi)
+
+Для этого нужно переопределить `answer_before_data(req)` и вернуть `true` для запросов, которые будут обрабатываться потоково (для них вызовется `handle_request_stream` вместо обычной обработки)
+
+NOTE: `answer_before_data` вызывается только для запросов с телом. Так что в обычную (непотоковую) обработку всё ещё могут попасть запросы, если тело не пришло. Так что неверно надеяться, что `handle` никогда не вызовется
+
+```cpp
+struct my_server : api::server {
+  using api::server::server;
+
+  bool answer_before_data(const hidi::http_request& req) const noexcept override {
+    return svarg::cxx::match_request<api::upload>(req);
+  }
+
+  // тело потоком
+  dd::task<hidi::http_response> handle_request_stream(hidi::http_request req, hidi::memory_queue_ptr body,
+                                                      hidi::request_context ctx) override {
+    api::upload op;
+    if (svarg::error_code ec = svarg::cxx::from_request<api::upload, /*ParseBody=*/false>(req, op))
+      co_return co_await on_bad_request(std::move(req), std::move(ec), std::move(ctx));
+    while (!body->last_chunk_received()) {
+      hidi::bytes_t chunk = co_await body->next_chunk();
+      ...
+    }
+    ...
+  }
+
+  // запрос без тела идёт обычным путём - сюда
+  dd::task<hidi::http_response> handle(api::upload, hidi::http_request, hidi::request_context) override {
+    ...
+  }
+};
+```

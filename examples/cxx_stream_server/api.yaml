@@ -28,6 +28,21 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+    put:
+      operationId: putFile
+      parameters:
+        - name: name
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        description: содержимое файла, без тела - пустой файл
+        content:
+          application/octet-stream: {}
+      responses:
+        "201":
+          description: файл сохранён
 components:
   schemas:
     Error:

@@ -197,7 +197,11 @@ template <typename T>
   return content_type;
 }
 
-// пустые content type и данные означают отсутствие тела
+}  // namespace noexport
+
+// Парсит тело запроса/ответа в `x`
+// `content_type` должен быть значением хедера content-type целиком
+// Пустые content type и данные означают отсутствие тела
 template <typename T>
 [[nodiscard]] error_code parse_body_of(std::string_view content_type, std::string_view data, T& x) {
   if (content_type.empty() && data.empty()) {
@@ -214,21 +218,19 @@ template <typename T>
     if (!match_content_type(T::body_content_type, content_type))
       return not_matched();
     if constexpr (is_body_required<T>())
-      return parse_body<single_body_media_type_v<T>>(content_type, data, x.body);
+      return parse_body<noexport::single_body_media_type_v<T>>(content_type, data, x.body);
     else
-      return parse_body<single_body_media_type_v<T>>(content_type, data, x.body.emplace());
+      return parse_body<noexport::single_body_media_type_v<T>>(content_type, data, x.body.emplace());
   } else {
     return T::select_body_type(content_type, [&]<typename B>() -> error_code {
       if constexpr (std::is_void_v<B>)
         return not_matched();
       else
-        return parse_body<body_wrapper_media_type_v<B>>(content_type, data,
-                                                        get_special_field(x.body.template emplace<B>()));
+        return parse_body<noexport::body_wrapper_media_type_v<B>>(
+            content_type, data, get_special_field(x.body.template emplace<B>()));
     });
   }
 }
-
-}  // namespace noexport
 
 // не заполняет req.path, если у операции нет пути (вебхук...)
 // не выставляет req.scheme и req.authority, это должно заполняться уже клиентом при отправке
@@ -306,7 +308,9 @@ parse_error unparsed_error(const auto& unparsed, std::string_view what) {
 }  // namespace noexport
 
 // `base_path` - путь из url сервера (например "/v1"), с которого начинается req.path
-template <an_operation Op>
+// если `ParseBody` false req.body не затрагивается (например его ещё нет)
+// отдельно body распарсить можно потом parse_body_of
+template <an_operation Op, bool ParseBody = true>
 [[nodiscard]] error_code from_request(const http_request& req, Op& op, std::string_view base_path = {}) {
   assert(req.method == get_operation_method<Op>());
 
@@ -356,7 +360,7 @@ template <an_operation Op>
       ec = parse_error("header name `{}` is not lowered, HTTP/2 requires lower case", name);
       return ec;
     }
-    if constexpr (has_body<Op>) {
+    if constexpr (has_body<Op> && ParseBody) {
       // первый хедер content-type выигрывает, как в from_response
       if (content_type.empty() && name == content_type_hdr) {
         content_type = value;
@@ -395,13 +399,38 @@ template <an_operation Op>
       return noexport::unparsed_error(unparsed_headers, "header");
   }
 
-  if constexpr (has_body<Op>) {
-    ec = noexport::parse_body_of(content_type, req.body_strview(), op);
+  if constexpr (has_body<Op> && ParseBody) {
+    ec = parse_body_of(content_type, req.body_strview(), op);
     if (ec)
       return ec;
   }
 
   return ec;
+}
+
+// проверяет метод, путь и content-type на соответствие Op
+template <an_operation Op>
+[[nodiscard]] bool match_request(const http_request& req, std::string_view base_path = {}) noexcept {
+  static_assert(has_path<Op>, "webhook is not received by server");
+  if (req.method != get_operation_method<Op>())
+    return false;
+  std::string_view path = path_and_query(req.path).first;
+  if (!path.starts_with(base_path))
+    return false;
+  path.remove_prefix(base_path.size());
+  if (!match_path_pattern<constexpr_string<Op::path_expr.size()>(Op::path_expr)>(path))
+    return false;
+  if constexpr (has_body<Op>) {
+    const std::string* content_type = req.headers.find_content_type();
+    if (!content_type)
+      return false;
+    if constexpr (has_single_body<Op>())
+      return match_content_type(Op::body_content_type, *content_type);
+    else
+      return Op::select_body_type(*content_type, []<typename B>() { return !std::is_void_v<B>; });
+  } else {
+    return true;
+  }
 }
 
 namespace noexport {
@@ -535,7 +564,7 @@ error_code from_response(const http_response& rawrsp, R& rsp) {
       return validate_error("HTTP/2 requires all header names to be lowercase, name `{}` is not lowercase",
                             name);
     }
-    if constexpr (has_body<R>) {
+    if constexpr (has_body<R> && ParseBody) {
       // первый хедер content-type выигрывает
       if (content_type.empty() && name == content_type_hdr) {
         content_type = value;
@@ -559,7 +588,7 @@ error_code from_response(const http_response& rawrsp, R& rsp) {
       return noexport::unparsed_error(unparsed, "header");
   }
   if constexpr (has_body<R> && ParseBody) {
-    ec = noexport::parse_body_of(content_type, rawrsp.body_strview(), rsp);
+    ec = parse_body_of(content_type, rawrsp.body_strview(), rsp);
     if (ec)
       return ec;
   }
