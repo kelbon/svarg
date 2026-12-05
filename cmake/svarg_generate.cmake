@@ -23,6 +23,8 @@
 #
 # Code is generated at build time by svarg built by the svarg project (in Release) and regenerated when svarg or
 # any spec file it read changes (svarg writes a depfile)
+#
+# If svarg is built with SVARG_ENABLE_NETWORK_REFS, $ref's by URL (https://...) are allowed
 
 cmake_minimum_required(VERSION 3.21)
 include_guard(GLOBAL)
@@ -105,9 +107,15 @@ function(svarg_generate_cxx)
         list(APPEND sources_args --sources-per-spec "${ARGS_SOURCES_PER_SPEC}")
     endif()
 
+    # svarg собран с поддержкой $ref по URL - значит, она нужна
+    set(network_args "")
+    if(SVARG_ENABLE_NETWORK_REFS)
+        list(APPEND network_args --allow-network-refs true)
+    endif()
+
     # Arguments shared between the discovery (--dry-run) and the real run.
     set(svarg_args "--out" "${out_dir}" "--specs-dir" "${specs_dir}" ${include_args} ${stream_args} ${format_args}
-        ${prefix_args} ${task_context_args} ${sources_args}
+        ${prefix_args} ${task_context_args} ${sources_args} ${network_args}
         ${ARGS_SPECS})
 
     # --- 1. Входные спеки -------------------------------------------------

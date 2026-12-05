@@ -177,7 +177,7 @@ svarg-ir принимает опции чтения спек (`-s`, `-I`, `--all
 | `--out` (`-o`) | | папка для сгенерированного кода |
 | `--specs-dir` (`-s`) | текущая папка | папка со спеками |
 | `--include-dirs` (`-I`) | | дополнительные папки для поиска спек |
-| `--allow-network-refs` | `false` | `$ref` по URL (`https://...`), svarg должен быть собран с `SVARG_ENABLE_NETWORK_REFS` |
+| `--allow-network-refs` | `false` | `$ref` по URL (`https://...`), svarg должен быть собран с `SVARG_ENABLE_NETWORK_REFS`. `svarg_generate_cxx` включает её сама, если svarg собран с этой опцией |
 | `--references-max-recursion-depth` | `50` | максимальная глубина вложенности `$ref` |
 | `--depfile` | | записать депфайл: от каких прочитанных спек зависят сгенерированные `.cpp` (для `DEPFILE` в CMake) |
 | `--dry-run` | | ничего не генерировать, только записать список файлов в `generated_files.txt` |
