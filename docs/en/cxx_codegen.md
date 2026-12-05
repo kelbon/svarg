@@ -66,7 +66,7 @@ paths:
 | several responses | `getOrder::result_t` with `get_if_200()`, `get_if_404()`, `get_if_default()` |
 | one response | `result_t` is the response itself |
 | `security` | optional parameters: `http` and `oauth2` - `op.headers.authorization`, `apiKey` - a parameter with its name |
-| `servers: [{url: https://shop.example.com/v1}]` | `client::base_path = "/v1"`, server routes with `/v1` |
+| `servers: [{url: https://shop.example.com/v1}]` | `client::base_path` and `server::base_path` - `"/v1"`, server routes with `/v1` |
 
 For each spec, `shop::server` (`shop/server.hpp`) with a `handle(getOrder, ...)` handler for each operation and
 `shop::client` (`shop/client.hpp`) with `send(getOrder, deadline)` are generated, see [server](cxx_server.md) and [client](cxx_client.md)

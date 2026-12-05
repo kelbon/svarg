@@ -36,13 +36,14 @@ struct stream_server : api::server {
   }
 
   bool answer_before_data(const hidi::http_request& req) const noexcept override {
-    return svarg::cxx::match_request<api::putFile>(req);
+    return svarg::cxx::match_request<api::putFile>(req, base_path);
   }
 
   dd::task<hidi::http_response> handle_request_stream(hidi::http_request req, hidi::memory_queue_ptr body,
                                                       hidi::request_context ctx) override {
     api::putFile op;
-    if (svarg::error_code ec = svarg::cxx::from_request<api::putFile, /*ParseBody=*/false>(req, op))
+    if (svarg::error_code ec =
+            svarg::cxx::from_request<api::putFile, /*ParseBody=*/false>(req, op, base_path))
       co_return co_await on_bad_request(std::move(req), std::move(ec), std::move(ctx));
     std::string data;
     while (!body->last_chunk_received()) {

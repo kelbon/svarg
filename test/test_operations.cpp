@@ -154,7 +154,7 @@ static void set_header(http_request& req, std::string_view name, std::string_vie
 
 static bool parses(const http_request& req) {
   get_item op;
-  return !from_request(req, op).failed();
+  return !from_request(req, op, "").failed();
 }
 
 TEST("make_request") {
@@ -173,7 +173,7 @@ TEST("request roundtrip") {
   REQUIRE(header(req, "cookie") == "a=1; b=zz");
 
   get_item out;
-  REQUIRE(!from_request(req, out).failed());
+  REQUIRE(!from_request(req, out, "").failed());
   REQUIRE(out.path.id.svarg_implfield == "abc" && out.path.n.svarg_implfield == 4);
   REQUIRE(out.query.q.svarg_implfield == "xy" && out.query.s == "a&b c" && !out.query.c);
   REQUIRE(out.headers.x_even.svarg_implfield == 2 && out.headers.x_color->svarg_implfield == color_t::green);
@@ -204,7 +204,7 @@ TEST("invalid request") {
 
 static bool parses(const http_request& req, put_name& op) {
   op = {};
-  return !from_request(req, op).failed();
+  return !from_request(req, op, "").failed();
 }
 
 TEST("request body") {

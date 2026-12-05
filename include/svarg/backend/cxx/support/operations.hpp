@@ -311,7 +311,7 @@ parse_error unparsed_error(const auto& unparsed, std::string_view what) {
 // если `ParseBody` false req.body не затрагивается (например его ещё нет)
 // отдельно body распарсить можно потом parse_body_of
 template <an_operation Op, bool ParseBody = true>
-[[nodiscard]] error_code from_request(const http_request& req, Op& op, std::string_view base_path = {}) {
+[[nodiscard]] error_code from_request(const http_request& req, Op& op, std::string_view base_path) {
   assert(req.method == get_operation_method<Op>());
 
   error_code ec;
@@ -410,7 +410,7 @@ template <an_operation Op, bool ParseBody = true>
 
 // проверяет метод, путь и content-type на соответствие Op
 template <an_operation Op>
-[[nodiscard]] bool match_request(const http_request& req, std::string_view base_path = {}) noexcept {
+[[nodiscard]] bool match_request(const http_request& req, std::string_view base_path) noexcept {
   static_assert(has_path<Op>, "webhook is not received by server");
   if (req.method != get_operation_method<Op>())
     return false;

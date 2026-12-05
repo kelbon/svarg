@@ -33,7 +33,8 @@ Besides operations, the server has virtual handlers:
 A check common to operations (e.g. authorization) before the handler is called can be done with the `do_handle_request` hook,
 see [hooks](cxx_client.md#hooks)
 
-For `servers: [{url: https://example.com/v1}]` and the path `/items/{id}` the route is `/v1/items/{id}`
+For `servers: [{url: https://example.com/v1}]` and the path `/items/{id}` the route is `/v1/items/{id}`, and
+`server::base_path` is `"/v1"`. Operations with their own `servers` are under their own path
 
 ## Router (routing)
 
@@ -52,15 +53,20 @@ struct my_server : api::server {
                                               hidi::request_context ctx) override {
     switch (id - user_route_begin) {
       case 0: co_return hidi::http_response{.status = 200};  // /health
+      case 1: co_return hidi::http_response{.status = 200};  // /v1/items/custom
       ...
     }
   }
 };
 
+// at the root
 server.routes().add_route(hidi::http_method_e::GET, "/health", my_server::user_route_begin);
+// under the base path, next to the spec's operations
+server.routes().add_route(hidi::http_method_e::GET, std::string(my_server::base_path) + "/items/custom",
+                          my_server::user_route_begin + 1);
 ```
 
-The route of a spec operation can be removed too: `server.routes().remove_route(method, path)` - a request to it goes to
+The route of a spec operation can be removed too: `server.routes().remove_route(method, std::string(my_server::base_path) + path)` - a request to it goes to
 `on_unknown_operation`.
 
 ## Routing details
@@ -84,14 +90,14 @@ struct my_server : api::server {
   using api::server::server;
 
   bool answer_before_data(const hidi::http_request& req) const noexcept override {
-    return svarg::cxx::match_request<api::upload>(req);
+    return svarg::cxx::match_request<api::upload>(req, base_path);
   }
 
   // body as a stream
   dd::task<hidi::http_response> handle_request_stream(hidi::http_request req, hidi::memory_queue_ptr body,
                                                       hidi::request_context ctx) override {
     api::upload op;
-    if (svarg::error_code ec = svarg::cxx::from_request<api::upload, /*ParseBody=*/false>(req, op))
+    if (svarg::error_code ec = svarg::cxx::from_request<api::upload, /*ParseBody=*/false>(req, op, base_path))
       co_return co_await on_bad_request(std::move(req), std::move(ec), std::move(ctx));
     while (!body->last_chunk_received()) {
       hidi::bytes_t chunk = co_await body->next_chunk();

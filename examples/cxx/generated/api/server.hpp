@@ -36,6 +36,8 @@ struct server : hidi::h2server {
 
   static constexpr size_t user_route_begin = 1;
 
+  static constexpr std::string_view base_path = "";
+
   ::svarg::cxx::router& routes() noexcept {
     return routes_;
   }

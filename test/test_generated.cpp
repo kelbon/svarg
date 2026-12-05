@@ -361,7 +361,7 @@ TEST("webhook") {
   REQUIRE(req.method == hidi::http_method_e::POST && ct && *ct == "application/json");
   // получатель вебхука разбирает запрос так же, как сервер операции
   api::itemChanged parsed;
-  REQUIRE(!from_request(req, parsed) && parsed.body.id == 5);
+  REQUIRE(!from_request(req, parsed, "") && parsed.body.id == 5);
 }
 
 // JSON. Способы разбора - DOM, поток целиком, поток по частям - дают один и тот же итог: значение или вид
@@ -948,8 +948,10 @@ TEST("generated server") {
 
   test_server server(hidi::server_ssl_context_ptr(nullptr));
   // свои маршруты рядом с операциями спеки: литерал и "ДО" выигрывают у шаблона /v1/items/{id}
-  server.routes().add_route(hidi::http_method_e::GET, "/v1/items/custom", test_server::user_route_begin);
-  server.routes().add_before(hidi::http_method_e::GET, "/v1/items/{id}.json",
+  std::string base_path(test_server::base_path);
+  server.routes().add_route(hidi::http_method_e::GET, base_path + "/items/custom",
+                            test_server::user_route_begin);
+  server.routes().add_before(hidi::http_method_e::GET, base_path + "/items/{id}.json",
                              test_server::user_route_begin + 1);
   http_request custom_lit = with_base_path(make_request(get), "/v1");
   custom_lit.path = "/v1/items/custom";

@@ -33,7 +33,8 @@ JSON тела пишется `svarg::to_json_raw` без проверки по �
 Общую для операций проверку (например авторизацию) до вызова обработчика можно сделать хуком `do_handle_request`,
 см. [хуки](cxx_client.md#хуки)
 
-Для `servers: [{url: https://example.com/v1}]` и пути `/items/{id}` маршрут - `/v1/items/{id}`
+Для `servers: [{url: https://example.com/v1}]` и пути `/items/{id}` маршрут - `/v1/items/{id}`, а `server::base_path` -
+`"/v1"`. Операции со своими `servers` - под своим путём
 
 ## Роутер (маршрутизация)
 
@@ -52,15 +53,20 @@ struct my_server : api::server {
                                               hidi::request_context ctx) override {
     switch (id - user_route_begin) {
       case 0: co_return hidi::http_response{.status = 200};  // /health
+      case 1: co_return hidi::http_response{.status = 200};  // /v1/items/custom
       ...
     }
   }
 };
 
+// в корне
 server.routes().add_route(hidi::http_method_e::GET, "/health", my_server::user_route_begin);
+// под base path, рядом с операциями спеки
+server.routes().add_route(hidi::http_method_e::GET, std::string(my_server::base_path) + "/items/custom",
+                          my_server::user_route_begin + 1);
 ```
 
-Маршрут операции спеки можно и убрать: `server.routes().remove_route(method, path)` - запрос по нему уйдёт в
+Маршрут операции спеки можно и убрать: `server.routes().remove_route(method, std::string(my_server::base_path) + path)` - запрос по нему уйдёт в
 `on_unknown_operation`.
 
 ## Тонкости роутинга
@@ -84,14 +90,14 @@ struct my_server : api::server {
   using api::server::server;
 
   bool answer_before_data(const hidi::http_request& req) const noexcept override {
-    return svarg::cxx::match_request<api::upload>(req);
+    return svarg::cxx::match_request<api::upload>(req, base_path);
   }
 
   // тело потоком
   dd::task<hidi::http_response> handle_request_stream(hidi::http_request req, hidi::memory_queue_ptr body,
                                                       hidi::request_context ctx) override {
     api::upload op;
-    if (svarg::error_code ec = svarg::cxx::from_request<api::upload, /*ParseBody=*/false>(req, op))
+    if (svarg::error_code ec = svarg::cxx::from_request<api::upload, /*ParseBody=*/false>(req, op, base_path))
       co_return co_await on_bad_request(std::move(req), std::move(ec), std::move(ctx));
     while (!body->last_chunk_received()) {
       hidi::bytes_t chunk = co_await body->next_chunk();
