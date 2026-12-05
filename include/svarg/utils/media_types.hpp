@@ -161,7 +161,6 @@ using content_type_params = string_map_ci<std::string>;
 // `content_type` может быть и медиа ренжом
 // precondition: monomorph_media_type(content_type) == content_type
 //            && without_media_type_parameters(content_type) == content_type
-// `candidate` НЕ wildcard
 [[nodiscard]] bool match_content_type(std::string_view content_type, std::string_view candidate);
 
 // возвращает `true` если для медиа типа имеет смысл openapi encoding (кодирование разных частей в разных
@@ -178,8 +177,6 @@ constexpr bool match_content_type(std::string_view candidate) {
                 !noexport::is_qws(ContentType.str().back()));
   static_assert(!media_type_has_parameters(ContentType.str()));
   static_assert(is_lowered(ContentType.str()));
-
-  SVARG_ASSERT(!is_wildcard_content_type(candidate));
 
   constexpr size_t starcount = noexport::count_star_segments(ContentType.str());
   if constexpr (starcount == 2) {

@@ -179,7 +179,6 @@ std::string monomorph_media_type(std::string_view input) {
 bool match_content_type(std::string_view content_type, std::string_view candidate) {
   SVARG_ASSERT(monomorph_media_type(content_type) == content_type);
   SVARG_ASSERT(without_media_type_parameters(content_type) == content_type);
-  SVARG_ASSERT(!is_wildcard_content_type(candidate));
   auto ends_or_params = [&c = candidate, &t = content_type] {
     // проверка, что кандидат оканчивается сразу после content_type (либо идут параметры)
     // лямбдой отложено после && чтобы не всегда проверять

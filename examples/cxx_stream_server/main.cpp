@@ -61,7 +61,7 @@ struct stream_server : api::server {
   dd::task<hidi::http_response> handle(api::putFile op, hidi::http_request req,
                                        hidi::request_context) override {
     files[op.path.name].clear();
-    co_return make_response(api::putFile::response_201{}, req.reuse_for_response());
+    co_return make_response(api::putFile::response_201{});
   }
 };
 
