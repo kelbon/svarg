@@ -83,13 +83,7 @@ inline void finish_generation(const fs::path& out, std::span<const fs::path> gen
     write_into(out / "generated_files.txt", filelist);
     return;
   }
-  auto onfile = [](const fs::path& p, bool success) {
-    if (success)
-      std::println("file `{}` formatted", p.generic_string());
-    else
-      std::println("cannot format file `{}", p.generic_string());
-  };
-  clang_format_dir(out, onfile);
+  clang_format_dir(out);
 }
 
 // путь в синтаксисе Makefile (депфайл): пробел, # и $ экранируются
