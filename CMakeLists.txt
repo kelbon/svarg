@@ -27,6 +27,16 @@ elseif(SVARG_DEV_BUILD)
   set(SVARG_BUILD_GENERATOR ON)
 endif()
 
+# до зависимостей: санитайзер нужен и в их коде
+if(SVARG_ENABLE_ASAN)
+  add_compile_options(-fsanitize=address -fno-omit-frame-pointer)
+  add_link_options(-fsanitize=address)
+endif()
+if(SVARG_ENABLE_UBSAN)
+  add_compile_options(-fsanitize=undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer)
+  add_link_options(-fsanitize=undefined)
+endif()
+
 include(cmake/deps.cmake)
 
 # общее для генератора и рантайма: ошибки, медиа типы, пути, (де)сериализация JSON. Без hidi
