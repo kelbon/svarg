@@ -49,7 +49,22 @@ struct route {
   std::string path;  // включая base_path
 };
 
+using servers_groups = std::map<std::set<server_object>, std::vector<const ir::operation*>>;
+
 }  // namespace
+
+// операции по наборам серверов
+static servers_groups group_by_servers(const std::vector<const ir::operation*>& operations) {
+  servers_groups groups;
+  for (auto* op : operations)
+    groups[*op->servers].push_back(op);
+  return groups;
+}
+
+// группа с наибольшим числом операций (обычно глобальные `servers`)
+static servers_groups::const_iterator main_group_of(const servers_groups& groups) {
+  return std::ranges::max_element(groups, std::less{}, [](auto& g) { return g.second.size(); });
+}
 
 // возвращает мапу метод -> маршруты (сначала не шаблонные пути, затем шаблонные сортированные по
 // специализации и приоритету). Для роутера важен только порядок шаблонов со смешанными сегментами: они
@@ -174,11 +189,14 @@ std::string renderer::render_server(const std::vector<const ir::operation*>& ope
       "dd::task<hidi::http_response> handle_request(hidi::http_request req, hidi::request_context ctx) "
       "override;\n\n"
       "static constexpr size_t user_route_begin = {0};\n\n"
+      "static constexpr std::string_view base_path = {2};\n\n"
       "::svarg::cxx::router& routes() noexcept {{\nreturn routes_;\n}}\n\n"
+      "const ::svarg::cxx::router& routes() const noexcept {{\nreturn routes_;\n}}\n\n"
       "private:\n"
       "static ::svarg::cxx::router make_routes();\n\n"
       "::svarg::cxx::router routes_ = make_routes();\n",
-      ordered.size(), task_type("hidi::http_response"));
+      ordered.size(), task_type("hidi::http_response"),
+      render_string(server_base_path(*main_group_of(group_by_servers(operations))->first.begin())));
   result += "};\n\n}\n";  // end struct, namespace
 
   std::string& impl = source;
@@ -241,11 +259,9 @@ std::string renderer::render_client(const std::vector<const ir::operation*>& ope
   source += std::format("namespace {} {{\n\n", make_namespace(spec, {}));
 
   // клиент отправляет на один адрес, поэтому операции группируются по набору серверов
-  std::map<std::set<server_object>, std::vector<const ir::operation*>> groups;
-  for (auto* op : operations)
-    groups[*op->servers].push_back(op);
-  // группа с наибольшим числом операций (обычно глобальные `servers`) - просто `client`
-  auto main_group = std::ranges::max_element(groups, std::less{}, [](auto& g) { return g.second.size(); });
+  servers_groups groups = group_by_servers(operations);
+  // основная группа - просто `client`
+  auto main_group = main_group_of(groups);
 
   for (auto it = groups.begin(); it != groups.end(); ++it) {
     auto& [servers, ops] = *it;
