@@ -50,6 +50,7 @@ jobs:
         run: |
           cmake . -DSVARG_ENABLE_TESTING=ON \
             -DSVARG_ENABLE_EXAMPLES=ON                    \
+            -DSVARG_ENABLE_NETWORK_REFS=ON                \
             -DSVARG_CI=ON                                 \
             -DCMAKE_BUILD_TYPE=${{matrix.build_type}}     \
             -DCMAKE_CXX_COMPILER=${{matrix.compiler}}     \

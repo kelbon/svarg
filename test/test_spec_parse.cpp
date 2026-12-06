@@ -10,6 +10,13 @@
 #include "svarg/ir/ir_object.hpp"
 #include "svarg/utils/json_text.hpp"
 
+#ifdef SVARG_ENABLE_NETWORK_REFS
+  #include <latch>
+  #include <thread>
+
+  #include <hidi/h2server.hpp>
+#endif
+
 TEST("json is an yaml") {
   std::string json = R"({"name":"Alice","age":30,"tags":["dev","cpp"]})";
   std::string out = svarg::yaml2json(json);
@@ -327,13 +334,44 @@ TEST("raw_refs") {
   svarg::write_into("mdamdaout.json", svarg::to_json_text(o));
 }
 
-// часто отваливается всилу то гитхаба то ещё чего
-#define SVARG_CI
-// на CI нельзя идти в сеть так напрямую
-#ifndef SVARG_CI
+#ifdef SVARG_ENABLE_NETWORK_REFS
+
+struct schemas_server : hidi::h2server {
+  using hidi::h2server::h2server;
+
+  std::string_view common = R"(
+type: object
+properties:
+  person:
+    $ref: "./person.yaml"
+)";
+  std::string_view person = R"(
+type: object
+properties:
+  name:
+    type: string
+)";
+
+  dd::task<hidi::http_response> handle_request(hidi::http_request req, hidi::request_context) override {
+    if (req.path == "/schemas/common.yaml")
+      co_return hidi::http_response{.status = 200, .body = hidi::http_body(std::span(common))};
+    if (req.path == "/schemas/person.yaml")
+      co_return hidi::http_response{.status = 200, .body = hidi::http_body(std::span(person))};
+    co_return hidi::http_response{.status = 404};
+  }
+};
+
 TEST("network links") {
-  svarg::openapi_options options;
-  options.resolve_url_refs = true;
+  // svarg загружает ссылку блокирующе, поэтому сервер работает в своём потоке
+  std::latch listening(1);
+  std::jthread server_thread([&](std::stop_token stop) {
+    schemas_server server(hidi::server_ssl_context_ptr(nullptr));
+    server.listen(hidi::server_endpoint{.addr = {boost::asio::ip::address_v4::loopback(), 47321}});
+    listening.count_down();
+    while (!stop.stop_requested())
+      server.ioctx().poll();
+  });
+  listening.wait();
 
   constexpr std::string_view api = R"(
 openapi: "3.1.0"
@@ -349,59 +387,23 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "https://raw.githubusercontent.com/kelbon/TestYamlsRepo/main/schemas/common.yaml"
+                $ref: "http://127.0.0.1:47321/schemas/common.yaml"
 )";
 
-  constexpr std::string_view expected_json = R"(
-{
-    "openapi" : "3.1.0",
-    "info" : {
-        "title" : "Test API",
-        "version" : "1.0.0"
-    },
-    "servers" : [
-        {
-            "url" : "/"
-        }
-    ],
-    "paths" : {
-        "/person" : {
-            "get" : {
-                "responses" : {
-                    "200" : {
-                        "description" : "OK",
-                        "content" : {
-                            "application/json" : {
-                                "schema" : {
-                                    "type" : "object",
-                                    "properties" : {
-                                        "name" : {
-                                            "type" : "string"
-                                        },
-                                        "address" : {
-                                            "type" : "object",
-                                            "properties" : {
-                                                "street" : {
-                                                    "type" : "string"
-                                                },
-                                                "city" : {
-                                                    "type" : "string"
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-    )";
-  svarg::openapi_object o = svarg::parse_yaml_spec(api, /*specfile=*/{}, options);
-  REQUIRE(boost::json::parse(expected_json) == svarg::to_json(o));
+  svarg::openapi_options options;
+  options.resolve_url_refs = true;
+  boost::json::value o = svarg::to_json(svarg::parse_yaml_spec(api, ".", options));
+  REQUIRE(o.at_pointer("/paths/~1person/get/responses/200/content/application~1json/schema") ==
+          boost::json::parse(R"({"type": "object", "properties": {"person": {"type": "object",
+                                  "properties": {"name": {"type": "string"}}}}})"));
+
+  options.resolve_url_refs = false;
+  try {
+    (void)svarg::parse_yaml_spec(api, ".", options);
+    FAIL();
+  } catch (std::exception&) {
+    //
+  }
 }
 #endif
 

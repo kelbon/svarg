@@ -22,7 +22,7 @@ namespace svarg {
 // преобразует путь(который также может быть url) к нормальному виду без ./ и прочей фигни относительной
 // при этом оставляя https:// и не убирая //
 static std::string fixup_path(fs::path p) {
-  std::string gs = p.generic_string();
+  std::string gs = p.string();
   if (is_net_ref(gs)) {
     url_ref u = parse_absolute_url(gs);
     std::string newpath = fs::path(u.path).lexically_normal().generic_string();
@@ -127,7 +127,7 @@ static load_raw_ref_return load_raw_refered_object(std::string_view url, fs::pat
     return load_raw_ref_return(request_refered_object(url), url);
   }
   // до этого загрузили из сети, но сейчас это уже внутри загруженного файла локальная ссылка
-  if (is_net_ref(curfile.generic_string())) {
+  if (is_net_ref(curfile.string())) {
     // странно что мы уже загружали и опять, но обработаем на всякий
     if (!options.resolve_url_refs) {
       throw parse_error(
@@ -136,7 +136,7 @@ static load_raw_ref_return load_raw_refered_object(std::string_view url, fs::pat
           url, curfile.generic_string());
     }
     fs::path path = curfile.parent_path() / url;
-    return load_raw_ref_return(request_refered_object(path.generic_string()), path.generic_string());
+    return load_raw_ref_return(request_refered_object(path.string()), path.string());
   }
   boost::json::value result;
   fs::path path = curfile.parent_path() / url;
@@ -232,7 +232,7 @@ static void include_raw_references(boost::json::value& v, fs::path curfile, size
 boost::json::value resolve_raw_references(boost::json::value v, fs::path specfile,
                                           const openapi_options& options, jsons_cache* cache) {
   // каждый загруженный файл спеки проходит здесь (и после jsons_cache)
-  if (options.read_files && !is_net_ref(specfile.generic_string()))
+  if (options.read_files && !is_net_ref(specfile.string()))
     options.read_files->insert(fs::weakly_canonical(specfile));
   include_raw_references(v, std::move(specfile), options.ref_max_depth, options, cache);
   return v;
