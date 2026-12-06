@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include <algorithm>
 #include <string>
 #include <string_view>
 #include <type_traits>
@@ -100,7 +101,7 @@ constexpr bool has_media_type_base = requires { media_type_base<M>::value; };
 // "application/vnd.x+xml" -> "+xml"
 consteval std::string_view media_suffix(std::string_view media_type) {
   size_t plus = media_type.rfind('+');
-  if (plus == std::string_view::npos || media_type.find('/') > plus)
+  if (plus == std::string_view::npos || !std::ranges::contains(media_type.substr(0, plus), '/'))
     return {};
   return media_type.substr(plus);
 }

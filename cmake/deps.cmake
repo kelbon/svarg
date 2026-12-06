@@ -83,7 +83,7 @@ if(SVARG_BUILD_CXX_SUPPORT OR SVARG_ENABLE_NETWORK_REFS)
   CPMAddPackage(
     NAME HIDI
     GIT_REPOSITORY https://github.com/kelbon/hidi
-    GIT_TAG v1.0.1
+    GIT_TAG v1.0.2
     OPTIONS "HIDI_USE_CPM ON"
   )
 endif()
