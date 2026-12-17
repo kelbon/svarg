@@ -216,6 +216,22 @@ TEST("pass transform allofs required only field") {
                     opts, &ir::pass_transform_allofs));
 }
 
+// после слияния allOf порядок объявления - порядок первого появления полей по частям
+TEST("pass transform allofs declaration order") {
+  openapi_options opts;
+  opts.ir_opts.enable_optimizations = false;
+  REQUIRE(test_spec("transform_allofs_declaration_order/spec.yaml",
+                    "transform_allofs_declaration_order/output.yaml", opts, &ir::pass_transform_allofs));
+}
+
+// фронтенд: default nullable свойства отбрасывается, nullable: false - не nullable
+TEST("nullable default") {
+  openapi_options opts;
+  opts.ir_opts.enable_optimizations = false;
+  auto no_pass = [](ir::ir_object ir, const ir::ir_options&) { return ir::pass_result{std::move(ir), 0}; };
+  REQUIRE(test_spec("nullable_default/spec.yaml", "nullable_default/output.yaml", opts, no_pass));
+}
+
 TEST("merge equal schemas") {
   openapi_options opts;
   opts.ir_opts.enable_optimizations = false;

@@ -206,10 +206,15 @@ ir::object_schema lowering_context::make_object_type(const schema_object& schema
       fi.declaration_index = prop.insertion_index;
       auto [schemaref, field_schema] = resolve_schema(prop.value, file, jp / "properties" / prop_name, *this);
       fi.type = schemaref;
-      if (field_schema.default_ && !field_schema.nullable)
-        fi.default_value = field_schema.default_;
+      bool nullable = field_schema.nullable.value_or(false);
+      if (field_schema.default_) {
+        if (!nullable)
+          fi.default_value = field_schema.default_;
+        else
+          emit_warn(file, jp, "property `{}` is nullable and has default, `default` ignored", prop_name);
+      }
       bool listed_required = schema.required && std::ranges::contains(*schema.required, prop_name);
-      if (field_schema.nullable) {
+      if (nullable) {
         // null - это отсутствие поля, поэтому оно необязательное, но спека требует его: отсутствующее
         // сериализуется как null (см. x_null_when_absent)
         fi.required = false;
