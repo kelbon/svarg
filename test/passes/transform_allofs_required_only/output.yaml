@@ -25,7 +25,7 @@
               "spec": "@integer@"
             "name": "y"
             "required": true
-            "declaration_index": 0
+            "declaration_index": 1
   - "spec": "spec"
     "jsonptr": "/components/schemas/Derived/allOf/1"
     "type":
