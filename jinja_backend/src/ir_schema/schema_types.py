@@ -114,6 +114,8 @@ class ObjectFieldInfo(Serializable):
     # поэтому это обычное (не Optional) поле с default
     required: bool = False
     default_value: Optional[Any] = None
+    # номер свойства в порядке объявления в спеке
+    declaration_index: Optional[int] = None
 
 
 @kw_only_dataclass

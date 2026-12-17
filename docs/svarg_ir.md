@@ -52,16 +52,19 @@ IR выглядит так:
               "spec": "@integer@"
             "name": "id"
             "required": true
+            "declaration_index": 0
           - "type":
               "spec": "items"
               "jsonptr": "/components/schemas/Item/properties/kind"
             "name": "kind"
             "required": false
+            "declaration_index": 2
           - "type":
               "spec": "items"
               "jsonptr": "/components/schemas/Item/properties/name"
             "name": "name"
             "required": true
+            "declaration_index": 1
   - "spec": "items"
     "jsonptr": "/components/schemas/Item/properties/kind"
     "type":
@@ -128,8 +131,7 @@ IR выглядит так:
 - `type` - представление значения, ровно одно из:
   - `fundamental` - `null`, `boolean`, `integer`, `number`, `string`, `any`, `never`
   - `enum` - `type` (ссылка на тип значений), `values`, `open` (допустимо и не перечисленное значение)
-  - `object` - `fields` (`name`, `type`, `required`, `default_value`), `additional_properties` (ссылка на
-    схему или нет)
+  - `object` - `fields` (`name`, `type`, `required`, `default_value`, `declaration_index` - индекс в порядке декларации в спеке), `additional_properties` (ссылка на схему или нет)
   - `array` - `element`
   - `oneOf`, `anyOf` - `schemas`, `discriminator` (`propertyName`, `mapping`: значение -> схема)
   - `allOf` - `schemas`

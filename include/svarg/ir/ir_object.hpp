@@ -198,6 +198,8 @@ struct object_field_info {
   bool required = false;
   // `default` схемы поля. Поле с ним всегда присутствует: отсутствующее при разборе получает это значение
   std::optional<Any> default_value;
+  // номер свойства в порядке объявления в спеке
+  std::optional<size_t> declaration_index;
 
   std::strong_ordering operator<=>(const object_field_info& r) const noexcept {
     return type <=> r.type;
