@@ -1,0 +1,27 @@
+openapi: 3.1.0
+info: {title: t, version: "1"}
+paths: {}
+components:
+  schemas:
+    Obj:
+      type: object
+      required: [reqNotNullable, reqNullable]
+      properties:
+        # default nullable свойства игнорируется (с предупреждением)
+        nullableWithDefault:
+          type: integer
+          nullable: true
+          default: 5
+        # nullable: false - не nullable, default сохраняется
+        notNullableWithDefault:
+          type: integer
+          nullable: false
+          default: 7
+        # nullable: false в required - обязательное поле
+        reqNotNullable:
+          type: string
+          nullable: false
+        # nullable в required - необязательное, отсутствующее отправляется как null
+        reqNullable:
+          type: string
+          nullable: true

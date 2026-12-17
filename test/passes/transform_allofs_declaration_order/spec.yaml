@@ -1,0 +1,25 @@
+openapi: 3.1.0
+info: {title: t, version: "1"}
+paths: {}
+components:
+  schemas:
+    Base:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+    # порядок первого появления: id, name (перекрыто второй частью, но остаётся на месте), extra, tail
+    Derived:
+      allOf:
+        - $ref: '#/components/schemas/Base'
+        - type: object
+          properties:
+            extra:
+              type: boolean
+            name:
+              type: string
+              maxLength: 10
+            tail:
+              type: string
