@@ -10,21 +10,25 @@
               "jsonptr": "/components/schemas/A/properties/p"
             "name": "p"
             "required": false
+            "declaration_index": 2
           - "type":
               "spec": "spec"
               "jsonptr": "/components/schemas/A/properties/p"
             "name": "q"
             "required": false
+            "declaration_index": 3
           - "type":
               "spec": "spec"
               "jsonptr": "/components/schemas/A/properties/x"
             "name": "x"
             "required": false
+            "declaration_index": 0
           - "type":
               "spec": "spec"
               "jsonptr": "/components/schemas/A/properties/x"
             "name": "y"
             "required": false
+            "declaration_index": 1
   - "spec": "spec"
     "jsonptr": "/components/schemas/A/properties/p"
     "type":
@@ -35,6 +39,7 @@
               "jsonptr": "/components/schemas/A/properties/p/properties/v"
             "name": "v"
             "required": false
+            "declaration_index": 0
   - "spec": "spec"
     "jsonptr": "/components/schemas/A/properties/p/properties/v"
     "type":

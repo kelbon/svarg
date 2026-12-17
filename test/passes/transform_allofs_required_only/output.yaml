@@ -9,6 +9,7 @@
               "spec": "@string@"
             "name": "x"
             "required": false
+            "declaration_index": 0
   - "spec": "spec"
     "jsonptr": "/components/schemas/Derived"
     "name": "Derived"
@@ -19,10 +20,12 @@
               "spec": "@string@"
             "name": "x"
             "required": true
+            "declaration_index": 0
           - "type":
               "spec": "@integer@"
             "name": "y"
             "required": true
+            "declaration_index": 0
   - "spec": "spec"
     "jsonptr": "/components/schemas/Derived/allOf/1"
     "type":
@@ -36,3 +39,4 @@
               "spec": "@integer@"
             "name": "y"
             "required": true
+            "declaration_index": 0

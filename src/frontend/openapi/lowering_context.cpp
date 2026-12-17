@@ -200,10 +200,11 @@ ir::object_schema lowering_context::make_object_type(const schema_object& schema
   ir::object_schema ot;
   boost::json::array null_when_absent;
   if (schema.properties) {
-    for (auto& [prop_name, prop_sor] : *schema.properties) {
+    for (auto& [prop_name, prop] : *schema.properties) {
       ir::object_field_info fi;
       fi.name = prop_name;
-      auto [schemaref, field_schema] = resolve_schema(prop_sor, file, jp / "properties" / prop_name, *this);
+      fi.declaration_index = prop.insertion_index;
+      auto [schemaref, field_schema] = resolve_schema(prop.value, file, jp / "properties" / prop_name, *this);
       fi.type = schemaref;
       if (field_schema.default_ && !field_schema.nullable)
         fi.default_value = field_schema.default_;

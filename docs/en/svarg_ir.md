@@ -52,16 +52,19 @@ The IR looks like this:
               "spec": "@integer@"
             "name": "id"
             "required": true
+            "declaration_index": 0
           - "type":
               "spec": "items"
               "jsonptr": "/components/schemas/Item/properties/kind"
             "name": "kind"
             "required": false
+            "declaration_index": 2
           - "type":
               "spec": "items"
               "jsonptr": "/components/schemas/Item/properties/name"
             "name": "name"
             "required": true
+            "declaration_index": 1
   - "spec": "items"
     "jsonptr": "/components/schemas/Item/properties/kind"
     "type":
@@ -128,8 +131,8 @@ refer to each other with the same pair (`name` can be added for readability). A 
 - `type` - the representation of the value, exactly one of:
   - `fundamental` - `null`, `boolean`, `integer`, `number`, `string`, `any`, `never`
   - `enum` - `type` (reference to the type of the values), `values`, `open` (a value not listed is allowed too)
-  - `object` - `fields` (`name`, `type`, `required`, `default_value`), `additional_properties` (a reference to a
-    schema or none)
+  - `object` - `fields` (`name`, `type`, `required`, `default_value`, `declaration_index` - index in declaration order),
+    `additional_properties` (a reference to a schema or none)
   - `array` - `element`
   - `oneOf`, `anyOf` - `schemas`, `discriminator` (`propertyName`, `mapping`: value -> schema)
   - `allOf` - `schemas`

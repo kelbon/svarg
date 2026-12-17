@@ -252,7 +252,7 @@ struct schema_object {
   // для элементов объекта
 
   // имя -> схема для валидации
-  optional<string_map<reference_or<schema_object>>> properties;
+  optional<ordered_string_map<reference_or<schema_object>>> properties;
   // регекс ecma-262 -> схема для валидации
   optional<string_map<reference_or<schema_object>>> patternProperties;
   // по спецификации должно быть any по умолчанию
