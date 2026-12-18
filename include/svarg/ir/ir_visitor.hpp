@@ -3,6 +3,8 @@
 
 #pragma once
 
+#include <boost/pfr.hpp>
+
 #include "svarg/frontend/parameter_location.hpp"
 #include "svarg/ir/ir_object.hpp"
 

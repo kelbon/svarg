@@ -2,16 +2,16 @@ cmake_minimum_required(VERSION 3.21)
 project(svarg)
 
 option(SVARG_BUILD_HIDI_RUNTIME "build the runtime of the generated code on hidi (svarg_cxx_supportlib)" ON)
-option(SVARG_BUILD_GENERATOR "build the generator in this tree with the project configuration (svarg \
-development), otherwise the runtime gets it built separately in Release" OFF)
+option(SVARG_EXTERNAL_GENERATOR "build the generator separately" ON)
 option(SVARG_ENABLE_NETWORK_REFS "the generator can load $ref by URL (requires hidi)" OFF)
+option(SVARG_BOOST_FROM_CPM "download Boost with CPM" ON)
 option(SVARG_ENABLE_TESTING "enables testing" OFF)
 option(SVARG_ENABLE_ASAN "build ASAN (for CI)" OFF)
 option(SVARG_ENABLE_UBSAN "build UBSAN (for CI)" OFF)
 option(SVARG_ENABLE_EXAMPLES "enables examples" OFF)
 
 if(SVARG_ENABLE_TESTING)
-  set(SVARG_BUILD_GENERATOR ON)
+  set(SVARG_EXTERNAL_GENERATOR OFF)
   set(SVARG_BUILD_HIDI_RUNTIME ON)
 endif()
 
@@ -42,7 +42,6 @@ target_link_libraries(svarg_utilslib PUBLIC
     kelcorolib
     zallib
     Boost::json
-    Boost::pfr
     strswitchlib
     omolib
     metellib
@@ -52,7 +51,7 @@ if(SVARG_BUILD_HIDI_RUNTIME)
   add_subdirectory(include/svarg/backend/cxx/support)
 endif()
 
-if(SVARG_BUILD_GENERATOR)
+if(NOT SVARG_EXTERNAL_GENERATOR)
   file(GLOB_RECURSE SVARG_SRCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp")
   list(REMOVE_ITEM SVARG_SRCES ${SVARG_UTILS_SRCES})
 
@@ -60,6 +59,7 @@ if(SVARG_BUILD_GENERATOR)
   target_link_libraries(svarglib PUBLIC
       svarg_utilslib
       clinoklib
+      Boost::pfr
       Boost::process
       Boost::iostreams # mapped file
       ryml
@@ -78,9 +78,7 @@ if(SVARG_BUILD_GENERATOR)
   target_link_libraries(svarg-ir-cxx PUBLIC svarglib)
 endif()
 
-# генератор для svarg_generate_cxx, если он не собирается в этом дереве: отдельная сборка в Release (с
-# компилятором проекта, при кросс-компиляции - хостовым), чтобы кодогенерация не шла отладочной сборкой
-if(SVARG_BUILD_HIDI_RUNTIME AND NOT SVARG_BUILD_GENERATOR)
+if(SVARG_EXTERNAL_GENERATOR)
   include(ExternalProject)
   # билд каждой версии svarg в отдельную папку - без отдельной папки возникает ошибка cmake
   string(SHA1 svarg_source_hash "${CMAKE_CURRENT_SOURCE_DIR}")
@@ -88,7 +86,7 @@ if(SVARG_BUILD_HIDI_RUNTIME AND NOT SVARG_BUILD_GENERATOR)
   set(svarg_generator_dir "${CMAKE_CURRENT_BINARY_DIR}/svarg_generator_${svarg_source_hash}")
   set(svarg_generator_args -DCMAKE_BUILD_TYPE=Release
                            -DSVARG_BUILD_HIDI_RUNTIME=OFF
-                           -DSVARG_BUILD_GENERATOR=ON
+                           -DSVARG_EXTERNAL_GENERATOR=OFF
                            -DSVARG_ENABLE_NETWORK_REFS=${SVARG_ENABLE_NETWORK_REFS})
   if(NOT CMAKE_CROSSCOMPILING)
     list(APPEND svarg_generator_args -DCMAKE_C_COMPILER=${CMAKE_C_COMPILER}

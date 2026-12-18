@@ -10,8 +10,6 @@
 
 #include <strswitch/strswitch.hpp>
 
-#include <boost/pfr.hpp>
-
 #include <metel/meta.hpp>
 
 #include <kelcoro/generator.hpp>
@@ -277,7 +275,7 @@ template <size_t I, typename T>
 }
 
 // сгенерированные типы перечисляют поля сами (svarg_fields, svarg_field<I>, единственное поле
-// svarg_implfield), boost::pfr - только для написанных вручную структур: он дорог для компиляции
+// svarg_implfield)
 template <typename T>
 constexpr bool has_generated_fields = requires { requires T::svarg_has_field; };
 
@@ -292,8 +290,6 @@ consteval size_t fields_count() {
     return std::decay_t<T>::svarg_fields.size();
   } else if constexpr (has_single_value_field<T>) {
     return 1;
-  } else if constexpr (std::is_aggregate_v<T>) {
-    return boost::pfr::tuple_size_v<T>;
   } else {
     static_assert(false);
   }
@@ -304,11 +300,9 @@ template <size_t I, typename T>
   using U = std::remove_cvref_t<T>;
   if constexpr (has_generated_fields<U>) {
     return std::forward<T>(t).template svarg_field<I>();
-  } else if constexpr (has_single_value_field<U> && !has_named_fields<U>) {
+  } else {
     static_assert(I == 0);
     return noadl::forwardLike<T>(t.svarg_implfield);
-  } else {
-    return boost::pfr::get<I>(std::forward<T>(t));
   }
 }
 

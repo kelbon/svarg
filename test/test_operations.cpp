@@ -7,6 +7,14 @@
 
 using namespace svarg::cxx;
 
+// доступ к полю по индексу, как у сгенерированных типов (svarg_field<I>)
+#define TEST_FIELDS(...)                                                  \
+  static constexpr bool svarg_has_field = true;                          \
+  template <size_t I>                                                    \
+  constexpr decltype(auto) svarg_field(this auto&& self) noexcept {      \
+    return std::get<I>(std::tie(__VA_ARGS__));                           \
+  }
+
 struct name_t {
   static constexpr parse_tag_e svarg_parse_tag = parse_tag_e::fundamental;
 
@@ -59,6 +67,7 @@ struct get_item {
 
     static constexpr std::array<field_info, 2> svarg_fields = {
         {{.name = "id", .required = true}, {.name = "n", .required = true}}};
+    TEST_FIELDS(self.id, self.n)
   };
   struct query_t {
     name_t q;
@@ -69,6 +78,7 @@ struct get_item {
 
     static constexpr std::array<field_info, 3> svarg_fields = {
         {{.name = "q", .required = true}, {.name = "s"}, {.name = "c"}}};
+    TEST_FIELDS(self.q, self.s, self.c)
   };
   struct headers_t {
     even_t x_even;
@@ -78,6 +88,7 @@ struct get_item {
 
     static constexpr std::array<field_info, 2> svarg_fields = {
         {{.name = "x-even", .required = true}, {.name = "x-color"}}};
+    TEST_FIELDS(self.x_even, self.x_color)
   };
   struct cookies_t {
     std::optional<std::string> a;
@@ -86,6 +97,7 @@ struct get_item {
     using svarg_additional_properties_type = void;
 
     static constexpr std::array<field_info, 2> svarg_fields = {{{.name = "a"}, {.name = "b"}}};
+    TEST_FIELDS(self.a, self.b)
   };
 
   path_t path;
@@ -105,6 +117,7 @@ struct item_response {
     using svarg_additional_properties_type = void;
 
     static constexpr std::array<field_info, 1> svarg_fields = {{{.name = "x-name", .required = true}}};
+    TEST_FIELDS(self.x_name)
   };
   headers_t headers;
 

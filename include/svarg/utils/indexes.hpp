@@ -5,8 +5,6 @@
 
 #include <utility>
 
-#include <boost/pfr.hpp>
-
 namespace svarg::noexport {
 
 template <size_t Max>
