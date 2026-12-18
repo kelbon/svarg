@@ -61,7 +61,6 @@ jobs:
         run: |
           $SVARG_CXX --version
           cmake . -DSVARG_ENABLE_TESTING=ON              \
-            -DSVARG_CI=ON                                 \
             -DCMAKE_BUILD_TYPE=Release                    \
             -DCMAKE_C_COMPILER="$SVARG_CC"                \
             -DCMAKE_CXX_COMPILER="$SVARG_CXX"             \

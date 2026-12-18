@@ -52,8 +52,6 @@ function(svarg_generate_cxx)
     if(NOT TARGET svarg_cxx_supportlib)
         message(FATAL_ERROR "svarg_generate_cxx: target 'svarg_cxx_supportlib' must be defined before this call")
     endif()
-    # генератор: собранный в этом дереве (SVARG_DEV_BUILD) или отдельно в Release (svarg_generator). От него
-    # генерация зависит: после пересборки svarg код перегенерируется
     if(TARGET svarg)
         set(svarg_exe "$<TARGET_FILE:svarg>")
         set(svarg_depends svarg)
@@ -61,7 +59,8 @@ function(svarg_generate_cxx)
         set(svarg_exe "${SVARG_GENERATOR_EXECUTABLE}")
         set(svarg_depends svarg_generator "${SVARG_GENERATOR_EXECUTABLE}")
     else()
-        message(FATAL_ERROR "svarg_generate_cxx(${ARGS_TARGET}): svarg is built without runtime (SVARG_GENERATOR_ONLY)")
+        message(FATAL_ERROR "svarg_generate_cxx(${ARGS_TARGET}): svarg is built without runtime "
+                            "(SVARG_BUILD_HIDI_RUNTIME=OFF)")
     endif()
     set(sources_per_spec 1)
     if(DEFINED ARGS_SOURCES_PER_SPEC)

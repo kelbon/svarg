@@ -7,7 +7,7 @@ endif()
 
 # рантайм: json и pfr сам, system asio stacktrace - hidi. Генератор: json pfr, process iostreams
 set(BOOST_INCLUDE_LIBRARIES pfr json)
-if(SVARG_BUILD_CXX_SUPPORT OR SVARG_ENABLE_NETWORK_REFS)
+if(SVARG_BUILD_HIDI_RUNTIME OR SVARG_ENABLE_NETWORK_REFS)
   list(APPEND BOOST_INCLUDE_LIBRARIES system asio stacktrace)
 endif()
 if(SVARG_BUILD_GENERATOR)
@@ -40,7 +40,7 @@ if(SVARG_BUILD_GENERATOR)
 endif()
 
 # cmake tools, только для разработки svarg
-if(PROJECT_IS_TOP_LEVEL AND NOT SVARG_GENERATOR_ONLY)
+if(PROJECT_IS_TOP_LEVEL AND SVARG_BUILD_HIDI_RUNTIME)
   CPMAddPackage(
     NAME CCOZY
     GITHUB_REPOSITORY kelbon/ccozy
@@ -79,7 +79,7 @@ if(SVARG_BUILD_GENERATOR)
   )
 endif()
 
-if(SVARG_BUILD_CXX_SUPPORT OR SVARG_ENABLE_NETWORK_REFS)
+if(SVARG_BUILD_HIDI_RUNTIME OR SVARG_ENABLE_NETWORK_REFS)
   CPMAddPackage(
     NAME HIDI
     GIT_REPOSITORY https://github.com/kelbon/hidi

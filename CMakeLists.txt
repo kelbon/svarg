@@ -1,33 +1,21 @@
 cmake_minimum_required(VERSION 3.21)
 project(svarg)
 
-# svarg - это генератор (svarg) и рантайм сгенерированного кода (svarg_cxx_supportlib). Проекту пользователя
-# нужен только рантайм и svarg_generate_cxx, генератор собирается отдельно в Release (см. ниже)
-option(SVARG_DEV_BUILD "svarg development: the generator is built in this tree with the project configuration" OFF)
-option(SVARG_GENERATOR_ONLY "build only the generator, without the cxx support" OFF)
+option(SVARG_BUILD_HIDI_RUNTIME "build the runtime of the generated code on hidi (svarg_cxx_supportlib)" ON)
+option(SVARG_BUILD_GENERATOR "build the generator in this tree with the project configuration (svarg \
+development), otherwise the runtime gets it built separately in Release" OFF)
 option(SVARG_ENABLE_NETWORK_REFS "the generator can load $ref by URL (requires hidi)" OFF)
 option(SVARG_ENABLE_TESTING "enables testing" OFF)
 option(SVARG_ENABLE_ASAN "build ASAN (for CI)" OFF)
 option(SVARG_ENABLE_UBSAN "build UNSAN (for CI)" OFF)
-option(SVARG_CI "marks that building on CI (for testing)" OFF)
 option(SVARG_ENABLE_EXAMPLES "enables examples" OFF)
 
-# тесты используют генератор как библиотеку
-if(SVARG_ENABLE_TESTING AND NOT SVARG_DEV_BUILD)
-  message(STATUS "svarg: SVARG_ENABLE_TESTING requires SVARG_DEV_BUILD, enabling it")
-  set(SVARG_DEV_BUILD ON)
+if(SVARG_ENABLE_TESTING)
+  set(SVARG_BUILD_GENERATOR ON)
+  set(SVARG_BUILD_HIDI_RUNTIME ON)
 endif()
 
-set(SVARG_BUILD_GENERATOR OFF)
-set(SVARG_BUILD_CXX_SUPPORT ON)
-if(SVARG_GENERATOR_ONLY)
-  set(SVARG_BUILD_GENERATOR ON)
-  set(SVARG_BUILD_CXX_SUPPORT OFF)
-elseif(SVARG_DEV_BUILD)
-  set(SVARG_BUILD_GENERATOR ON)
-endif()
-
-# до зависимостей: санитайзер нужен и в их коде
+# до зависимостей
 if(SVARG_ENABLE_ASAN)
   add_compile_options(-fsanitize=address -fno-omit-frame-pointer)
   add_link_options(-fsanitize=address)
@@ -39,7 +27,7 @@ endif()
 
 include(cmake/deps.cmake)
 
-# общее для генератора и рантайма: ошибки, медиа типы, пути, (де)сериализация JSON. Без hidi
+# общее для генератора и рантайма
 add_library(svarg_utilslib STATIC
     ${CMAKE_CURRENT_SOURCE_DIR}/src/utils/json_compare.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/utils/media_types.cpp
@@ -59,7 +47,7 @@ target_link_libraries(svarg_utilslib PUBLIC
     metellib
 )
 
-if(SVARG_BUILD_CXX_SUPPORT)
+if(SVARG_BUILD_HIDI_RUNTIME)
   add_subdirectory(include/svarg/backend/cxx/support)
 endif()
 
@@ -102,13 +90,15 @@ endforeach()
 
 # генератор для svarg_generate_cxx, если он не собирается в этом дереве: отдельная сборка в Release (с
 # компилятором проекта, при кросс-компиляции - хостовым), чтобы кодогенерация не шла отладочной сборкой
-if(SVARG_BUILD_CXX_SUPPORT AND NOT SVARG_BUILD_GENERATOR)
+if(SVARG_BUILD_HIDI_RUNTIME AND NOT SVARG_BUILD_GENERATOR)
   include(ExternalProject)
   # билд каждой версии svarg в отдельную папку - без отдельной папки возникает ошибка cmake
   string(SHA1 svarg_source_hash "${CMAKE_CURRENT_SOURCE_DIR}")
   string(SUBSTRING "${svarg_source_hash}" 0 8 svarg_source_hash)
   set(svarg_generator_dir "${CMAKE_CURRENT_BINARY_DIR}/svarg_generator_${svarg_source_hash}")
-  set(svarg_generator_args -DCMAKE_BUILD_TYPE=Release -DSVARG_GENERATOR_ONLY=ON
+  set(svarg_generator_args -DCMAKE_BUILD_TYPE=Release
+                           -DSVARG_BUILD_HIDI_RUNTIME=OFF
+                           -DSVARG_BUILD_GENERATOR=ON
                            -DSVARG_ENABLE_NETWORK_REFS=${SVARG_ENABLE_NETWORK_REFS})
   if(NOT CMAKE_CROSSCOMPILING)
     list(APPEND svarg_generator_args -DCMAKE_C_COMPILER=${CMAKE_C_COMPILER}
@@ -157,7 +147,7 @@ set(SVARG_SCRIPT_PATH ${CMAKE_CURRENT_SOURCE_DIR}/cmake/svarg_generate.cmake)
 # `svarg_generate_cxx` fn
 include(cmake/svarg_generate.cmake)
 
-if(SVARG_ENABLE_EXAMPLES AND SVARG_BUILD_CXX_SUPPORT)
+if(SVARG_ENABLE_EXAMPLES AND SVARG_BUILD_HIDI_RUNTIME)
     add_subdirectory(examples/cxx)
     add_subdirectory(examples/cxx_nrf)
     add_subdirectory(examples/cxx_stream_server)
@@ -165,6 +155,6 @@ if(SVARG_ENABLE_EXAMPLES AND SVARG_BUILD_CXX_SUPPORT)
 endif()
 
 # generates launch.json, places compile_commands.json correctly for clangd
-if(PROJECT_IS_TOP_LEVEL AND NOT SVARG_GENERATOR_ONLY)
+if(PROJECT_IS_TOP_LEVEL AND SVARG_BUILD_HIDI_RUNTIME)
   ccozy_on_configuration_end_vscode()
 endif()
