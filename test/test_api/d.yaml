@@ -23,6 +23,7 @@ paths:
   /mandatory-and:
     get:
       operationId: mandatoryAnd
+      description: test description
       security:
         - queryApiKey: []
           bearerAuth: []

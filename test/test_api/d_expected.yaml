@@ -18,6 +18,8 @@
         "auth_related": true
     "responses":
       - "status": "200"
+    "meta":
+      "x-description": "test description"
     "priority": 0
   - "id": "optionalVariant"
     "spec": "d"

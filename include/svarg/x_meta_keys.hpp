@@ -29,6 +29,11 @@ constexpr inline std::string_view x_name_hint = "x-name-hint";
 // передаётся из поля format схемы в meta IR схемы. Значение строка
 constexpr inline std::string_view x_format_hint = "x-format-hint";
 
+// документация из спеки, не влияет на типы. Значение строка
+constexpr inline std::string_view x_title = "x-title";
+constexpr inline std::string_view x_description = "x-description";
+constexpr inline std::string_view x_summary = "x-summary";
+
 // meta объекта: имена свойств, которые в спеке required, но nullable. svarg считает null отсутствием поля,
 // поэтому такое поле необязательное, но отсутствующее сериализуется как null - так этого требует спека.
 // Значение массив строк
