@@ -78,47 +78,23 @@ if(NOT SVARG_EXTERNAL_GENERATOR)
   target_link_libraries(svarg-ir-cxx PUBLIC svarglib)
 endif()
 
+include(cmake/svarg_external_generator.cmake)
 if(SVARG_EXTERNAL_GENERATOR)
-  include(ExternalProject)
-  # билд каждой версии svarg в отдельную папку - без отдельной папки возникает ошибка cmake
-  string(SHA1 svarg_source_hash "${CMAKE_CURRENT_SOURCE_DIR}")
-  string(SUBSTRING "${svarg_source_hash}" 0 8 svarg_source_hash)
-  set(svarg_generator_dir "${CMAKE_CURRENT_BINARY_DIR}/svarg_generator_${svarg_source_hash}")
-  set(svarg_generator_args -DCMAKE_BUILD_TYPE=Release
-                           -DSVARG_BUILD_HIDI_RUNTIME=OFF
-                           -DSVARG_EXTERNAL_GENERATOR=OFF
-                           -DSVARG_ENABLE_NETWORK_REFS=${SVARG_ENABLE_NETWORK_REFS})
-  if(NOT CMAKE_CROSSCOMPILING)
-    list(APPEND svarg_generator_args -DCMAKE_C_COMPILER=${CMAKE_C_COMPILER}
-                                     -DCMAKE_CXX_COMPILER=${CMAKE_CXX_COMPILER})
-  endif()
-  # настройки сборки, которые нужны и генератору: кеш компиляции, политика для старых зависимостей
-  foreach(var CMAKE_C_COMPILER_LAUNCHER CMAKE_CXX_COMPILER_LAUNCHER CMAKE_POLICY_VERSION_MINIMUM)
-    if(DEFINED ${var})
-      list(APPEND svarg_generator_args -D${var}=${${var}})
-    endif()
-  endforeach()
-  if(CPM_SOURCE_CACHE)
-    list(APPEND svarg_generator_args -DCPM_SOURCE_CACHE=${CPM_SOURCE_CACHE})
-  endif()
-  # общие зависимости уже скачаны: не скачивать их второй раз
-  foreach(pkg BOOST STRSWITCH CCOZY KELCORO ANYANY LOGIC_GUARDS OMO METEL)
-    if(${pkg}_SOURCE_DIR)
-      list(APPEND svarg_generator_args -DCPM_${pkg}_SOURCE=${${pkg}_SOURCE_DIR})
-    endif()
-  endforeach()
-  set(svarg_generator_exe "${svarg_generator_dir}/svarg${CMAKE_EXECUTABLE_SUFFIX}")
-  ExternalProject_Add(svarg_generator
-      SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}"
-      BINARY_DIR "${svarg_generator_dir}"
-      CMAKE_ARGS ${svarg_generator_args}
-      BUILD_COMMAND ${CMAKE_COMMAND} --build <BINARY_DIR> --config Release --target svarg
-      INSTALL_COMMAND ""
-      BUILD_BYPRODUCTS "${svarg_generator_exe}"
+  svarg_external_generator(
+      NAME                svarg_generator
+      SOURCE_DIR          "${CMAKE_CURRENT_SOURCE_DIR}"
+      EXECUTABLE          svarg
+      EXECUTABLE_VARIABLE SVARG_GENERATOR_EXECUTABLE
+      OPTIONS             "SVARG_BUILD_HIDI_RUNTIME OFF"
+                          "SVARG_EXTERNAL_GENERATOR OFF"
+                          "SVARG_ENABLE_NETWORK_REFS ${SVARG_ENABLE_NETWORK_REFS}"
+      SHARED_PACKAGES     BOOST STRSWITCH CCOZY KELCORO ANYANY LOGIC_GUARDS OMO METEL
       # пересобирается при изменении исходников svarg
-      BUILD_ALWAYS ${PROJECT_IS_TOP_LEVEL}
+      BUILD_ALWAYS        ${PROJECT_IS_TOP_LEVEL}
   )
-  set(SVARG_GENERATOR_EXECUTABLE "${svarg_generator_exe}" CACHE INTERNAL "svarg built by svarg_generator")
+else()
+  add_executable(svarg_generator ALIAS svarg)
+  set(SVARG_GENERATOR_EXECUTABLE svarg CACHE INTERNAL "svarg built in this tree")
 endif()
 
 include(cmake/svarg_generate.cmake)
