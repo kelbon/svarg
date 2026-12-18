@@ -1,17 +1,18 @@
 include(cmake/get_cpm.cmake)
 
+if(SVARG_BOOST_FROM_CPM)
 # см. то же самое в hidi
 if (WIN32)
   set(BOOST_CONTEXT_IMPLEMENTATION winfib CACHE STRING "Boost.Context implementation (fcontext, ucontext, winfib)")
 endif()
 
-# рантайм: json и pfr сам, system asio stacktrace - hidi. Генератор: json pfr, process iostreams
-set(BOOST_INCLUDE_LIBRARIES pfr json)
+# рантайм: json сам, system asio stacktrace - hidi. Генератор: json pfr, process iostreams
+set(BOOST_INCLUDE_LIBRARIES json)
 if(SVARG_BUILD_HIDI_RUNTIME OR SVARG_ENABLE_NETWORK_REFS)
   list(APPEND BOOST_INCLUDE_LIBRARIES system asio stacktrace)
 endif()
-if(SVARG_BUILD_GENERATOR)
-  list(APPEND BOOST_INCLUDE_LIBRARIES iostreams process)
+if(NOT SVARG_EXTERNAL_GENERATOR)
+  list(APPEND BOOST_INCLUDE_LIBRARIES pfr iostreams process)
 endif()
 CPMAddPackage(
   NAME BOOST
@@ -23,6 +24,7 @@ CPMAddPackage(
           "BOOST_IOSTREAMS_ENABLE_LZMA OFF" "BOOST_IOSTREAMS_ENABLE_ZSTD OFF"
 )
 unset(BOOST_INCLUDE_LIBRARIES)
+endif()
 
 CPMAddPackage(
   NAME STRSWITCH
@@ -30,7 +32,7 @@ CPMAddPackage(
   GIT_TAG v1.1.1
 )
 
-if(SVARG_BUILD_GENERATOR)
+if(NOT SVARG_EXTERNAL_GENERATOR)
   CPMAddPackage(
     NAME RAPIDYAML
     GITHUB_REPOSITORY biojppm/rapidyaml
@@ -69,7 +71,7 @@ CPMAddPackage(
 )
 
 # CLI interface, clinoklib
-if(SVARG_BUILD_GENERATOR)
+if(NOT SVARG_EXTERNAL_GENERATOR)
   CPMAddPackage(
     NAME CLINOK
     GITHUB_REPOSITORY kelbon/clinok
@@ -81,8 +83,8 @@ if(SVARG_BUILD_HIDI_RUNTIME OR SVARG_ENABLE_NETWORK_REFS)
   CPMAddPackage(
     NAME HIDI
     GIT_REPOSITORY https://github.com/kelbon/hidi
-    GIT_TAG v1.0.2
-    OPTIONS "HIDI_USE_CPM ON"
+    GIT_TAG v1.0.3
+    OPTIONS "HIDI_USE_CPM ON" "HIDI_BOOST_FROM_CPM ${SVARG_BOOST_FROM_CPM}"
   )
 endif()
 

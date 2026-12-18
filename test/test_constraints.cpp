@@ -8,6 +8,14 @@
 using namespace svarg::cxx;
 using svarg::arrayof;
 
+// доступ к полю по индексу, как у сгенерированных типов (svarg_field<I>)
+#define TEST_FIELDS(...)                                                  \
+  static constexpr bool svarg_has_field = true;                          \
+  template <size_t I>                                                    \
+  constexpr decltype(auto) svarg_field(this auto&& self) noexcept {      \
+    return std::get<I>(std::tie(__VA_ARGS__));                           \
+  }
+
 struct name_t {
   static constexpr parse_tag_e svarg_parse_tag = parse_tag_e::fundamental;
 
@@ -77,6 +85,7 @@ struct patch_t {
   using svarg_additional_properties_type = void;
 
   static constexpr std::array<field_info, 2> svarg_fields = {{{.name = "a"}, {.name = "b"}}};
+  TEST_FIELDS(self.a, self.b)
 
   static constexpr std::array<constraints_t, 1> svarg_constraints = {{
       constraints_t{.min_properties = 1u},
@@ -124,6 +133,7 @@ struct with_extra_t {
   additional_properties_t<svarg_additional_properties_type> additional_properties;
 
   static constexpr std::array<field_info, 1> svarg_fields = {{{.name = "a"}}};
+  TEST_FIELDS(self.a)
 };
 
 // additionalProperties: false
@@ -136,6 +146,7 @@ struct closed_t {
   static constexpr bool svarg_additional_properties_forbidden = true;
 
   static constexpr std::array<field_info, 1> svarg_fields = {{{.name = "a"}}};
+  TEST_FIELDS(self.a)
 };
 
 template <typename T>

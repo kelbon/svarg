@@ -7,6 +7,8 @@
 #include <string_view>
 #include <span>
 
+#include <boost/pfr.hpp>
+
 #include "hpack/decoder.hpp"
 #include "svarg/errors.hpp"
 #include "svarg/utils/safe_cast.hpp"
