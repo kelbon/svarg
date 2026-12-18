@@ -28,7 +28,6 @@
 #
 # If svarg is built with SVARG_ENABLE_NETWORK_REFS, $ref's by URL (https://...) are allowed
 
-cmake_minimum_required(VERSION 3.21)
 include_guard(GLOBAL)
 
 function(svarg_generate_cxx)
@@ -54,14 +53,6 @@ function(svarg_generate_cxx)
     endif()
     if(NOT TARGET svarg_cxx_supportlib)
         message(FATAL_ERROR "svarg_generate_cxx: target 'svarg_cxx_supportlib' must be defined before this call")
-    endif()
-    # генератор: собранный в этом дереве или отдельно
-    if(TARGET svarg)
-        set(svarg_exe "$<TARGET_FILE:svarg>")
-        set(svarg_depends svarg)
-    else()
-        set(svarg_exe "${SVARG_GENERATOR_EXECUTABLE}")
-        set(svarg_depends svarg_generator "${SVARG_GENERATOR_EXECUTABLE}")
     endif()
     set(sources_per_spec 1)
     if(DEFINED ARGS_SOURCES_PER_SPEC)
@@ -165,8 +156,8 @@ function(svarg_generate_cxx)
     set(depfile "${CMAKE_CURRENT_BINARY_DIR}/${ARGS_TARGET}.svarg.d")
     add_custom_command(
         OUTPUT ${srcs}
-        COMMAND "${svarg_exe}" --depfile "${depfile}" ${svarg_args}
-        DEPENDS ${spec_files} ${svarg_depends}
+        COMMAND "${SVARG_GENERATOR_EXECUTABLE}" --depfile "${depfile}" ${svarg_args}
+        DEPENDS ${spec_files} svarg_generator "${SVARG_GENERATOR_EXECUTABLE}"
         DEPFILE "${depfile}"
         COMMENT "svarg: generating C++ from OpenAPI specs into ${out_dir}"
         VERBATIM
