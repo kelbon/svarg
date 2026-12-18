@@ -320,6 +320,15 @@ template <typename... Args>
   return (size_t(bool(args)) + ...);
 }
 
+// doc - std::optional или svarg::optional (box)
+static void add_doc_meta(std::optional<meta_t>& meta, std::string_view key, const auto& doc) {
+  if (!doc)
+    return;
+  if (!meta)
+    meta.emplace();
+  (*meta)[std::string(key)] = Any(to_json(*doc));
+}
+
 static ir::fundamental_e detect_enum_type(const arrayof<Any>& values) noexcept {
   if (values.empty())
     return ir::fundamental_e::never;  // енам без значений
@@ -432,11 +441,11 @@ schema_or_ref lowering_context::schema_lowering(const schema_object& schema, con
         res.name = from_json<std::string>((*res.meta)[std::string(x_name_hint)].value);
       if (auto it = res.meta->find(x_name_hint); it != res.meta->end())
         res.meta->erase(it);
-      if (res.meta->empty())
-        res.meta.reset();
     }
     if (schema.format)
       (*res.meta)[std::string(x_format_hint)] = Any(to_json(*schema.format));
+    add_doc_meta(res.meta, x_title, schema.title);
+    add_doc_meta(res.meta, x_description, schema.description);
   }
   if (auto it = result_ir.schemas->find(res); it != result_ir.schemas->end())
     return schema_or_ref{*it};
@@ -1028,6 +1037,7 @@ ir::operation_parameter lowering_context::parameter_lowering(const parameter_obj
             Any{boost::json::value(bool(*param.allowReserved))};
     }
   }
+  add_doc_meta(result.meta, x_description, param.description);
   if (result.required.value_or(false) && result.default_value) {
     // default имеет смысл только для необязательного параметра
     emit_warn(file, jp, "required parameter `{}` has default, default ignored", param.name);
@@ -1165,6 +1175,8 @@ string_map<ir::operation> lowering_context::path_item_object_lowering(const open
     ir::operation op;
     if (!o.SVARG_META_KEYFIELD.empty())
       op.meta = o.SVARG_META_KEYFIELD;
+    add_doc_meta(op.meta, x_summary, o.summary);
+    add_doc_meta(op.meta, x_description, o.description);
     // не закрепляем вебхуки за серверами
     if (!path.empty()) {
       auto srvs = [&] {

@@ -717,12 +717,20 @@ pass_result pass_allof_extract_requirements(ir_object ir, const ir_options&) {
   return {std::move(ir), count};
 }
 
-// содержимое схемы: всё, кроме spec, jsonptr и name. Ссылки на схемы сравниваются как ссылки
+// содержимое схемы: всё, кроме spec, jsonptr, name и документации. Ссылки на схемы сравниваются как ссылки
 static std::string schema_content(const schema& s) {
+  boost::json::value meta;
+  if (s.meta) {
+    meta_t m = *s.meta;
+    m.erase(std::string(x_title));
+    m.erase(std::string(x_description));
+    if (!m.empty())  // не складываем пустой json объект
+      meta = to_json(m);
+  }
   return boost::json::serialize(boost::json::array{
       to_json(s.type),
       s.required ? to_json(*s.required) : boost::json::value{},
-      s.meta ? to_json(*s.meta) : boost::json::value{},
+      std::move(meta),
   });
 }
 
