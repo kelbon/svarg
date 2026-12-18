@@ -4,8 +4,6 @@ project(svarg_stream_server_example CXX)
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-include(${SVARG_SCRIPT_PATH})
-
 svarg_generate_cxx(
     TARGET    svarg_stream_server_api
     SPECS_DIR ${CMAKE_CURRENT_SOURCE_DIR}

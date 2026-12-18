@@ -3,20 +3,24 @@
 Типичный проект на С++ использует svarg подключая через CPM:
 
 ```cmake
-CPMAddPackage("gh:kelbon/svarg@1.0.0") # не забудьте указать версию
+CPMAddPackage("gh:kelbon/svarg@1.0.0")
 
 svarg_generate_cxx(
     TARGET               api_generated
     SPECS_DIR            ${CMAKE_CURRENT_SOURCE_DIR}/openapi
     OUT_DIR              ${CMAKE_CURRENT_BINARY_DIR}/generated
-    SPECS                api.yaml
-    # эти параметры опциональны, маппятся в CLI аргументы svarg, см. [svarg cli](openapi2cxx.md#cli-интерфейс-svarg)
-    INCLUDE_DIRS         ...         # -I
-    STREAM_CONTENT_TYPES ...         # --stream-content-type
-    FORMATS              ...         # --add-format
-    FILE_PREFIX          ...         # --file-prefix: свои кодеки, типы форматов и хуки
-    SOURCES_PER_SPEC     ...         # --sources-per-spec
-    TASK_CONTEXT         ...         # --task-context
+    SPECS                api.yaml admin/*                  # относительно SPECS_DIR, admin/* - все файлы в admin рекурсивно
+
+    # эти параметры опциональны, маппятся в [CLI аргументы svarg](openapi2cxx.md#cli-интерфейс-svarg)
+
+    INCLUDE_DIRS         path/one path/two                 # -I, пути относительно CMAKE_CURRENT_SOURCE_DIR
+    STREAM_CONTENT_TYPES text/abc application/x-ndjson     # --stream-content-type
+    FORMATS              string+date=my::date              # --add-format
+                         string+uuid=my::uuid  
+    FILE_PREFIX          "#include \"my_codecs.hpp\""      # --file-prefix
+    SOURCES_PER_SPEC     4                                 # --sources-per-spec
+    TASK_CONTEXT         my::task_ctx                      # --task-context
+    UNIQUE_NAMES         <false/true>                      # --simple-identifiers true/false
 )
 target_link_libraries(my_app PRIVATE api_generated)
 ```

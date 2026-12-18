@@ -39,15 +39,13 @@ if(SVARG_BUILD_GENERATOR)
   )
 endif()
 
-# cmake tools, только для разработки svarg
-if(PROJECT_IS_TOP_LEVEL AND SVARG_BUILD_HIDI_RUNTIME)
-  CPMAddPackage(
-    NAME CCOZY
-    GITHUB_REPOSITORY kelbon/ccozy
-    GIT_TAG v0.9.0
-  )
-  include(${CCOZY_SOURCE_DIR}/ccozy_tools.cmake)
-endif()
+# cmake tools
+CPMAddPackage(
+  NAME CCOZY
+  GITHUB_REPOSITORY kelbon/ccozy
+  GIT_TAG v0.9.0
+)
+include(${CCOZY_SOURCE_DIR}/ccozy_tools.cmake)
 
 # C++20 coroutines (kelcorolib)
 CPMAddPackage(
@@ -108,5 +106,3 @@ if (SVARG_ENABLE_TESTING)
     GIT_TAG v0.11.0
   )
 endif()
-
-find_package(Threads REQUIRED)
