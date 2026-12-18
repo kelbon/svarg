@@ -34,6 +34,7 @@ struct openapi_options {
   // если задано, сюда добавляются все прочитанные файлы спек (абсолютные пути): входные и те, на которые
   // ссылаются. Для депфайла сборки (svarg --depfile)
   std::set<fs::path>* read_files = nullptr;
+  bool print_warnings = true;
 };
 
 // резолвит ссылки без #
