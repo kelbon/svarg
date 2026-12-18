@@ -120,13 +120,8 @@ function(svarg_generate_cxx)
         list(APPEND network_args --allow-network-refs true)
     endif()
 
-    # Arguments shared between the discovery (--dry-run) and the real run.
-    set(svarg_args "--out" "${out_dir}" "--specs-dir" "${specs_dir}" ${include_args} ${stream_args}
-        ${format_args} ${prefix_args} ${task_context_args} ${sources_args} ${names_args} ${network_args}
-        ${ARGS_SPECS})
-
     # --- 1. Входные спеки -------------------------------------------------
-    # маски "dir/*" раскрываются так же, как в svarg: все файлы в dir рекурсивно
+    # маски "dir/*" - все файлы в dir рекурсивно, svarg получает готовый список
     set(spec_files "")
     foreach(spec IN LISTS ARGS_SPECS)
         if(spec MATCHES "/\\*$")
@@ -140,12 +135,24 @@ function(svarg_generate_cxx)
     endforeach()
     list(REMOVE_DUPLICATES spec_files)
 
+    set(svarg_args "--out" "${out_dir}" "--specs-dir" "${specs_dir}" ${include_args} ${stream_args}
+        ${format_args} ${prefix_args} ${task_context_args} ${sources_args} ${names_args} ${network_args}
+        ${spec_files})
+
     # --- 2. Сгенерированные .cpp ------------------------------------------
     # svarg на каждую входную спеку пишет <имя>/<имя>.cpp и <имя>/<имя>_1..N-1.cpp (имя - имя файла без
-    # расширения), даже если они пустые. Заголовки - побочный продукт, их список CMake не нужен
-    set(srcs "")
+    # расширения), даже если они пустые. Заголовки - побочный продукт, их список CMake не нужен.
+    # Порядок - по именам спек, как цели в депфайле svarg: ninja сверяет первую цель депфайла с первым
+    # выходом команды и, если они разные, перезапускает генерацию на каждой сборке
+    set(names "")
     foreach(spec_file IN LISTS spec_files)
         get_filename_component(name "${spec_file}" NAME_WLE)
+        list(APPEND names "${name}")
+    endforeach()
+    list(REMOVE_DUPLICATES names)
+    list(SORT names)
+    set(srcs "")
+    foreach(name IN LISTS names)
         list(APPEND srcs "${out_dir}/${name}/${name}.cpp")
         math(EXPR last_part "${sources_per_spec} - 1")
         if(last_part GREATER 0)

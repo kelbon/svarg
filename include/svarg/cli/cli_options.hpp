@@ -115,6 +115,8 @@ inline void write_depfile(const fs::path& depfile, std::span<const fs::path> tar
 }
 
 // сгенерированные .cpp - цели депфайла (их знает сборка)
+// Порядок должен совпадать с svarg_generate_cxx для ninja
+// (она сверяет первую цель депфайла с первым выходом команды)
 [[nodiscard]] inline std::vector<fs::path> generated_sources(std::span<const fs::path> generated) {
   std::vector<fs::path> res;
   std::ranges::copy_if(generated, std::back_inserter(res),
