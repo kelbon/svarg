@@ -7,7 +7,7 @@
 #       OUT_DIR          ${CMAKE_BINARY_DIR}/generated/users_api
 #       SPECS            users.yaml admin/*
 #       INCLUDE_DIRS     ${CMAKE_SOURCE_DIR}/openapi/common     # optional, each becomes "-I <dir>"
-#       STREAM_CONTENT_TYPES text/event-stream                   # optional, response media types streamed
+#       STREAM_CONTENT_TYPES text/event-stream                  # optional, response media types streamed
 #                                                               # besides application/octet-stream
 #       FORMATS          string+date=my::date                   # optional, C++ types of schema formats
 #       FILE_PREFIX      "#include \"my_types.hpp\""            # optional, inserted into every generated
@@ -17,6 +17,8 @@
 #       TASK_CONTEXT     my::task_ctx                           # optional: server handlers and client send
 #                                                               # return dd::task<T, my::task_ctx>, the type
 #                                                               # must be declared in FILE_PREFIX
+#       UNIQUE_NAMES true                                       # optional, default false
+#                                                               # maps to --simple-identifiers false/true
 #   )
 #
 #   target_link_libraries(my_app PRIVATE users_api_generated)
@@ -30,7 +32,8 @@ cmake_minimum_required(VERSION 3.21)
 include_guard(GLOBAL)
 
 function(svarg_generate_cxx)
-    set(oneValueArgs TARGET SPECS_DIR OUT_DIR SOURCES_PER_SPEC FILE_PREFIX TASK_CONTEXT)
+    set(oneValueArgs TARGET SPECS_DIR OUT_DIR SOURCES_PER_SPEC FILE_PREFIX TASK_CONTEXT
+                     UNIQUE_NAMES)
     set(multiValueArgs SPECS INCLUDE_DIRS STREAM_CONTENT_TYPES FORMATS)
     cmake_parse_arguments(ARGS "" "${oneValueArgs}" "${multiValueArgs}" ${ARGN})
 
@@ -106,6 +109,11 @@ function(svarg_generate_cxx)
         list(APPEND sources_args --sources-per-spec "${ARGS_SOURCES_PER_SPEC}")
     endif()
 
+    set(names_args "")
+    if(ARGS_UNIQUE_NAMES)
+        list(APPEND names_args --simple-identifiers false)
+    endif()
+
     # svarg собран с поддержкой $ref по URL - значит, она нужна
     set(network_args "")
     if(SVARG_ENABLE_NETWORK_REFS)
@@ -113,8 +121,8 @@ function(svarg_generate_cxx)
     endif()
 
     # Arguments shared between the discovery (--dry-run) and the real run.
-    set(svarg_args "--out" "${out_dir}" "--specs-dir" "${specs_dir}" ${include_args} ${stream_args} ${format_args}
-        ${prefix_args} ${task_context_args} ${sources_args} ${network_args}
+    set(svarg_args "--out" "${out_dir}" "--specs-dir" "${specs_dir}" ${include_args} ${stream_args}
+        ${format_args} ${prefix_args} ${task_context_args} ${sources_args} ${names_args} ${network_args}
         ${ARGS_SPECS})
 
     # --- 1. Входные спеки -------------------------------------------------
@@ -163,5 +171,4 @@ function(svarg_generate_cxx)
     add_library(${ARGS_TARGET} STATIC ${srcs})
     target_include_directories(${ARGS_TARGET} PUBLIC "${out_dir}")
     target_link_libraries(${ARGS_TARGET} PUBLIC svarg_cxx_supportlib)
-    set_target_properties(${ARGS_TARGET} PROPERTIES CXX_STANDARD 23 CXX_STANDARD_REQUIRED ON)
 endfunction()

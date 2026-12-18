@@ -10,12 +10,6 @@ foreach(test_src ${SVARG_TESTS})
     add_executable(${test_name} ${test_src})
 
     target_link_libraries(${test_name} PRIVATE svarglib svarg_cxx_supportlib moko3lib)
-    
-    set_target_properties(${test_name} PROPERTIES
-		LINKER_LANGUAGE CXX
-		CXX_STANDARD 23
-		CMAKE_CXX_STANDARD_REQUIRED ON
-	)
     add_test(NAME ${test_name} COMMAND ${test_name})
 endforeach()
 
@@ -42,60 +36,43 @@ file(COPY "${CMAKE_CURRENT_SOURCE_DIR}/test_specs" DESTINATION "${CMAKE_CURRENT_
 file(COPY "${CMAKE_CURRENT_SOURCE_DIR}/test_raw_links_specs" DESTINATION "${CMAKE_CURRENT_BINARY_DIR}")
 file(COPY "${CMAKE_CURRENT_SOURCE_DIR}/test_api" DESTINATION "${CMAKE_CURRENT_BINARY_DIR}")
 
-# test_generated использует код, сгенерированный svarg из generated_api/api.yaml
-set(SVARG_TEST_GENERATED_DIR "${CMAKE_CURRENT_BINARY_DIR}/generated")
-add_custom_command(
-    OUTPUT "${SVARG_TEST_GENERATED_DIR}/api/server.hpp" "${SVARG_TEST_GENERATED_DIR}/api/client.hpp"
-           "${SVARG_TEST_GENERATED_DIR}/api/api.cpp"
-    COMMAND svarg --out "${SVARG_TEST_GENERATED_DIR}" --specs-dir "${CMAKE_CURRENT_SOURCE_DIR}/generated_api"
-            --file-prefix "#include \"test_codecs.hpp\"" --stream-content-type text/event-stream
-            --add-format string+date=test_codecs::date --add-format object+my::point=test_codecs::my::point
-            api.yaml
-    DEPENDS svarg "${CMAKE_CURRENT_SOURCE_DIR}/generated_api/api.yaml"
-    VERBATIM
-)
-# api.cpp - определения сервера, клиента и инстанциации (де)сериализации операций
-target_sources(test_generated PRIVATE "${SVARG_TEST_GENERATED_DIR}/api/server.hpp"
-                                      "${SVARG_TEST_GENERATED_DIR}/api/client.hpp"
-                                      "${SVARG_TEST_GENERATED_DIR}/api/api.cpp")
-target_include_directories(test_generated PRIVATE "${SVARG_TEST_GENERATED_DIR}"
-                                                  "${CMAKE_CURRENT_SOURCE_DIR}/generated_api")
-target_link_libraries(test_generated PRIVATE svarg_cxx_supportlib)
-target_link_libraries(test_router PRIVATE svarg_cxx_supportlib)
+# код для тестов генерируется так же, как у пользователей (svarg_generate_cxx), каждый в свою папку: svarg
+# форматирует всю папку вывода, а генерации идут параллельно
 
-# test_generated_names - код из generated_api/names.yaml в "непростом" режиме имён, разделённый на 3 .cpp
-# (сервер и клиент, а единственная операция - в одной из двух остальных, другая пустая)
-add_custom_command(
-    OUTPUT "${SVARG_TEST_GENERATED_DIR}/names/server.hpp" "${SVARG_TEST_GENERATED_DIR}/names/client.hpp"
-           "${SVARG_TEST_GENERATED_DIR}/names/names.cpp" "${SVARG_TEST_GENERATED_DIR}/names/names_1.cpp"
-           "${SVARG_TEST_GENERATED_DIR}/names/names_2.cpp"
-    COMMAND svarg --out "${SVARG_TEST_GENERATED_DIR}" --specs-dir "${CMAKE_CURRENT_SOURCE_DIR}/generated_api"
-            --simple-identifiers false --sources-per-spec 3 names.yaml
-    DEPENDS svarg "${CMAKE_CURRENT_SOURCE_DIR}/generated_api/names.yaml"
-    VERBATIM
+# test_generated - generated_api/api.yaml
+svarg_generate_cxx(
+    TARGET               test_generated_api
+    SPECS_DIR            ${CMAKE_CURRENT_SOURCE_DIR}/generated_api
+    OUT_DIR              ${CMAKE_CURRENT_BINARY_DIR}/generated_api
+    SPECS                api.yaml
+    STREAM_CONTENT_TYPES text/event-stream
+    FORMATS              string+date=test_codecs::date object+my::point=test_codecs::my::point
+    FILE_PREFIX          "#include \"test_codecs.hpp\""
 )
-target_sources(test_generated_names PRIVATE "${SVARG_TEST_GENERATED_DIR}/names/server.hpp"
-                                            "${SVARG_TEST_GENERATED_DIR}/names/client.hpp"
-                                            "${SVARG_TEST_GENERATED_DIR}/names/names.cpp"
-                                            "${SVARG_TEST_GENERATED_DIR}/names/names_1.cpp"
-                                            "${SVARG_TEST_GENERATED_DIR}/names/names_2.cpp")
-target_include_directories(test_generated_names PRIVATE "${SVARG_TEST_GENERATED_DIR}")
-target_link_libraries(test_generated_names PRIVATE svarg_cxx_supportlib)
+target_include_directories(test_generated_api PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/generated_api")
+target_link_libraries(test_generated PRIVATE test_generated_api)
 
-# test_task_context - код из generated_api/task_context.yaml с --task-context: задачи обработчиков и send
-# клиента с контекстом
-add_custom_command(
-    OUTPUT "${SVARG_TEST_GENERATED_DIR}/task_context/server.hpp"
-           "${SVARG_TEST_GENERATED_DIR}/task_context/client.hpp"
-           "${SVARG_TEST_GENERATED_DIR}/task_context/task_context.cpp"
-    COMMAND svarg --out "${SVARG_TEST_GENERATED_DIR}" --specs-dir "${CMAKE_CURRENT_SOURCE_DIR}/generated_api"
-            --file-prefix "#include \"test_task_ctx.hpp\"" --task-context test_task_ctx::ctx task_context.yaml
-    DEPENDS svarg "${CMAKE_CURRENT_SOURCE_DIR}/generated_api/task_context.yaml"
-    VERBATIM
+# test_generated_names - generated_api/names.yaml в "непростом" режиме имён, разделённый на 3 .cpp (сервер и
+# клиент, а единственная операция - в одной из двух остальных, другая пустая)
+svarg_generate_cxx(
+    TARGET                 test_generated_names_api
+    SPECS_DIR              ${CMAKE_CURRENT_SOURCE_DIR}/generated_api
+    OUT_DIR                ${CMAKE_CURRENT_BINARY_DIR}/generated_names
+    SPECS                  names.yaml
+    UNIQUE_NAMES           true
+    SOURCES_PER_SPEC       3
 )
-target_sources(test_task_context PRIVATE "${SVARG_TEST_GENERATED_DIR}/task_context/server.hpp"
-                                         "${SVARG_TEST_GENERATED_DIR}/task_context/client.hpp"
-                                         "${SVARG_TEST_GENERATED_DIR}/task_context/task_context.cpp")
-target_include_directories(test_task_context PRIVATE "${SVARG_TEST_GENERATED_DIR}"
-                                                     "${CMAKE_CURRENT_SOURCE_DIR}/generated_api")
-target_link_libraries(test_task_context PRIVATE svarg_cxx_supportlib)
+target_link_libraries(test_generated_names PRIVATE test_generated_names_api)
+
+# test_task_context - generated_api/task_context.yaml с TASK_CONTEXT: задачи обработчиков и send клиента с
+# контекстом
+svarg_generate_cxx(
+    TARGET       test_task_context_api
+    SPECS_DIR    ${CMAKE_CURRENT_SOURCE_DIR}/generated_api
+    OUT_DIR      ${CMAKE_CURRENT_BINARY_DIR}/generated_task_context
+    SPECS        task_context.yaml
+    FILE_PREFIX  "#include \"test_task_ctx.hpp\""
+    TASK_CONTEXT test_task_ctx::ctx
+)
+target_include_directories(test_task_context_api PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/generated_api")
+target_link_libraries(test_task_context PRIVATE test_task_context_api)

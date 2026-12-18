@@ -3,20 +3,24 @@
 A typical C++ project uses svarg by adding it via CPM:
 
 ```cmake
-CPMAddPackage("gh:kelbon/svarg@1.0.0") # don't forget to specify the version
+CPMAddPackage("gh:kelbon/svarg@1.0.0")
 
 svarg_generate_cxx(
     TARGET               api_generated
     SPECS_DIR            ${CMAKE_CURRENT_SOURCE_DIR}/openapi
     OUT_DIR              ${CMAKE_CURRENT_BINARY_DIR}/generated
-    SPECS                api.yaml
-    # these parameters are optional, they map to svarg CLI arguments, see [svarg cli](openapi2cxx.md#svarg-cli)
-    INCLUDE_DIRS         ...         # -I
-    STREAM_CONTENT_TYPES ...         # --stream-content-type
-    FORMATS              ...         # --add-format
-    FILE_PREFIX          ...         # --file-prefix: your own codecs, format types and hooks
-    SOURCES_PER_SPEC     ...         # --sources-per-spec
-    TASK_CONTEXT         ...         # --task-context
+    SPECS                api.yaml admin/*                  # relative to SPECS_DIR, admin/* - all files in admin recursively
+
+    # these parameters are optional, they map to [svarg CLI arguments](openapi2cxx.md#svarg-cli)
+
+    INCLUDE_DIRS         path/one path/two                 # -I, relative to CMAKE_CURRENT_SOURCE_DIR
+    STREAM_CONTENT_TYPES text/abc application/x-ndjson     # --stream-content-type
+    FORMATS              string+date=my::date              # --add-format
+                         string+uuid=my::uuid
+    FILE_PREFIX          "#include \"my_codecs.hpp\""      # --file-prefix
+    SOURCES_PER_SPEC     4                                 # --sources-per-spec
+    TASK_CONTEXT         my::task_ctx                      # --task-context
+    UNIQUE_NAMES         <false/true>                      # --simple-identifiers true/false
 )
 target_link_libraries(my_app PRIVATE api_generated)
 ```

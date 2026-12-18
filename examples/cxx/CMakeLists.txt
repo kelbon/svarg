@@ -4,8 +4,6 @@ project(svarg_simple_cxx_example_project CXX)
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-include(${SVARG_SCRIPT_PATH})
- 
 svarg_generate_cxx(
     TARGET    svarg_simple_cxx_example_generated
     SPECS_DIR ${CMAKE_CURRENT_SOURCE_DIR}

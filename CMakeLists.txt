@@ -7,7 +7,7 @@ development), otherwise the runtime gets it built separately in Release" OFF)
 option(SVARG_ENABLE_NETWORK_REFS "the generator can load $ref by URL (requires hidi)" OFF)
 option(SVARG_ENABLE_TESTING "enables testing" OFF)
 option(SVARG_ENABLE_ASAN "build ASAN (for CI)" OFF)
-option(SVARG_ENABLE_UBSAN "build UNSAN (for CI)" OFF)
+option(SVARG_ENABLE_UBSAN "build UBSAN (for CI)" OFF)
 option(SVARG_ENABLE_EXAMPLES "enables examples" OFF)
 
 if(SVARG_ENABLE_TESTING)
@@ -28,15 +28,16 @@ endif()
 include(cmake/deps.cmake)
 
 # общее для генератора и рантайма
-add_library(svarg_utilslib STATIC
+set(SVARG_UTILS_SRCES
     ${CMAKE_CURRENT_SOURCE_DIR}/src/utils/json_compare.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/utils/media_types.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/utils/parse_url.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/utils/path_tools.cpp
 )
+add_library(svarg_utilslib STATIC ${SVARG_UTILS_SRCES})
 target_include_directories(svarg_utilslib PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")
+target_compile_features(svarg_utilslib PUBLIC cxx_std_23)
 target_link_libraries(svarg_utilslib PUBLIC
-    ${CMAKE_THREAD_LIBS_INIT}
     anyanylib
     kelcorolib
     zallib
@@ -53,8 +54,7 @@ endif()
 
 if(SVARG_BUILD_GENERATOR)
   file(GLOB_RECURSE SVARG_SRCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp")
-  # уже в svarg_utilslib
-  list(FILTER SVARG_SRCES EXCLUDE REGEX "/src/utils/(json_compare|media_types|parse_url|path_tools)\\.cpp$")
+  list(REMOVE_ITEM SVARG_SRCES ${SVARG_UTILS_SRCES})
 
   add_library(svarglib STATIC ${SVARG_SRCES})
   target_link_libraries(svarglib PUBLIC
@@ -77,16 +77,6 @@ if(SVARG_BUILD_GENERATOR)
   target_link_libraries(svarg-ir PUBLIC svarglib)
   target_link_libraries(svarg-ir-cxx PUBLIC svarglib)
 endif()
-
-foreach(tgt svarg_utilslib svarglib svarg svarg-ir svarg-ir-cxx)
-  if(TARGET ${tgt})
-    set_target_properties(${tgt} PROPERTIES
-        LINKER_LANGUAGE CXX
-        CXX_STANDARD 23
-        CMAKE_CXX_STANDARD_REQUIRED ON
-    )
-  endif()
-endforeach()
 
 # генератор для svarg_generate_cxx, если он не собирается в этом дереве: отдельная сборка в Release (с
 # компилятором проекта, при кросс-компиляции - хостовым), чтобы кодогенерация не шла отладочной сборкой
@@ -114,16 +104,12 @@ if(SVARG_BUILD_HIDI_RUNTIME AND NOT SVARG_BUILD_GENERATOR)
     list(APPEND svarg_generator_args -DCPM_SOURCE_CACHE=${CPM_SOURCE_CACHE})
   endif()
   # общие зависимости уже скачаны: не скачивать их второй раз
-  foreach(pkg BOOST STRSWITCH KELCORO ANYANY LOGIC_GUARDS OMO METEL)
+  foreach(pkg BOOST STRSWITCH CCOZY KELCORO ANYANY LOGIC_GUARDS OMO METEL)
     if(${pkg}_SOURCE_DIR)
       list(APPEND svarg_generator_args -DCPM_${pkg}_SOURCE=${${pkg}_SOURCE_DIR})
     endif()
   endforeach()
   set(svarg_generator_exe "${svarg_generator_dir}/svarg${CMAKE_EXECUTABLE_SUFFIX}")
-  get_property(svarg_multi_config GLOBAL PROPERTY GENERATOR_IS_MULTI_CONFIG)
-  if(svarg_multi_config)
-    set(svarg_generator_exe "${svarg_generator_dir}/Release/svarg${CMAKE_EXECUTABLE_SUFFIX}")
-  endif()
   ExternalProject_Add(svarg_generator
       SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}"
       BINARY_DIR "${svarg_generator_dir}"
@@ -137,15 +123,12 @@ if(SVARG_BUILD_HIDI_RUNTIME AND NOT SVARG_BUILD_GENERATOR)
   set(SVARG_GENERATOR_EXECUTABLE "${svarg_generator_exe}" CACHE INTERNAL "svarg built by svarg_generator")
 endif()
 
+include(cmake/svarg_generate.cmake)
+
 if(SVARG_ENABLE_TESTING)
 	include(CTest)
 	add_subdirectory(test)
 endif()
-
-set(SVARG_SCRIPT_PATH ${CMAKE_CURRENT_SOURCE_DIR}/cmake/svarg_generate.cmake)
-
-# `svarg_generate_cxx` fn
-include(cmake/svarg_generate.cmake)
 
 if(SVARG_ENABLE_EXAMPLES AND SVARG_BUILD_HIDI_RUNTIME)
     add_subdirectory(examples/cxx)
@@ -155,6 +138,6 @@ if(SVARG_ENABLE_EXAMPLES AND SVARG_BUILD_HIDI_RUNTIME)
 endif()
 
 # generates launch.json, places compile_commands.json correctly for clangd
-if(PROJECT_IS_TOP_LEVEL AND SVARG_BUILD_HIDI_RUNTIME)
+if(SVARG_BUILD_HIDI_RUNTIME)
   ccozy_on_configuration_end_vscode()
 endif()

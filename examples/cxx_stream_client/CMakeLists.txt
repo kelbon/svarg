@@ -4,8 +4,6 @@ project(svarg_stream_client_example CXX)
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-include(${SVARG_SCRIPT_PATH})
-
 # та же спека, что у примера сервера: клиент обращается к нему
 svarg_generate_cxx(
     TARGET    svarg_stream_client_api
