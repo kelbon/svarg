@@ -1336,16 +1336,30 @@ struct arrays_sorter : ir::ir_visitor_base {
   }
 };
 
-ir::ir_object lowering_context::generate_specs(fs::path specsdir, std::vector<fs::path> specs2generate,
-                                               openapi_options options) {
-  // подготовка
+void lowering_context::init(fs::path specsdir, openapi_options options) {
   if (!fs::exists(specsdir) || !fs::is_directory(specsdir))
     throw parse_error("specs directory not exist, provided path: {}", specsdir.generic_string());
-  opts = options;
+  opts = std::move(options);
   specs_dir = fs::canonical(specsdir);
   jcache.set_preprocessor([this](const fs::path& spec, boost::json::value v) {
     return resolve_raw_references(std::move(v), specs_dir / spec, opts);
   });
+  // schema_lowering кладёт схемы сюда
+  result_ir.schemas.emplace();
+}
+
+ir::ir_object lowering_context::take_ir() {
+  if (result_ir.schemas && result_ir.schemas->empty())
+    result_ir.schemas.reset();
+  // сортируем все массивы, чтобы получать всегда одинаковый IR
+  // (порядок заполнения мог зависеть от реализации)
+  arrays_sorter{}.visit(result_ir);
+  return std::move(result_ir);
+}
+
+ir::ir_object lowering_context::generate_specs(fs::path specsdir, std::vector<fs::path> specs2generate,
+                                               openapi_options options) {
+  init(std::move(specsdir), std::move(options));
 
   std::map<fs::path, openapi_object> specs;
 
@@ -1377,10 +1391,7 @@ ir::ir_object lowering_context::generate_specs(fs::path specsdir, std::vector<fs
       throw parse_error("{}{}{}", p.generic_string(), what.starts_with('/') ? "#" : ": ", what);
     }
   }
-  // сортируем все массивы, чтобы получать всегда одинаковый IR
-  // (порядок заполнения мог зависеть от реализации)
-  arrays_sorter{}.visit(result_ir);
-  return std::move(result_ir);
+  return take_ir();
 }
 
 }  // namespace svarg

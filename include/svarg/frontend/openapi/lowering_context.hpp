@@ -57,6 +57,12 @@ struct lowering_context {
   ir::ir_object result_ir;
 
  public:
+  // задаёт директорию спек и опции, как generate_specs.
+  // Нужно для перевода отдельных схем через schema_lowering
+  void init(fs::path specsdir, openapi_options options);
+
+  [[nodiscard]] ir::ir_object take_ir();
+
   // принимает путь до директории спек и пути до всех спецификаций кодогенерацию для которых нужно сделать
   // пути могут быть или относительно spec dir или абсолютные
   // Note: инклуд директории из опций распространяются на specs
@@ -115,6 +121,8 @@ struct lowering_context {
   template <typename... Args>
   void emit_warn(const fs::path& where, const json_pointer& jp, std::format_string<Args...> fmt,
                  Args&&... args) {
+    if (!opts.print_warnings)
+      return;
     std::println("in {}#{}. warning: {}", where.generic_string(), jp.escaped(),
                  std::format(fmt, std::forward<Args>(args)...));
   }
