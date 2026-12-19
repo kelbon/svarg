@@ -762,6 +762,16 @@ struct hash<::svarg::ir::response_desc> {
 
 namespace svarg::ir {
 
+// схема авторизации с type: http из требований операции
+struct http_auth {
+  SVARG_IR_TYPE;
+
+  // из RFC 7235 в нижнем регистре: "basic", "bearer", "digest"...
+  string scheme;
+  // только для bearer: формат токена, например "JWT"
+  std::optional<string> bearerFormat;
+};
+
 struct operation {
   SVARG_IR_TYPE;
 

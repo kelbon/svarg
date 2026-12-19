@@ -10,8 +10,8 @@
 
 namespace svarg {
 
-// string. Выставляется для операции с типом авторизации http (Bearer)
-constexpr inline std::string_view x_bearer_format = "x-bearerFormat";
+// string_map<ir::http_auth>, ключ - имя security схемы. Выставляется для операции с типом авторизации http
+constexpr inline std::string_view x_svarg_http_auth = "x-svarg-http-auth";
 // oauth_flows_object. Выставляется для операции с типом авторизации oauth2
 constexpr inline std::string_view x_auth_flows = "x-authFlows";
 
