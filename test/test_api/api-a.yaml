@@ -12,6 +12,7 @@ paths:
       - name: userId
         in: path
         required: true
+        x-svarg-test-field: param
         schema:
           type: string
           format: uuid
@@ -160,6 +161,7 @@ components:
                 minimum: 1
               callbackUrl:
                 type: string
+                x-svarg-test-field: schema
 
   parameters:
     LimitParam:

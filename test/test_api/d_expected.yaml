@@ -53,6 +53,9 @@
             "write": "write access"
       "x-authScopesOauth2":
         - "read"
+      "x-svarg-http-auth":
+        "digestAuth":
+          "scheme": "digest"
     "priority": 1
 "specs_meta":
   "d":

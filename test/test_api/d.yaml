@@ -13,6 +13,10 @@ components:
       type: http
       scheme: bearer
       bearerFormat: JWT
+    digestAuth:
+      type: http
+      scheme: Digest
+      bearerFormat: JWT
     oauth2ClientCreds:
       type: oauth2
       flows:
@@ -39,6 +43,7 @@ paths:
         - {}
         - queryApiKey: []
           oauth2ClientCreds: [read]
+        - digestAuth: []
       responses:
         "200":
           description: ok
