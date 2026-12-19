@@ -14,6 +14,18 @@ inline void remove_duplicates(auto& x) {
   x.erase(b, e);
 }
 
+inline void remove_duplicates_keep_order(auto& x) {
+  auto end = x.begin();
+  for (auto it = x.begin(); it != x.end(); ++it) {
+    if (std::find(x.begin(), end, *it) != end)
+      continue;
+    if (end != it)
+      *end = std::move(*it);
+    ++end;
+  }
+  x.erase(end, x.end());
+}
+
 template <typename R>
 void append_range(auto& to, R&& rng) {
 #if __cpp_lib_containers_ranges >= 202202L

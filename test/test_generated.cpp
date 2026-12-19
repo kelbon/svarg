@@ -772,7 +772,7 @@ TEST("parameter styles") {
   op.query.deep.emplace().a = 1;
   op.query.deep->b = "z";
   http_request req = make_request(op);
-  REQUIRE(req.path == "/styles/;id=5/.1.2/.1,2/;mat=1;mat=2/;a=1;b=2?deep[a]=1&deep[b]=z&pp=x|y&sp=x%20y");
+  REQUIRE(req.path == "/styles/;id=5/.1.2/.1,2/;mat=1;mat=2/;a=1;b=2?sp=x%20y&pp=x|y&deep[a]=1&deep[b]=z");
 
   api::getStyles back;
   REQUIRE(!from_request(req, back, "").failed());
@@ -924,13 +924,13 @@ TEST("generated server") {
   search.headers.x_list = {"h1", "h2"};
   search.cookies.prefs = {"p1", "p2"};
   http_request search_req = make_request(search);
-  REQUIRE(search_req.path == "/search?filter=color,red&ids=1&ids=2&x=5&tags=a,b%2Cc");
+  REQUIRE(search_req.path == "/search?ids=1&ids=2&tags=a,b%2Cc&filter=color,red&x=5");
   api::getCell cell;
   cell.path.cell.row = 1;
   cell.path.cell.col = 2;
   cell.path.tags.get() = {"x.y", "z,w"};
   http_request cell_req = make_request(cell);
-  REQUIRE(cell_req.path == "/cells/col=2,row=1/x.y,z%2Cw");
+  REQUIRE(cell_req.path == "/cells/row=1,col=2/x.y,z%2Cw");
   http_request cell_bad = with_base_path(cell_req, "/v1");
   cell_bad.path = "/v1/cells/row=1,col=2/";  // minItems (порядок свойств при разборе не важен)
   http_request search_raw;

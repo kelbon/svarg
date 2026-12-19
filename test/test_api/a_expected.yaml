@@ -30,22 +30,19 @@
         "fields":
           - "type":
               "spec": "api-a"
-              "jsonptr": "/components/requestBodies/OrderCreate/content/application~1json/schema/properties/callbackUrl"
-            "name": "callbackUrl"
-            "required": false
-            "declaration_index": 2
-          - "type":
-              "spec": "api-a"
               "jsonptr": "/components/requestBodies/OrderCreate/content/application~1json/schema/properties/itemId"
             "name": "itemId"
             "required": true
-            "declaration_index": 0
           - "type":
               "spec": "api-a"
               "jsonptr": "/components/requestBodies/OrderCreate/content/application~1json/schema/properties/quantity"
             "name": "quantity"
             "required": true
-            "declaration_index": 1
+          - "type":
+              "spec": "api-a"
+              "jsonptr": "/components/requestBodies/OrderCreate/content/application~1json/schema/properties/callbackUrl"
+            "name": "callbackUrl"
+            "required": false
   - "spec": "api-a"
     "jsonptr": "/components/requestBodies/OrderCreate/content/application~1json/schema/properties/callbackUrl"
     "type":
@@ -100,7 +97,6 @@
               "jsonptr": "/components/schemas/OrderStatusEvent/properties/status"
             "name": "status"
             "required": false
-            "declaration_index": 0
   - "spec": "api-a"
     "jsonptr": "/components/schemas/OrderStatusEvent/properties/status"
     "name": "orderStatusEvent_e"
@@ -109,9 +105,9 @@
         "type":
           "spec": "@string@"
         "values":
-          - "delivered"
           - "pending"
           - "shipped"
+          - "delivered"
   - "spec": "api-a"
     "jsonptr": "/components/schemas/User"
     "name": "User"
@@ -119,29 +115,25 @@
       "object":
         "fields":
           - "type":
-              "spec": "@string@"
-            "name": "favoriteItem"
-            "required": false
-            "declaration_index": 3
-          - "type":
               "spec": "api-a"
               "jsonptr": "/components/schemas/User/properties/id"
             "name": "id"
             "required": true
-            "declaration_index": 0
           - "type":
               "spec": "api-a"
               "jsonptr": "/components/schemas/User/properties/name"
             "name": "name"
             "required": true
-            "declaration_index": 1
           - "type":
               "name": "Order"
               "spec": "api-b"
               "jsonptr": "/components/schemas/Order"
             "name": "address"
             "required": false
-            "declaration_index": 2
+          - "type":
+              "spec": "@string@"
+            "name": "favoriteItem"
+            "required": false
   - "spec": "api-a"
     "jsonptr": "/components/schemas/User/properties/id"
     "type":
@@ -179,7 +171,6 @@
               "jsonptr": "/components/schemas/UserPatch/properties/name"
             "name": "name"
             "required": false
-            "declaration_index": 0
         "additional_properties":
           "spec": "@never@"
   - "spec": "api-a"
@@ -250,16 +241,14 @@
         "fields":
           - "type":
               "spec": "api-a"
-              "jsonptr": "/webhooks/newOrderWebhook/post/requestBody/content/application~1json/schema/properties/event"
-            "name": "event"
-            "required": false
-            "declaration_index": 1
-          - "type":
-              "spec": "api-a"
               "jsonptr": "/webhooks/newOrderWebhook/post/requestBody/content/application~1json/schema/properties/orderId"
             "name": "orderId"
             "required": false
-            "declaration_index": 0
+          - "type":
+              "spec": "api-a"
+              "jsonptr": "/webhooks/newOrderWebhook/post/requestBody/content/application~1json/schema/properties/event"
+            "name": "event"
+            "required": false
     "meta":
       "x-format-hint": "int64"
   - "spec": "api-a"
@@ -293,13 +282,11 @@
               "jsonptr": "/components/schemas/Error/properties/code"
             "name": "code"
             "required": false
-            "declaration_index": 0
           - "type":
               "spec": "api-b"
               "jsonptr": "/components/schemas/Error/properties/message"
             "name": "message"
             "required": false
-            "declaration_index": 1
   - "spec": "api-b"
     "jsonptr": "/components/schemas/Error/properties/code"
     "type":
@@ -335,13 +322,11 @@
               "jsonptr": "/components/schemas/Money/properties/amount"
             "name": "amount"
             "required": false
-            "declaration_index": 0
           - "type":
               "spec": "api-b"
               "jsonptr": "/components/schemas/Money/properties/currency"
             "name": "currency"
             "required": false
-            "declaration_index": 1
   - "spec": "api-b"
     "jsonptr": "/components/schemas/Money/properties/amount"
     "type":
@@ -361,9 +346,9 @@
         "type":
           "spec": "@string@"
         "values":
+          - "USD"
           - "EUR"
           - "RUB"
-          - "USD"
   - "spec": "api-b"
     "jsonptr": "/components/schemas/Order"
     "name": "Order"
@@ -371,30 +356,26 @@
       "object":
         "fields":
           - "type":
-              "name": "User"
-              "spec": "api-a"
-              "jsonptr": "/components/schemas/User"
-            "name": "buyer"
-            "required": false
-            "declaration_index": 3
-          - "type":
               "spec": "api-b"
               "jsonptr": "/components/schemas/Order/properties/id"
             "name": "id"
             "required": false
-            "declaration_index": 0
-          - "type":
-              "spec": "api-b"
-              "jsonptr": "/components/schemas/Order/properties/item"
-            "name": "item"
-            "required": false
-            "declaration_index": 2
           - "type":
               "spec": "api-b"
               "jsonptr": "/components/schemas/Order/properties/status"
             "name": "status"
             "required": false
-            "declaration_index": 1
+          - "type":
+              "spec": "api-b"
+              "jsonptr": "/components/schemas/Order/properties/item"
+            "name": "item"
+            "required": false
+          - "type":
+              "name": "User"
+              "spec": "api-a"
+              "jsonptr": "/components/schemas/User"
+            "name": "buyer"
+            "required": false
   - "spec": "api-b"
     "jsonptr": "/components/schemas/Order/properties/id"
     "type":
@@ -413,30 +394,26 @@
       "object":
         "fields":
           - "type":
-              "name": "Money"
-              "spec": "api-b"
-              "jsonptr": "/components/schemas/Money"
-            "name": "price"
-            "required": true
-            "declaration_index": 2
-          - "type":
               "spec": "api-b"
               "jsonptr": "/components/schemas/Order/properties/item/properties/id"
             "name": "id"
             "required": true
-            "declaration_index": 0
-          - "type":
-              "spec": "api-b"
-              "jsonptr": "/components/schemas/Order/properties/item/properties/tags"
-            "name": "tags"
-            "required": false
-            "declaration_index": 3
           - "type":
               "spec": "api-b"
               "jsonptr": "/components/schemas/Order/properties/item/properties/title"
             "name": "title"
             "required": true
-            "declaration_index": 1
+          - "type":
+              "name": "Money"
+              "spec": "api-b"
+              "jsonptr": "/components/schemas/Money"
+            "name": "price"
+            "required": true
+          - "type":
+              "spec": "api-b"
+              "jsonptr": "/components/schemas/Order/properties/item/properties/tags"
+            "name": "tags"
+            "required": false
   - "spec": "api-b"
     "jsonptr": "/components/schemas/Order/properties/item/properties/id"
     "type":
@@ -500,6 +477,11 @@
     "path": "/users/{userId}"
     "method": "GET"
     "parameters":
+      - "location": "query"
+        "name": "expand"
+        "schema":
+          "spec": "api-a"
+          "jsonptr": "/paths/~1users~1{userId}/get/parameters/0/schema"
       - "location": "path"
         "name": "userId"
         "schema":
@@ -508,11 +490,6 @@
         "required": true
         "meta":
           "x-svarg-test-field": "param"
-      - "location": "query"
-        "name": "expand"
-        "schema":
-          "spec": "api-a"
-          "jsonptr": "/paths/~1users~1{userId}/get/parameters/0/schema"
     "bodies":
       - "contentType": "application/json"
         "schema":

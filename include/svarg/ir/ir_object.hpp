@@ -198,8 +198,6 @@ struct object_field_info {
   bool required = false;
   // `default` схемы поля. Поле с ним всегда присутствует: отсутствующее при разборе получает это значение
   std::optional<Any> default_value;
-  // номер свойства в порядке объявления в спеке
-  std::optional<size_t> declaration_index;
 
   std::strong_ordering operator<=>(const object_field_info& r) const noexcept {
     return type <=> r.type;
@@ -227,14 +225,10 @@ struct object_schema {
   // работает +- как наследование от *this, перекрывает в том числе и подполя
   // если в other есть поле с таким же именем - оно полностью перекрывает поле в базе
   void combine(const object_schema& other) {
-    auto index = [](const object_field_info& f) { return f.declaration_index.value_or(0); };
-    size_t offset = fields.empty() ? 0 : std::ranges::max(fields | std::views::transform(index)) + 1;
     for (auto& field : other.fields) {
       auto* existing_field = find_field(field.name);
       if (!existing_field) {
         fields.push_back(field);
-        if (field.declaration_index)
-          fields.back().declaration_index = *field.declaration_index + offset;
         continue;
       }
       // поле any (например, только перечислено в required) не сужает тип: any && T == T
@@ -243,9 +237,7 @@ struct object_schema {
         continue;
       }
       // перекрытое поле остаётся на месте поля базы
-      std::optional<size_t> base_index = existing_field->declaration_index;
       *existing_field = field;
-      existing_field->declaration_index = base_index;
     }
     if (other.additional_properties)
       additional_properties = other.additional_properties;

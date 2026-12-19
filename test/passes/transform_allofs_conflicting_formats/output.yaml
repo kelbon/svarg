@@ -1,5 +1,12 @@
 "schemas":
   - "spec": "testir"
+    "jsonptr": "/components/schemas/Day"
+    "name": "Day"
+    "type":
+      "fundamental": "string"
+    "meta":
+      "x-format-hint": "date"
+  - "spec": "testir"
     "jsonptr": "/components/schemas/Since"
     "name": "Since"
     "type":
@@ -8,21 +15,14 @@
       - "spec": "testir"
         "jsonptr": "/components/schemas/Since/allOf/1/constraints"
   - "spec": "testir"
-    "jsonptr": "/components/schemas/Day"
-    "name": "Day"
-    "type":
-      "fundamental": "string"
-    "meta":
-      "x-format-hint": "date"
-  - "spec": "testir"
     "jsonptr": "/components/schemas/Since/allOf/1"
     "type":
       "fundamental": "string"
-    "meta":
-      "x-format-hint": "uuid"
     "required":
       - "spec": "testir"
         "jsonptr": "/components/schemas/Since/allOf/1/constraints"
+    "meta":
+      "x-format-hint": "uuid"
   - "spec": "testir"
     "jsonptr": "/components/schemas/Since/allOf/1/constraints"
     "type":
