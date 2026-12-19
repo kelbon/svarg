@@ -177,4 +177,8 @@ constexpr bool allows_meta_fields = requires(T& v) {
   { v.SVARG_META_KEYFIELD } -> std::convertible_to<const meta_t&>;
 };
 
+[[nodiscard]] inline std::string spec_name(const std::filesystem::path& file) {
+  return file.filename().replace_extension().generic_string();
+}
+
 }  // namespace svarg

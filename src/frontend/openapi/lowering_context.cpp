@@ -290,7 +290,7 @@ std::optional<ir::discriminator_desc> lowering_context::discriminator_lowering(
       return std::nullopt;
     }
     parsed_ref r = parse_ref(target);
-    std::string spec = fs::path(r.file).filename().replace_extension().generic_string();
+    std::string spec = spec_name(r.file);
     for (size_t i = 0; i < schemas.size(); ++i)
       if (schemas[i].jsonptr == r.json_ptr && (r.file.empty() || schemas[i].spec == spec))
         return i;
@@ -378,6 +378,8 @@ static ir::fundamental_e detect_enum_type(const arrayof<Any>& values) noexcept {
   SVARG_ASSERT(!schema.allow_always() && !schema.allow_never());
   if (schema.enum_ || schema.const_ || schema.oneOf || schema.anyOf || schema.allOf || schema.not_)
     return std::nullopt;
+  if (has_user_meta(schema.SVARG_META_KEYFIELD))
+    return std::nullopt;
   if (has_constraints(schema))
     return std::nullopt;
   if (schema.if_ || schema.then || schema.else_ || schema.dependentSchemas || schema.dependentRequired)
@@ -421,7 +423,7 @@ static ir::fundamental_e detect_enum_type(const arrayof<Any>& values) noexcept {
 schema_or_ref lowering_context::schema_lowering(const schema_object& schema, const fs::path& file,
                                                 json_pointer jp, std::optional<std::string_view> name) {
   ir::schema res;
-  res.spec = file.filename().replace_extension().generic_string();
+  res.spec = spec_name(file);
   res.jsonptr = jp;
   auto ret_schema = [&] {
     SVARG_ASSERT(parsable_as<schema_object>(jp.access(load_as_json(file))) && "invalidly generated scheme");
@@ -1022,12 +1024,15 @@ ir::operation_parameter lowering_context::parameter_lowering(const parameter_obj
   }
   if (param.required)
     result.required = param.required;
+  if (!param.SVARG_META_KEYFIELD.empty())
+    result.meta = param.SVARG_META_KEYFIELD;
   // style/explode/allowReserved - как есть в meta, что из этого поддерживать, решает бэкенд
   if (param.style || param.explode || param.allowReserved) {
     if (result.encoding) {
       emit_warn(file, jp, "parameter `{}` with `content` ignores style/explode/allowReserved", param.name);
     } else {
-      result.meta.emplace();
+      if (!result.meta)
+        result.meta.emplace();
       if (param.style)
         (*result.meta)[std::string(x_param_style)] = Any{boost::json::value(std::string_view(*param.style))};
       if (param.explode)
@@ -1189,7 +1194,7 @@ string_map<ir::operation> lowering_context::path_item_object_lowering(const open
       }();
       op.servers = std::set(srvs.begin(), srvs.end());
     }
-    op.spec = spec.filename().replace_extension().generic_string();
+    op.spec = spec_name(spec);
     if (o.operationId)
       op.id = *o.operationId;
     else {
@@ -1267,6 +1272,12 @@ void lowering_context::visit_and_generate_ir(const openapi_object& api, const fs
     auto _1 = guard_array(result.schemas);
     auto _2 = guard_array(result.operations);
     auto _3 = guard_array(result.webhooks);
+
+    if (!api.SVARG_META_KEYFIELD.empty()) {
+      if (!result.specs_meta)
+        result.specs_meta.emplace();
+      (*result.specs_meta)[spec_name(obj_file)] = api.SVARG_META_KEYFIELD;
+    }
 
     // собираем все схемы, в том числе из калбеков, вебхуков и paths
     schemas_collector collector(obj_file, *this);

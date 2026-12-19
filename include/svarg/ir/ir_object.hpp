@@ -471,7 +471,7 @@ struct schema {
 
   bool is_trivial() const noexcept {
     return !has_requirements() && std::holds_alternative<fundamental_e>(type.data) &&
-           (!meta || !meta->contains(x_format_hint));
+           (!meta || !has_user_meta(*meta));
   }
 
   bool operator==(const schema& x) const noexcept {
@@ -878,6 +878,8 @@ struct ir_object {
   std::optional<std::set<operation>> operations;
   // здесь помимо webhooks лежат callbacks (они то же самое, но ещё вычислимый url)
   std::optional<std::set<operation>> webhooks;
+  // имя спеки -> x-* верхнего уровня
+  std::optional<string_map<meta_t>> specs_meta;
 
   // объединяет 2 ir в один
   void merge(ir_object obj);

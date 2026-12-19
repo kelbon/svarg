@@ -50,3 +50,6 @@
       "x-authScopesOauth2":
         - "read"
     "priority": 1
+"specs_meta":
+  "d":
+    "x-test-root": "root"

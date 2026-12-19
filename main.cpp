@@ -121,7 +121,7 @@ int main(int argc, char* argv[]) try {
   // .cpp спек из командной строки пишутся всегда (имя спеки - имя файла без расширения, как во фронтенде)
   std::vector<std::string> sources_for;
   for (const fs::path& p : specs2generate)
-    sources_for.push_back(p.filename().replace_extension().generic_string());
+    sources_for.push_back(spec_name(p));
   std::vector generated = r.render2cxx(cliopts.out, sources_for);
   finish_generation(cliopts.out, generated, cliopts.dry_run);
   if (!cliopts.depfile.empty())
