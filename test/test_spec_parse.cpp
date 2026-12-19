@@ -314,6 +314,30 @@ components:
           boost::json::parse(R"({"minLength": 1, "maxLength": 2})"));
 }
 
+TEST("$ref with overrides inside the schema it refers to") {
+  // копия Node с перекрытым полем снова содержит такую же ссылку на Node
+  svarg::write_into("recursive_override.yaml", R"(
+openapi: 3.1.0
+info: {title: t, version: "1"}
+paths: {}
+components:
+  schemas:
+    Node:
+      type: object
+      properties:
+        left:
+          $ref: "#/components/schemas/Node"
+          x-test: 1
+)");
+  svarg::ir::ir_object o =
+      svarg::openapi2ir(std::filesystem::current_path(), {"./recursive_override.yaml"}, {});
+  // Node.left - копия Node с x-test, а left копии ссылается на неё же
+  constexpr std::string_view copy = "/components/schemas/Node/properties/left";
+  REQUIRE(o.schemas && o.schemas->size() == 2);
+  for (const svarg::ir::schema& s : *o.schemas)
+    REQUIRE(s.type.if_object()->find_field("left")->type.jsonptr->escaped() == copy);
+}
+
 TEST("parse_spec") {
   svarg::openapi_options options;
   svarg::openapi_object o1 = svarg::parse_spec_file("./test_specs/TS29510_Nnrf_NFDiscovery.yaml", options);

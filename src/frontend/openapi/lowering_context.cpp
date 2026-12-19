@@ -634,8 +634,23 @@ schema_or_ref lowering_context::schema_lowering(const schema_object& schema, con
 // ожидает что file относительно spec dir
 resolved_schema lowering_context::resolve_schema_ref(reference_object ref, fs::path file,
                                                      json_pointer refjp) {
-  auto x = resolve_ref_to<schema_object>(std::move(ref), std::move(file), std::move(refjp), *this);
+  const bool overridden = !ref._keyfield_override_fields.empty();
+  if (overridden) {
+    for (auto& [r, copy] : overridden_refs_in_progress)
+      if (r == ref) {
+        // копия с перекрытыми полями содержит ту же ссылку, ссылаемся на создаваемую копию
+        return {schema_lowering(copy.object, copy.path, copy.jsonptr, try_get_name(copy.jsonptr)).ref(),
+                copy.object};
+      }
+  }
+  auto x = resolve_ref_to<schema_object>(ref, std::move(file), std::move(refjp), *this);
   auto& [schema, refered_file, jp] = x;
+  if (overridden)
+    overridden_refs_in_progress.emplace_back(std::move(ref), x);
+  on_scope_exit {
+    if (overridden)
+      overridden_refs_in_progress.pop_back();
+  };
   // это не инлайн схема, так как мы смогли на неё сослаться, т.е. у неё было имя (хотя по коду подойдёт
   // любой json ptr, но это... такое). Если ссылались не на components/schemas, то варнинг уже был
   std::optional<std::string> name = try_get_name(jp);
