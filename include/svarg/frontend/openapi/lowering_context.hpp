@@ -52,6 +52,8 @@ struct lowering_context {
   jsons_cache jcache;
   // схемы создаваемые прямо сейчас (scope + name), чтобы избегать рекурсии
   std::unordered_set<strpair> schemas_in_progress;
+  // для резолва $ref с перекрытыми полями, чтобы избежать рекурсии на такой же ссылке
+  std::vector<std::pair<reference_object, object_and_path<schema_object>>> overridden_refs_in_progress;
 
   // просто хранится здесь как в контексте
   ir::ir_object result_ir;
