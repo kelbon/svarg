@@ -203,7 +203,6 @@ ir::object_schema lowering_context::make_object_type(const schema_object& schema
     for (auto& [prop_name, prop] : *schema.properties) {
       ir::object_field_info fi;
       fi.name = prop_name;
-      fi.declaration_index = prop.insertion_index;
       auto [schemaref, field_schema] = resolve_schema(prop.value, file, jp / "properties" / prop_name, *this);
       fi.type = schemaref;
       bool nullable = field_schema.nullable.value_or(false);
@@ -241,6 +240,12 @@ ir::object_schema lowering_context::make_object_type(const schema_object& schema
       }
       ot.fields.push_back(std::move(fi));
     }
+    // поля в порядке объявления
+    std::stable_sort(ot.fields.begin(), ot.fields.end(),
+                     [&](const ir::object_field_info& a, const ir::object_field_info& b) {
+                       return schema.properties->find(a.name)->second.insertion_index <
+                              schema.properties->find(b.name)->second.insertion_index;
+                     });
   }
   if (schema.required) {
     // обязательные свойства, которых нет в properties - будто они определены с type: true
@@ -508,7 +513,7 @@ schema_or_ref lowering_context::schema_lowering(const schema_object& schema, con
   } else if (schema.type) {
     arrayof<string> rtypes = schema.type->values;
 
-    std::sort(rtypes.begin(), rtypes.end());
+    std::stable_sort(rtypes.begin(), rtypes.end());
     rtypes.erase(std::unique(rtypes.begin(), rtypes.end()), rtypes.end());
 
     if (rtypes.size() == 1) {
@@ -1374,17 +1379,6 @@ void lowering_context::visit_and_generate_ir(const openapi_object& api, const fs
   }
 }
 
-struct arrays_sorter : ir::ir_visitor_base {
-  using ir::ir_visitor_base::operator();
-
-  template <typename T>
-  void operator()(const arrayof<T>& obj) {
-    // массивы не влияют на хеш/сравнения в IR, const_cast безопасен
-    auto& arr = const_cast<arrayof<T>&>(obj);
-    std::sort(arr.begin(), arr.end());
-  }
-};
-
 void lowering_context::init(fs::path specsdir, openapi_options options) {
   if (!fs::exists(specsdir) || !fs::is_directory(specsdir))
     throw parse_error("specs directory not exist, provided path: {}", specsdir.generic_string());
@@ -1400,9 +1394,7 @@ void lowering_context::init(fs::path specsdir, openapi_options options) {
 ir::ir_object lowering_context::take_ir() {
   if (result_ir.schemas && result_ir.schemas->empty())
     result_ir.schemas.reset();
-  // сортируем все массивы, чтобы получать всегда одинаковый IR
-  // (порядок заполнения мог зависеть от реализации)
-  arrays_sorter{}.visit(result_ir);
+  // массивы IR в порядке спеки: он не зависит от реализации
   return std::move(result_ir);
 }
 

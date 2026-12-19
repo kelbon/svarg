@@ -241,7 +241,7 @@ static bool inline_into(T& to, access_schema get, schema* add_requirements) {
   std::erase_if(to.schemas, condition);
   append_range(to.schemas, std::move(inlined_schemas));
 
-  remove_duplicates(to.schemas);
+  remove_duplicates_keep_order(to.schemas);
   return !inlined.empty();
 }
 
@@ -717,6 +717,17 @@ pass_result pass_allof_extract_requirements(ir_object ir, const ir_options&) {
   return {std::move(ir), count};
 }
 
+struct arrays_sorter : ir_visitor_base {
+  using ir_visitor_base::operator();
+
+  template <typename T>
+  void operator()(const arrayof<T>& obj) {
+    // сортируется копия схемы
+    auto& arr = const_cast<arrayof<T>&>(obj);
+    std::stable_sort(arr.begin(), arr.end());
+  }
+};
+
 // содержимое схемы: всё, кроме spec, jsonptr, name и документации. Ссылки на схемы сравниваются как ссылки
 static std::string schema_content(const schema& s) {
   boost::json::value meta;
@@ -727,9 +738,13 @@ static std::string schema_content(const schema& s) {
     if (!m.empty())  // не складываем пустой json объект
       meta = to_json(m);
   }
+  schema_type type = s.type;
+  std::optional required = s.required;
+  arrays_sorter{}.visit(type);
+  arrays_sorter{}.visit(required);
   return boost::json::serialize(boost::json::array{
-      to_json(s.type),
-      s.required ? to_json(*s.required) : boost::json::value{},
+      to_json(type),
+      required ? to_json(*required) : boost::json::value{},
       std::move(meta),
   });
 }
@@ -785,11 +800,7 @@ pass_result pass_merge_equal_schemas(ir_object ir, const ir_options& options) {
       if (!cs.required)
         continue;
       auto& reqs = const_cast<schema&>(cs).required.value();
-      arrayof<schema_ref> unique;
-      for (schema_ref& r : reqs)
-        if (!std::ranges::contains(unique, r))
-          unique.push_back(std::move(r));
-      reqs = std::move(unique);
+      remove_duplicates_keep_order(reqs);
     }
   }
   SVARG_ASSERT(validate_ir_object(ir));

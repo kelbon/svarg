@@ -5,25 +5,25 @@
     "type":
       "allOf":
         "schemas":
+          - "spec": "@string@"
           - "spec": "@boolean@"
           - "spec": "@integer@"
-          - "spec": "@string@"
   - "spec": "hmm.yaml"
     "jsonptr": "/components/schemas/FlattenAnyOf"
     "name": "FlattenAnyOf"
     "type":
       "anyOf":
         "schemas":
-          - "spec": "@boolean@"
-          - "spec": "@integer@"
           - "spec": "@null@"
           - "spec": "@string@"
+          - "spec": "@boolean@"
+          - "spec": "@integer@"
   - "spec": "hmm.yaml"
     "jsonptr": "/components/schemas/FlattenOneOf"
     "name": "FlattenOneOf"
     "type":
       "oneOf":
         "schemas":
+          - "spec": "@string@"
           - "spec": "@boolean@"
           - "spec": "@integer@"
-          - "spec": "@string@"

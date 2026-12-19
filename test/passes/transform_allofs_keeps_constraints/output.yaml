@@ -1,15 +1,5 @@
 "schemas":
   - "spec": "testir"
-    "jsonptr": "/components/schemas/Code"
-    "name": "Code"
-    "type":
-      "fundamental": "string"
-    "required":
-      - "spec": "testir"
-        "jsonptr": "/components/schemas/Base/constraints"
-      - "spec": "testir"
-        "jsonptr": "/components/schemas/Code/allOf/1/constraints"
-  - "spec": "testir"
     "jsonptr": "/components/schemas/Base"
     "name": "Base"
     "type":
@@ -22,6 +12,16 @@
     "type":
       "constraints":
         "pattern": "^[0-9]+$"
+  - "spec": "testir"
+    "jsonptr": "/components/schemas/Code"
+    "name": "Code"
+    "type":
+      "fundamental": "string"
+    "required":
+      - "spec": "testir"
+        "jsonptr": "/components/schemas/Base/constraints"
+      - "spec": "testir"
+        "jsonptr": "/components/schemas/Code/allOf/1/constraints"
   - "spec": "testir"
     "jsonptr": "/components/schemas/Code/allOf/1"
     "type":

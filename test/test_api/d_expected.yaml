@@ -6,13 +6,13 @@
     "path": "/mandatory-and"
     "method": "GET"
     "parameters":
-      - "location": "query"
-        "name": "api_key"
+      - "location": "header"
+        "name": "authorization"
         "schema":
           "spec": "@string@"
         "auth_related": true
-      - "location": "header"
-        "name": "authorization"
+      - "location": "query"
+        "name": "api_key"
         "schema":
           "spec": "@string@"
         "auth_related": true
@@ -32,13 +32,13 @@
     "path": "/optional-variant"
     "method": "GET"
     "parameters":
-      - "location": "query"
-        "name": "api_key"
+      - "location": "header"
+        "name": "authorization"
         "schema":
           "spec": "@string@"
         "auth_related": true
-      - "location": "header"
-        "name": "authorization"
+      - "location": "query"
+        "name": "api_key"
         "schema":
           "spec": "@string@"
         "auth_related": true

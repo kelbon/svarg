@@ -5,9 +5,9 @@
     "type":
       "allOf":
         "schemas":
+          - "spec": "@string@"
           - "spec": "@boolean@"
           - "spec": "@integer@"
-          - "spec": "@string@"
   - "spec": "hmm.yaml"
     "jsonptr": "/components/schemas/FlattenAllOf/allOf/1"
     "type":
@@ -21,10 +21,10 @@
     "type":
       "anyOf":
         "schemas":
-          - "spec": "@boolean@"
-          - "spec": "@integer@"
           - "spec": "@null@"
           - "spec": "@string@"
+          - "spec": "@boolean@"
+          - "spec": "@integer@"
   - "spec": "hmm.yaml"
     "jsonptr": "/components/schemas/FlattenAnyOf/anyOf/1"
     "type":
@@ -38,9 +38,9 @@
     "type":
       "oneOf":
         "schemas":
+          - "spec": "@string@"
           - "spec": "@boolean@"
           - "spec": "@integer@"
-          - "spec": "@string@"
   - "spec": "hmm.yaml"
     "jsonptr": "/components/schemas/FlattenOneOf/oneOf/1"
     "type":
