@@ -20,6 +20,10 @@
       - "status": "200"
     "meta":
       "x-description": "test description"
+      "x-svarg-http-auth":
+        "bearerAuth":
+          "scheme": "bearer"
+          "bearerFormat": "JWT"
     "priority": 0
   - "id": "optionalVariant"
     "spec": "d"

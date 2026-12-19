@@ -1125,6 +1125,7 @@ std::vector<std::vector<security_scheme_object>> lowering_context::resolve_secur
   } else
     return {};
   std::vector<std::vector<security_scheme_object>> result;
+  string_map<ir::http_auth> http_auths;
 
   for (auto&& sec : requirements) {
     // пустые требования (security: {}) не должны пропускаться
@@ -1139,8 +1140,16 @@ std::vector<std::vector<security_scheme_object>> lowering_context::resolve_secur
         throw validate_error("scopes must be empty for this auth type (`{}`)", obj.type);
 
       if (obj.type == "http") {
-        if (obj.bearerFormat)
-          operation_meta[std::string(x_bearer_format)] = Any(boost::json::value(*obj.bearerFormat));
+        SVARG_ASSERT(obj.scheme);  // проверено в validate
+        ir::http_auth auth{.scheme = lowered(*obj.scheme)};
+        if (obj.bearerFormat) {
+          if (auth.scheme == "bearer")
+            auth.bearerFormat = *obj.bearerFormat;
+          else
+            emit_warn(path, refjp, "`bearerFormat` is only for `bearer` scheme, ignored for `{}`",
+                      auth.scheme);
+        }
+        http_auths[name] = std::move(auth);
       } else if (obj.type == "oauth2") {
         SVARG_ASSERT(obj.flows);
         operation_meta[std::string(x_auth_flows)] = Any(to_json(*obj.flows));
@@ -1154,6 +1163,8 @@ std::vector<std::vector<security_scheme_object>> lowering_context::resolve_secur
     }
     result.push_back(std::move(group));
   }
+  if (!http_auths.empty())
+    operation_meta[std::string(x_svarg_http_auth)] = Any(to_json(http_auths));
   return result;
 }
 
