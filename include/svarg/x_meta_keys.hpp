@@ -3,12 +3,15 @@
 
 #pragma once
 
+#include <algorithm>
 #include <string_view>
+
+#include "svarg/common_types.hpp"
 
 namespace svarg {
 
-// string. Выставляется для операции с типом авторизации http (Bearer)
-constexpr inline std::string_view x_bearer_format = "x-bearerFormat";
+// string_map<ir::http_auth>, ключ - имя security схемы. Выставляется для операции с типом авторизации http
+constexpr inline std::string_view x_svarg_http_auth = "x-svarg-http-auth";
 // oauth_flows_object. Выставляется для операции с типом авторизации oauth2
 constexpr inline std::string_view x_auth_flows = "x-authFlows";
 
@@ -44,5 +47,11 @@ constexpr inline std::string_view x_null_when_absent = "x-null-when-absent";
 constexpr inline std::string_view x_param_style = "x-style";                   // string
 constexpr inline std::string_view x_param_explode = "x-explode";               // bool
 constexpr inline std::string_view x_param_allow_reserved = "x-allowReserved";  // bool
+
+[[nodiscard]] inline bool has_user_meta(const meta_t& meta) noexcept {
+  return std::ranges::any_of(meta, [](const auto& kv) {
+    return kv.first != x_title && kv.first != x_description && kv.first != x_summary;
+  });
+}
 
 }  // namespace svarg

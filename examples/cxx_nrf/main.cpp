@@ -234,7 +234,7 @@ static dd::task<void> scenario(nrf::client& cli, hidi::h2client& h2) {
   nrf::UpdateNFInstance hb;
   hb.path.nfInstanceID.get() = amf;
   hb.body.get().push_back(PatchItem{
-      .path = "/nfStatus", .op = PatchOperation::replace, .value = boost::json::string("SUSPENDED")});
+      .op = PatchOperation::replace, .path = "/nfStatus", .value = boost::json::string("SUSPENDED")});
   nrf::UpdateNFInstance::result_t updated = co_await cli.send(hb, never);
   expect(updated.get_if_204(), "UpdateNFInstance 204");
   std::println("heartbeat: 204");

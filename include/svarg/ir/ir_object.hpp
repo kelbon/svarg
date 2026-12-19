@@ -198,8 +198,6 @@ struct object_field_info {
   bool required = false;
   // `default` схемы поля. Поле с ним всегда присутствует: отсутствующее при разборе получает это значение
   std::optional<Any> default_value;
-  // номер свойства в порядке объявления в спеке
-  std::optional<size_t> declaration_index;
 
   std::strong_ordering operator<=>(const object_field_info& r) const noexcept {
     return type <=> r.type;
@@ -227,14 +225,10 @@ struct object_schema {
   // работает +- как наследование от *this, перекрывает в том числе и подполя
   // если в other есть поле с таким же именем - оно полностью перекрывает поле в базе
   void combine(const object_schema& other) {
-    auto index = [](const object_field_info& f) { return f.declaration_index.value_or(0); };
-    size_t offset = fields.empty() ? 0 : std::ranges::max(fields | std::views::transform(index)) + 1;
     for (auto& field : other.fields) {
       auto* existing_field = find_field(field.name);
       if (!existing_field) {
         fields.push_back(field);
-        if (field.declaration_index)
-          fields.back().declaration_index = *field.declaration_index + offset;
         continue;
       }
       // поле any (например, только перечислено в required) не сужает тип: any && T == T
@@ -243,9 +237,7 @@ struct object_schema {
         continue;
       }
       // перекрытое поле остаётся на месте поля базы
-      std::optional<size_t> base_index = existing_field->declaration_index;
       *existing_field = field;
-      existing_field->declaration_index = base_index;
     }
     if (other.additional_properties)
       additional_properties = other.additional_properties;
@@ -471,7 +463,7 @@ struct schema {
 
   bool is_trivial() const noexcept {
     return !has_requirements() && std::holds_alternative<fundamental_e>(type.data) &&
-           (!meta || !meta->contains(x_format_hint));
+           (!meta || !has_user_meta(*meta));
   }
 
   bool operator==(const schema& x) const noexcept {
@@ -762,6 +754,16 @@ struct hash<::svarg::ir::response_desc> {
 
 namespace svarg::ir {
 
+// схема авторизации с type: http из требований операции
+struct http_auth {
+  SVARG_IR_TYPE;
+
+  // из RFC 7235 в нижнем регистре: "basic", "bearer", "digest"...
+  string scheme;
+  // только для bearer: формат токена, например "JWT"
+  std::optional<string> bearerFormat;
+};
+
 struct operation {
   SVARG_IR_TYPE;
 
@@ -878,6 +880,8 @@ struct ir_object {
   std::optional<std::set<operation>> operations;
   // здесь помимо webhooks лежат callbacks (они то же самое, но ещё вычислимый url)
   std::optional<std::set<operation>> webhooks;
+  // имя спеки -> x-* верхнего уровня
+  std::optional<string_map<meta_t>> specs_meta;
 
   // объединяет 2 ir в один
   void merge(ir_object obj);

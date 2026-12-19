@@ -45,6 +45,11 @@ void ir_object::merge(ir_object other) {
       webhooks.emplace();
     webhooks->merge(std::move(*other.webhooks));
   }
+  if (other.specs_meta) {
+    if (!specs_meta)
+      specs_meta.emplace();
+    specs_meta->merge(std::move(*other.specs_meta));
+  }
 }
 
 bool schema_ref::refers_to(const schema& t) const noexcept {

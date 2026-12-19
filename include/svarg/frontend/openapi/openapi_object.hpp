@@ -381,6 +381,8 @@ struct parameter_object {
   // разрешено только одно поле - example или examples
   optional<Any> example;
   optional<string_map<reference_or<example_object>>> examples;
+
+  SVARG_ALLOW_META;
 };
 
 struct request_body_object {
@@ -625,6 +627,8 @@ struct openapi_object {
   optional<arrayof<security_requirement_object>> security;
   optional<arrayof<tag_object>> tags;
   optional<external_documentation_object> externalDocs;
+
+  SVARG_ALLOW_META;
 };
 
 }  // namespace svarg

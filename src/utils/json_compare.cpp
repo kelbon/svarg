@@ -50,8 +50,8 @@ std::strong_ordering json_compare(const json::value& a, const json::value& b) {
         ka.push_back(kv.key());
       for (auto& kv : ob)
         kb.push_back(kv.key());
-      std::sort(ka.begin(), ka.end());
-      std::sort(kb.begin(), kb.end());
+      std::stable_sort(ka.begin(), ka.end());
+      std::stable_sort(kb.begin(), kb.end());
       auto n = std::min(ka.size(), kb.size());
       for (size_t i = 0; i < n; ++i) {
         auto c = ka[i] <=> kb[i];

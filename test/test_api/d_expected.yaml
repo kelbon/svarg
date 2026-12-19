@@ -6,13 +6,13 @@
     "path": "/mandatory-and"
     "method": "GET"
     "parameters":
-      - "location": "query"
-        "name": "api_key"
+      - "location": "header"
+        "name": "authorization"
         "schema":
           "spec": "@string@"
         "auth_related": true
-      - "location": "header"
-        "name": "authorization"
+      - "location": "query"
+        "name": "api_key"
         "schema":
           "spec": "@string@"
         "auth_related": true
@@ -20,6 +20,10 @@
       - "status": "200"
     "meta":
       "x-description": "test description"
+      "x-svarg-http-auth":
+        "bearerAuth":
+          "scheme": "bearer"
+          "bearerFormat": "JWT"
     "priority": 0
   - "id": "optionalVariant"
     "spec": "d"
@@ -28,13 +32,13 @@
     "path": "/optional-variant"
     "method": "GET"
     "parameters":
-      - "location": "query"
-        "name": "api_key"
+      - "location": "header"
+        "name": "authorization"
         "schema":
           "spec": "@string@"
         "auth_related": true
-      - "location": "header"
-        "name": "authorization"
+      - "location": "query"
+        "name": "api_key"
         "schema":
           "spec": "@string@"
         "auth_related": true
@@ -49,4 +53,10 @@
             "write": "write access"
       "x-authScopesOauth2":
         - "read"
+      "x-svarg-http-auth":
+        "digestAuth":
+          "scheme": "digest"
     "priority": 1
+"specs_meta":
+  "d":
+    "x-test-root": "root"

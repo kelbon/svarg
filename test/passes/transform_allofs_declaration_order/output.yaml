@@ -9,12 +9,10 @@
               "spec": "@integer@"
             "name": "id"
             "required": false
-            "declaration_index": 0
           - "type":
               "spec": "@string@"
             "name": "name"
             "required": false
-            "declaration_index": 1
   - "spec": "spec"
     "jsonptr": "/components/schemas/Derived"
     "name": "Derived"
@@ -25,23 +23,19 @@
               "spec": "@integer@"
             "name": "id"
             "required": false
-            "declaration_index": 0
           - "type":
               "spec": "spec"
               "jsonptr": "/components/schemas/Derived/allOf/1/properties/name"
             "name": "name"
             "required": false
-            "declaration_index": 1
           - "type":
               "spec": "@boolean@"
             "name": "extra"
             "required": false
-            "declaration_index": 2
           - "type":
               "spec": "@string@"
             "name": "tail"
             "required": false
-            "declaration_index": 4
   - "spec": "spec"
     "jsonptr": "/components/schemas/Derived/allOf/1"
     "type":
@@ -51,18 +45,15 @@
               "spec": "@boolean@"
             "name": "extra"
             "required": false
-            "declaration_index": 0
-          - "type":
-              "spec": "@string@"
-            "name": "tail"
-            "required": false
-            "declaration_index": 2
           - "type":
               "spec": "spec"
               "jsonptr": "/components/schemas/Derived/allOf/1/properties/name"
             "name": "name"
             "required": false
-            "declaration_index": 1
+          - "type":
+              "spec": "@string@"
+            "name": "tail"
+            "required": false
   - "spec": "spec"
     "jsonptr": "/components/schemas/Derived/allOf/1/properties/name"
     "type":

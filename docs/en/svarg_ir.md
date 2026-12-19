@@ -119,6 +119,7 @@ Description of all fields - [ir_object.hpp](../../include/svarg/ir/ir_object.hpp
 - `schemas` - all schemas
 - `operations` - operations
 - `webhooks` - webhooks and callbacks: the same operations, but without `path`
+- `specs_meta` - map spec name -> x-* root fields
 
 ## Schema
 
