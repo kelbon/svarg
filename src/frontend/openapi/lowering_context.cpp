@@ -1256,7 +1256,7 @@ string_map<ir::operation> lowering_context::path_item_object_lowering(const open
     {
       auto _g = guard_array(op.parameters);
       auto _ = guard_array(op.meta);
-      std::vector op_sec = resolve_security(path, api, o, *op.meta);
+      std::vector op_sec = resolve_security(spec, api, o, *op.meta);
       for (auto& ap : make_auth_parameters(op_sec)) {
         SVARG_ASSERT(ap.is_auth_related());
         if (auto* pp = op.find_parameter(ap.name, ap.location)) {

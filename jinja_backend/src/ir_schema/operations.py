@@ -222,6 +222,8 @@ class IrObject(Serializable):
     schemas: Optional[list[Schema]] = None
     operations: Optional[list[Operation]] = None
     webhooks: Optional[list[Operation]] = None
+    # имя спеки -> x-* верхнего уровня
+    specs_meta: Optional[dict[str, MetaT]] = None
 
     def merge(self, obj: "IrObject") -> None:
         """Аналог ir_object::merge в C++: объединяет obj в self."""
@@ -234,3 +236,6 @@ class IrObject(Serializable):
         self.schemas = merge_list(self.schemas, obj.schemas)
         self.operations = merge_list(self.operations, obj.operations)
         self.webhooks = merge_list(self.webhooks, obj.webhooks)
+        # как std::map::merge: ключи self не перезаписываются
+        if obj.specs_meta is not None:
+            self.specs_meta = {**obj.specs_meta, **(self.specs_meta or {})}

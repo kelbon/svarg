@@ -29,7 +29,8 @@
       "object":
         "fields":
           - "type":
-              "spec": "@string@"
+              "spec": "api-a"
+              "jsonptr": "/components/requestBodies/OrderCreate/content/application~1json/schema/properties/callbackUrl"
             "name": "callbackUrl"
             "required": false
             "declaration_index": 2
@@ -45,6 +46,12 @@
             "name": "quantity"
             "required": true
             "declaration_index": 1
+  - "spec": "api-a"
+    "jsonptr": "/components/requestBodies/OrderCreate/content/application~1json/schema/properties/callbackUrl"
+    "type":
+      "fundamental": "string"
+    "meta":
+      "x-svarg-test-field": "schema"
   - "spec": "api-a"
     "jsonptr": "/components/requestBodies/OrderCreate/content/application~1json/schema/properties/itemId"
     "type":
@@ -499,6 +506,8 @@
           "spec": "api-a"
           "jsonptr": "/paths/~1users~1{userId}/parameters/0/schema"
         "required": true
+        "meta":
+          "x-svarg-test-field": "param"
       - "location": "query"
         "name": "expand"
         "schema":
