@@ -84,7 +84,7 @@
     "jsonptr": "/components/responses/NotFound/content/application~1json/schema/constraints"
     "type":
       "constraints":
-        "minimum": 0
+        "exclusiveMinimum": 0
   - "spec": "api-a"
     "jsonptr": "/components/schemas/OrderStatusEvent"
     "name": "OrderStatusEvent"

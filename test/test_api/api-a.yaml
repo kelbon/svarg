@@ -144,6 +144,7 @@ components:
           schema:
             type: number
             minimum: 0
+            exclusiveMinimum: true
 
   requestBodies:
     OrderCreate:
@@ -171,6 +172,7 @@ components:
         type: integer
         default: 20
         minimum: 0
+        exclusiveMinimum: false
 
   headers:
     X-Request-Id:

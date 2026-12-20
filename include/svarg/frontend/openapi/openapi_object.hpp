@@ -118,6 +118,32 @@ struct xml_object {
   std::optional<bool> wrapped;
 };
 
+struct number_or_bool {
+  std::variant<number, bool> value;
+};
+
+template <>
+struct from_json_value<number_or_bool> {
+  error_code operator()(const boost::json::value& v, number_or_bool& out) {
+    if (const bool* b = v.if_bool()) {
+      out.value = *b;
+      return {};
+    }
+    number n;
+    error_code ec = try_from_json(v, n);
+    if (!ec)
+      out.value = n;
+    return ec;
+  }
+};
+
+template <>
+struct to_json_value<number_or_bool> {
+  boost::json::value operator()(const number_or_bool& v) const {
+    return std::visit([](const auto& x) { return to_json(x); }, v.value);
+  }
+};
+
 struct schema_object {
   SVARG_FRONTEND_TYPE;
 
@@ -183,9 +209,9 @@ struct schema_object {
   // ДОЛЖНО быть > 0
   std::optional<number> multipleOf;
   std::optional<number> maximum;
-  std::optional<number> exclusiveMaximum;
+  std::optional<number_or_bool> exclusiveMaximum;
   std::optional<number> minimum;
-  std::optional<number> exclusiveMinimum;
+  std::optional<number_or_bool> exclusiveMinimum;
 
   // валидация для строк
 
