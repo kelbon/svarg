@@ -270,7 +270,7 @@ std::optional<ir::discriminator_desc> lowering_context::discriminator_lowering(
   // имена типов как написаны в спеке до резолва ссылок
   auto name_of = [&](size_t i) {
     auto* r = parts[i].get_if_ref();
-    return r ? try_get_name(parse_ref(r->ref_).json_ptr).value_or(*schemas[i].name) : *schemas[i].name;
+    return r ? parse_ref(r->ref_).json_ptr.last_segment() : *schemas[i].name;
   };
   // значение в mapping - $ref на схему или её имя
   auto find_schema = [&](std::string_view target) -> std::optional<size_t> {
