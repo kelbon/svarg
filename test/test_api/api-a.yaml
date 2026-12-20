@@ -28,6 +28,10 @@ paths:
               type: string
               minLength: 1
               enum: [profile, settings]
+        - name: X-Request-Id
+          in: header
+          schema:
+            type: string
       requestBody:
         content:
           application/json:
