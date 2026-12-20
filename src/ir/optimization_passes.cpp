@@ -657,7 +657,7 @@ pass_result pass_allof_extract_requirements(ir_object ir, const ir_options&) {
         replace_with_never(s, "has conflicting types");
         continue;
       }
-      // формат частей (x-format-hint) сохраняется, если он один. Разные форматы не используются
+      // формат частей (svarg-format-hint) сохраняется, если он один. Разные форматы не используются
       std::set<std::string> formats;
       auto collect_format = [&](const schema& part) {
         if (!part.meta)

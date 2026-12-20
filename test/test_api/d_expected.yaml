@@ -19,10 +19,10 @@
     "responses":
       - "status": "200"
         "meta":
-          "x-description": "ok"
+          "svarg-description": "ok"
     "meta":
-      "x-description": "test description"
-      "x-svarg-http-auth":
+      "svarg-description": "test description"
+      "svarg-http-auth":
         "bearerAuth":
           "scheme": "bearer"
           "bearerFormat": "JWT"
@@ -47,17 +47,17 @@
     "responses":
       - "status": "200"
         "meta":
-          "x-description": "ok"
+          "svarg-description": "ok"
     "meta":
-      "x-authFlows":
+      "svarg-authFlows":
         "clientCredentials":
           "tokenUrl": "https://example.com/oauth/token"
           "scopes":
             "read": "read access"
             "write": "write access"
-      "x-authScopesOauth2":
+      "svarg-authScopesOauth2":
         - "read"
-      "x-svarg-http-auth":
+      "svarg-http-auth":
         "digestAuth":
           "scheme": "digest"
     "priority": 1

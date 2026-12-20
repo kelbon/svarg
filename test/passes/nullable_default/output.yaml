@@ -42,16 +42,16 @@
     "type":
       "fundamental": "integer"
     "meta":
-      "x-svarg-nullable": true
+      "svarg-nullable": true
   - "spec": "spec"
     "jsonptr": "/components/schemas/Obj/properties/nullableWithDefault"
     "type":
       "fundamental": "integer"
     "meta":
-      "x-svarg-nullable": true
+      "svarg-nullable": true
   - "spec": "spec"
     "jsonptr": "/components/schemas/Obj/properties/reqNullable"
     "type":
       "fundamental": "string"
     "meta":
-      "x-svarg-nullable": true
+      "svarg-nullable": true

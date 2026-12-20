@@ -143,7 +143,7 @@ refer to each other with the same pair (`name` can be added for readability). A 
     `maxProperties`. Occurs only as a requirement
 - `required` - requirements: schemas that the value must also match, but which do not change its
   representation. E.g. `type: string, maxLength: 64` is a string with a `constraints` requirement
-- `meta` - whatever is specific to the specification language and may be useful to a backend, e.g. `x-format-hint`
+- `meta` - whatever is specific to the specification language and may be useful to a backend, e.g. `svarg-format-hint`
   (`format` from OpenAPI)
 
 ## Operation

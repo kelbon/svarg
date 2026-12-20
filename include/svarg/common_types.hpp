@@ -163,7 +163,7 @@ template <status_range_e R>
   return key.starts_with("x-");
 }
 
-// все ключи должны быть is_meta_key(key)
+// ключи из спеки - is_meta_key(key), служебные ключи svarg - x_meta_keys.hpp
 // хранилище разных вспомогательных тегов, которые фронтенд хочет прокинуть бекенду
 // н-р deprecated или формат query и тд
 using meta_t = string_map<Any>;

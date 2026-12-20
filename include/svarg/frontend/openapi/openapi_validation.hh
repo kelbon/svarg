@@ -9,6 +9,7 @@
 #include "svarg/frontend/openapi/openapi_object.hpp"
 
 #include "svarg/validate.hpp"
+#include "svarg/x_meta_keys.hpp"
 
 namespace svarg {
 
@@ -334,6 +335,8 @@ struct postparse<schema_object> {
       if (schema.enum_ && !std::ranges::contains(*schema.enum_, *schema.const_)) {
         // никогда не сработает
         schema._keyfield_boolean_schema = false;
+      } else {
+        schema.SVARG_META_KEYFIELD[std::string(x_svarg_const)] = Any(boost::json::value(true));
       }
       schema.enum_.emplace().emplace_back(std::move(*schema.const_));
       schema.const_ = std::nullopt;
