@@ -115,9 +115,7 @@ struct lowering_context {
 
   // file - относительно specs dir, jp должен указывать на место где лежит schema
   // если встречает инлайн схемы - складывает их в types
-  // `owner` - схема этого объекта, в её meta записывается x_null_when_absent
-  ir::object_schema make_object_type(const schema_object& schema, const fs::path& file, json_pointer jp,
-                                     ir::schema& owner);
+  ir::object_schema make_object_type(const schema_object& schema, const fs::path& file, json_pointer jp);
   ir::array_schema make_array_type(const schema_object& schema, const fs::path& file, json_pointer jp);
 
   template <typename... Args>
@@ -153,9 +151,10 @@ struct lowering_context {
   ir::response_desc response_lowering(std::optional<std::string_view> statusstr, const response_object& rsp,
                                       fs::path file, json_pointer);
   // nullopt - дискриминатор не используется (см. реализацию)
-  std::optional<ir::discriminator_desc> discriminator_lowering(const discriminator_object& d,
-                                                               const arrayof<ir::schema_ref>& schemas,
-                                                               const fs::path& file, const json_pointer& jp);
+  // parts - типы anyOf/oneOf как написаны в спеке, schemas - они же после резолва ссылок
+  std::optional<ir::discriminator_desc> discriminator_lowering(
+      const discriminator_object& d, const arrayof<reference_or<schema_object>>& parts,
+      const arrayof<ir::schema_ref>& schemas, const fs::path& file, const json_pointer& jp);
   // `jp` указывает на сам header object (или ссылку на него)
   ir::header header_lowering(std::string_view name, const reference_or<header_object>& hdr, fs::path file,
                              json_pointer jp);

@@ -37,10 +37,8 @@ constexpr inline std::string_view x_title = "x-title";
 constexpr inline std::string_view x_description = "x-description";
 constexpr inline std::string_view x_summary = "x-summary";
 
-// meta объекта: имена свойств, которые в спеке required, но nullable. svarg считает null отсутствием поля,
-// поэтому такое поле необязательное, но отсутствующее сериализуется как null - так этого требует спека.
-// Значение массив строк
-constexpr inline std::string_view x_null_when_absent = "x-null-when-absent";
+// Значение bool
+constexpr inline std::string_view x_svarg_nullable = "x-svarg-nullable";
 
 // meta параметра операции, только если указаны явно: как массив/объект записывается в строку (OpenAPI
 // style, explode, allowReserved)

@@ -6,9 +6,11 @@
       "object":
         "fields":
           - "type":
-              "spec": "@integer@"
+              "spec": "spec"
+              "jsonptr": "/components/schemas/Obj/properties/nullableWithDefault"
             "name": "nullableWithDefault"
             "required": false
+            "default_value": 5
           - "type":
               "spec": "@integer@"
             "name": "notNullableWithDefault"
@@ -19,9 +21,37 @@
             "name": "reqNotNullable"
             "required": true
           - "type":
-              "spec": "@string@"
+              "spec": "spec"
+              "jsonptr": "/components/schemas/Obj/properties/reqNullable"
             "name": "reqNullable"
+            "required": true
+          - "type":
+              "spec": "spec"
+              "jsonptr": "/components/schemas/Obj/properties/nullableItems"
+            "name": "nullableItems"
             "required": false
+  - "spec": "spec"
+    "jsonptr": "/components/schemas/Obj/properties/nullableItems"
+    "type":
+      "array":
+        "element":
+          "spec": "spec"
+          "jsonptr": "/components/schemas/Obj/properties/nullableItems/items"
+  - "spec": "spec"
+    "jsonptr": "/components/schemas/Obj/properties/nullableItems/items"
+    "type":
+      "fundamental": "integer"
     "meta":
-      "x-null-when-absent":
-        - "reqNullable"
+      "x-svarg-nullable": true
+  - "spec": "spec"
+    "jsonptr": "/components/schemas/Obj/properties/nullableWithDefault"
+    "type":
+      "fundamental": "integer"
+    "meta":
+      "x-svarg-nullable": true
+  - "spec": "spec"
+    "jsonptr": "/components/schemas/Obj/properties/reqNullable"
+    "type":
+      "fundamental": "string"
+    "meta":
+      "x-svarg-nullable": true

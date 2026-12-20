@@ -717,10 +717,27 @@ std::string renderer::render_struct_content(const ir::schema& s, std::string typ
         if (body && body->membersEncoding)
           for (auto& [prop, ct] : *body->membersEncoding)
             extra[prop].encoding = ct.str();
-        if (s.meta)
-          if (auto it = s.meta->find(x_null_when_absent); it != s.meta->end())
-            for (const boost::json::value& name : it->second.value.as_array())
-              extra[std::string(name.as_string())].null_when_absent = true;
+        // nullable поле: null - это отсутствие поля, поэтому оно необязательное и без default, а обязательное
+        // по спеке отсутствующим пишется как null
+        auto is_nullable = [&](const ir::schema_ref& r) {
+          if (r.is_fundamental())
+            return false;
+          const ir::schema& t = schemaof(r);
+          return t.meta && t.meta->contains(x_svarg_nullable);
+        };
+        arrayof fields = a.fields;
+        for (ir::object_field_info& f : fields) {
+          if (!is_nullable(f.type))
+            continue;
+          if (f.required)
+            extra[f.name].null_when_absent = true;
+          f.required = false;
+          if (f.default_value) {
+            emit_warn("in {}#{}: property `{}` is nullable and has default, default ignored", s.spec,
+                      s.jsonptr.escaped(), f.name);
+            f.default_value.reset();
+          }
+        }
         std::optional additional_properties = a.additional_properties;
         // объект только с any полями лишь требует их наличия (см. render_options)
         auto describes = [](const ir::object_field_info& f) {
@@ -729,7 +746,7 @@ std::string renderer::render_struct_content(const ir::schema& s, std::string typ
         if (!additional_properties && !options.unsetted_additional_properties &&
             std::ranges::any_of(a.fields, describes))
           additional_properties = ir::make_fundamental_ref(ir::fundamental_e::never);
-        result += render_object_fields(a.fields, s.spec, s.jsonptr, /*fields_owner=*/s.ref(),
+        result += render_object_fields(fields, s.spec, s.jsonptr, /*fields_owner=*/s.ref(),
                                        additional_properties, part_headers, &extra);
         return result;
       },
