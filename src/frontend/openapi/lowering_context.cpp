@@ -985,6 +985,9 @@ ir::header lowering_context::header_lowering(std::string_view name, const refere
     emit_warn(file, jp, "required header `{}` has default, default ignored", name);
     result_hdr.default_value.reset();
   }
+  if (!hdrobj.SVARG_META_KEYFIELD.empty())
+    result_hdr.meta = hdrobj.SVARG_META_KEYFIELD;
+  add_doc_meta(result_hdr.meta, x_description, hdrobj.description);
   result_hdr.validate();
   return result_hdr;
 }
@@ -1014,6 +1017,9 @@ ir::response_desc lowering_context::response_lowering(std::optional<std::string_
     }
   }
 
+  if (!rsp.SVARG_META_KEYFIELD.empty())
+    result.meta = rsp.SVARG_META_KEYFIELD;
+  add_doc_meta(result.meta, x_description, std::optional(rsp.description));
   return result;
 }
 

@@ -38,6 +38,8 @@ paths:
           description: OK
           headers:
             X-Rate-Limit:
+              description: Requests left
+              x-svarg-test-field: header
               schema:
                 type: integer
                 minimum: 0
@@ -139,6 +141,7 @@ components:
   responses:
     NotFound:
       description: Not Found
+      x-svarg-test-field: response
       content:
         application/json:
           schema:

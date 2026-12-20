@@ -338,6 +338,7 @@ struct header_object {
   optional<Any> example;
   optional<string_map<reference_or<example_object>>> examples;
   optional<string_map<media_type_object>> content;
+  SVARG_ALLOW_META;
 };
 
 struct encoding_object {
@@ -420,6 +421,7 @@ struct request_body_object {
   optional<string> description;
   // дефолт: false
   optional<bool> required;
+  // x-* поля и description игнорируются для body (в IR)
 };
 
 // бесполезная *****
@@ -443,6 +445,7 @@ struct response_object {
   // ключ contentType или media type range
   optional<string_map<media_type_object>> content;
   optional<string_map<reference_or<link_object>>> links;
+  SVARG_ALLOW_META;
 };
 
 struct responses_object {

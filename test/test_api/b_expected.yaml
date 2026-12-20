@@ -425,6 +425,8 @@
             "schema":
               "spec": "@never@"
             "required": true
+        "meta":
+          "x-description": "OK"
     "defaultResponse":
       "status": "default"
       "bodies":
@@ -432,6 +434,8 @@
           "schema":
             "spec": "@any@"
           "required": true
+      "meta":
+        "x-description": "Unexpected error"
     "priority": 0
   - "id": "getOrder"
     "spec": "api-b"
@@ -459,4 +463,6 @@
               "spec": "api-b"
               "jsonptr": "/paths/~1orders~1{orderId}/get/responses/200/content/application~1json/schema"
             "required": true
+        "meta":
+          "x-description": "OK"
     "priority": 1
