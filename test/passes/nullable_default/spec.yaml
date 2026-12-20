@@ -7,7 +7,7 @@ components:
       type: object
       required: [reqNotNullable, reqNullable]
       properties:
-        # default nullable свойства сохраняется, тип свойства - схема с x-svarg-nullable
+        # default nullable свойства сохраняется, тип свойства - схема с svarg-nullable
         nullableWithDefault:
           type: integer
           nullable: true
@@ -21,11 +21,11 @@ components:
         reqNotNullable:
           type: string
           nullable: false
-        # nullable в required - обязательное, тип - схема с x-svarg-nullable
+        # nullable в required - обязательное, тип - схема с svarg-nullable
         reqNullable:
           type: string
           nullable: true
-        # nullable элемент массива - схема с x-svarg-nullable
+        # nullable элемент массива - схема с svarg-nullable
         nullableItems:
           type: array
           items:

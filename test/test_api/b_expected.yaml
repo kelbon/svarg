@@ -43,7 +43,7 @@
     "type":
       "fundamental": "string"
     "meta":
-      "x-svarg-nullable": true
+      "svarg-nullable": true
   - "spec": "api-a"
     "jsonptr": "/components/schemas/User/properties/id"
     "type":
@@ -52,7 +52,7 @@
       - "spec": "api-a"
         "jsonptr": "/components/schemas/User/properties/id/constraints"
     "meta":
-      "x-format-hint": "uuid"
+      "svarg-format-hint": "uuid"
   - "spec": "api-a"
     "jsonptr": "/components/schemas/User/properties/id/constraints"
     "type":
@@ -433,7 +433,7 @@
               "spec": "@never@"
             "required": true
         "meta":
-          "x-description": "OK"
+          "svarg-description": "OK"
     "defaultResponse":
       "status": "default"
       "bodies":
@@ -442,7 +442,7 @@
             "spec": "@any@"
           "required": true
       "meta":
-        "x-description": "Unexpected error"
+        "svarg-description": "Unexpected error"
     "priority": 0
   - "id": "getOrder"
     "spec": "api-b"
@@ -471,5 +471,5 @@
               "jsonptr": "/paths/~1orders~1{orderId}/get/responses/200/content/application~1json/schema"
             "required": true
         "meta":
-          "x-description": "OK"
+          "svarg-description": "OK"
     "priority": 1

@@ -140,7 +140,7 @@
     "type":
       "fundamental": "string"
     "meta":
-      "x-svarg-nullable": true
+      "svarg-nullable": true
   - "spec": "api-a"
     "jsonptr": "/components/schemas/User/properties/id"
     "type":
@@ -149,7 +149,7 @@
       - "spec": "api-a"
         "jsonptr": "/components/schemas/User/properties/id/constraints"
     "meta":
-      "x-format-hint": "uuid"
+      "svarg-format-hint": "uuid"
   - "spec": "api-a"
     "jsonptr": "/components/schemas/User/properties/id/constraints"
     "type":
@@ -240,7 +240,7 @@
     "type":
       "fundamental": "string"
     "meta":
-      "x-format-hint": "uuid"
+      "svarg-format-hint": "uuid"
   - "spec": "api-a"
     "jsonptr": "/webhooks/newOrderWebhook/post/requestBody/content/application~1json/schema"
     "type":
@@ -257,7 +257,7 @@
             "name": "event"
             "required": false
     "meta":
-      "x-format-hint": "int64"
+      "svarg-format-hint": "int64"
   - "spec": "api-a"
     "jsonptr": "/webhooks/newOrderWebhook/post/requestBody/content/application~1json/schema/properties/event"
     "type":
@@ -266,6 +266,8 @@
           "spec": "@string@"
         "values":
           - "order.created"
+    "meta":
+      "svarg-const": true
   - "spec": "api-a"
     "jsonptr": "/webhooks/newOrderWebhook/post/requestBody/content/application~1json/schema/properties/orderId"
     "type":
@@ -494,7 +496,7 @@
         "schema":
           "spec": "@string@"
         "meta":
-          "x-svarg-spec-name": "X-Request-Id"
+          "svarg-spec-name": "X-Request-Id"
       - "location": "path"
         "name": "userId"
         "schema":
@@ -518,8 +520,8 @@
               "spec": "api-a"
               "jsonptr": "/paths/~1users~1{userId}/get/responses/200/headers/X-Rate-Limit/schema"
             "meta":
-              "x-description": "Requests left"
-              "x-svarg-spec-name": "X-Rate-Limit"
+              "svarg-description": "Requests left"
+              "svarg-spec-name": "X-Rate-Limit"
               "x-svarg-test-field": "header"
         "bodies":
           - "contentType": "application/json"
@@ -529,7 +531,7 @@
               "jsonptr": "/components/schemas/User"
             "required": true
         "meta":
-          "x-description": "OK"
+          "svarg-description": "OK"
       - "status": "404"
         "bodies":
           - "contentType": "application/json"
@@ -538,7 +540,7 @@
               "jsonptr": "/components/responses/NotFound/content/application~1json/schema"
             "required": true
         "meta":
-          "x-description": "Not Found"
+          "svarg-description": "Not Found"
           "x-svarg-test-field": "response"
     "meta":
       "x-svarg-test-field": "abc"
@@ -565,7 +567,7 @@
               "jsonptr": "/components/schemas/Order"
             "required": true
         "meta":
-          "x-description": "Created"
+          "svarg-description": "Created"
       - "status": "400"
         "bodies":
           - "contentType": "application/json"
@@ -575,7 +577,7 @@
               "jsonptr": "/components/schemas/Error"
             "required": true
         "meta":
-          "x-description": "Bad Request"
+          "svarg-description": "Bad Request"
     "priority": 1
 "webhooks":
   - "id": "postNewOrderWebhook"
@@ -591,7 +593,7 @@
     "responses":
       - "status": "200"
         "meta":
-          "x-description": "OK"
+          "svarg-description": "OK"
   - "id": "postOrderStatus"
     "spec": "api-a"
     "path": ""
@@ -605,4 +607,4 @@
     "responses":
       - "status": "200"
         "meta":
-          "x-description": "Callback received"
+          "svarg-description": "Callback received"

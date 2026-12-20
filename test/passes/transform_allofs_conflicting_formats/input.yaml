@@ -16,13 +16,13 @@
     "type":
       "fundamental": "string"
     "meta":
-      "x-format-hint": "date"
+      "svarg-format-hint": "date"
   - "spec": "testir"
     "jsonptr": "/components/schemas/Since/allOf/1"
     "type":
       "fundamental": "string"
     "meta":
-      "x-format-hint": "uuid"
+      "svarg-format-hint": "uuid"
     "required":
       - "spec": "testir"
         "jsonptr": "/components/schemas/Since/allOf/1/constraints"

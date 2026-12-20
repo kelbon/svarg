@@ -228,7 +228,7 @@ class Schema(Serializable):
     # схемы которые не влияют на представление, только на валидацию
     # (совпадение имени с object_field_info.required чисто случайное)
     required: Optional[list[SchemaRef]] = None
-    # специфичное для языка спецификаций, например x-format-hint (format из OpenAPI)
+    # специфичное для языка спецификаций, например svarg-format-hint (format из OpenAPI)
     meta: Optional[dict[str, Any]] = None
 
     def scope(self) -> str:

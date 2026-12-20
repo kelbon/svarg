@@ -5,7 +5,7 @@
     "type":
       "fundamental": "string"
     "meta":
-      "x-format-hint": "date"
+      "svarg-format-hint": "date"
   - "spec": "testir"
     "jsonptr": "/components/schemas/Since"
     "name": "Since"
@@ -15,7 +15,7 @@
       - "spec": "testir"
         "jsonptr": "/components/schemas/Since/allOf/1/constraints"
     "meta":
-      "x-format-hint": "date"
+      "svarg-format-hint": "date"
   - "spec": "testir"
     "jsonptr": "/components/schemas/Since/allOf/1"
     "type":
