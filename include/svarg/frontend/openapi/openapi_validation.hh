@@ -355,6 +355,20 @@ struct postparse<schema_object> {
                schema.dependentRequired || schema.minProperties || schema.maxProperties) {
       schema.type.emplace().values.push_back("object");
     }
+    // OpenAPI 3.0: `minimum: 1, exclusiveMinimum: true` - это `exclusiveMinimum: 1`
+    auto exclusive_to_number = [](std::optional<number_or_bool>& exclusive, std::optional<number>& bound) {
+      const bool* b = exclusive ? std::get_if<bool>(&exclusive->value) : nullptr;
+      if (!b)
+        return;
+      if (*b && bound) {
+        exclusive->value = *bound;
+        bound.reset();
+      } else {
+        exclusive.reset();
+      }
+    };
+    exclusive_to_number(schema.exclusiveMinimum, schema.minimum);
+    exclusive_to_number(schema.exclusiveMaximum, schema.maximum);
     if (schema.is_write_only() && schema.is_read_only()) {
       // бессмысленно (может так просто вышло после складывания ссылок)
       schema.writeOnly = std::nullopt;

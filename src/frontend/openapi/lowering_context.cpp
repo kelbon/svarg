@@ -366,8 +366,11 @@ static ir::fundamental_e detect_enum_type(const arrayof<Any>& values) noexcept {
   c.pattern = s.pattern;
   c.minimum = s.minimum;
   c.maximum = s.maximum;
-  c.exclusiveMinimum = s.exclusiveMinimum;
-  c.exclusiveMaximum = s.exclusiveMaximum;
+  // после postparse только число
+  if (s.exclusiveMinimum)
+    c.exclusiveMinimum = std::get<number>(s.exclusiveMinimum->value);
+  if (s.exclusiveMaximum)
+    c.exclusiveMaximum = std::get<number>(s.exclusiveMaximum->value);
   c.multipleOf = s.multipleOf;
   c.minItems = s.minItems;
   c.maxItems = s.maxItems;
