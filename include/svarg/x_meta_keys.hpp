@@ -40,6 +40,9 @@ constexpr inline std::string_view x_summary = "x-summary";
 // Значение bool
 constexpr inline std::string_view x_svarg_nullable = "x-svarg-nullable";
 
+// имя хедера как в спеке, если оно не в нижнем регистре. Значение строка
+constexpr inline std::string_view x_spec_name = "x-svarg-spec-name";
+
 // meta параметра операции, только если указаны явно: как массив/объект записывается в строку (OpenAPI
 // style, explode, allowReserved)
 constexpr inline std::string_view x_param_style = "x-style";                   // string

@@ -489,6 +489,12 @@
         "schema":
           "spec": "api-a"
           "jsonptr": "/paths/~1users~1{userId}/get/parameters/0/schema"
+      - "location": "header"
+        "name": "x-request-id"
+        "schema":
+          "spec": "@string@"
+        "meta":
+          "x-svarg-spec-name": "X-Request-Id"
       - "location": "path"
         "name": "userId"
         "schema":
@@ -513,6 +519,7 @@
               "jsonptr": "/paths/~1users~1{userId}/get/responses/200/headers/X-Rate-Limit/schema"
             "meta":
               "x-description": "Requests left"
+              "x-svarg-spec-name": "X-Rate-Limit"
               "x-svarg-test-field": "header"
         "bodies":
           - "contentType": "application/json"

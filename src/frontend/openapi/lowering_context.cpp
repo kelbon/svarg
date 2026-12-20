@@ -321,6 +321,11 @@ static void add_doc_meta(std::optional<meta_t>& meta, std::string_view key, cons
   (*meta)[std::string(key)] = Any(to_json(*doc));
 }
 
+static void add_spec_name_meta(std::optional<meta_t>& meta, std::string_view name) {
+  if (lowered(name) != name)
+    add_doc_meta(meta, x_spec_name, std::optional<std::string>(name));
+}
+
 static ir::fundamental_e detect_enum_type(const arrayof<Any>& values) noexcept {
   if (values.empty())
     return ir::fundamental_e::never;  // енам без значений
@@ -977,6 +982,7 @@ ir::header lowering_context::header_lowering(std::string_view name, const refere
   if (!hdrobj.SVARG_META_KEYFIELD.empty())
     result_hdr.meta = hdrobj.SVARG_META_KEYFIELD;
   add_doc_meta(result_hdr.meta, x_description, hdrobj.description);
+  add_spec_name_meta(result_hdr.meta, name);
   result_hdr.validate();
   return result_hdr;
 }
@@ -1044,6 +1050,8 @@ ir::operation_parameter lowering_context::parameter_lowering(const parameter_obj
     result.required = param.required;
   if (!param.SVARG_META_KEYFIELD.empty())
     result.meta = param.SVARG_META_KEYFIELD;
+  if (param.in == parameter_location::header)
+    add_spec_name_meta(result.meta, param.name);
   // style/explode/allowReserved - как есть в meta, что из этого поддерживать, решает бэкенд
   if (param.style || param.explode || param.allowReserved) {
     if (result.encoding) {
