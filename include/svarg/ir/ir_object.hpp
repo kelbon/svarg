@@ -566,6 +566,8 @@ struct header {
   std::optional<content_type_t> encoding;
   // `default` схемы хедера, отсутствующий хедер получает это значение
   std::optional<Any> default_value;
+  // x-* и описание хедера
+  std::optional<meta_t> meta;
 
   void validate() const {
     // чтобы не ломать агрегатность, проверяет валидность
@@ -707,6 +709,8 @@ struct response_desc {
   std::optional<std::set<header>> headers;
   // на каждый contentType своё тело
   std::optional<std::set<body>> bodies;
+  // x-* и описание ответа
+  std::optional<meta_t> meta;
 
   [[nodiscard]] bool is_default() const noexcept {
     return std::holds_alternative<default_response_t>(status.status);

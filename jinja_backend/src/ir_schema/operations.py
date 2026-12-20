@@ -73,6 +73,7 @@ class Header(Serializable):
     schema: Optional[SchemaRef] = None
     encoding: Optional[str] = None
     default_value: Optional[Any] = None
+    meta: Optional[MetaT] = None
 
 
 # ---------------------------------------------------------------------------
@@ -159,6 +160,7 @@ class ResponseDesc(Serializable):
     status: ResponseStatus
     headers: Optional[list[Header]] = None
     bodies: Optional[list[Body]] = None
+    meta: Optional[MetaT] = None
 
     def is_default(self) -> bool:
         return self.status.is_default()

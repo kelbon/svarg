@@ -18,6 +18,8 @@
         "auth_related": true
     "responses":
       - "status": "200"
+        "meta":
+          "x-description": "ok"
     "meta":
       "x-description": "test description"
       "x-svarg-http-auth":
@@ -44,6 +46,8 @@
         "auth_related": true
     "responses":
       - "status": "200"
+        "meta":
+          "x-description": "ok"
     "meta":
       "x-authFlows":
         "clientCredentials":

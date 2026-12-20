@@ -504,6 +504,9 @@
             "schema":
               "spec": "api-a"
               "jsonptr": "/paths/~1users~1{userId}/get/responses/200/headers/X-Rate-Limit/schema"
+            "meta":
+              "x-description": "Requests left"
+              "x-svarg-test-field": "header"
         "bodies":
           - "contentType": "application/json"
             "schema":
@@ -511,6 +514,8 @@
               "spec": "api-a"
               "jsonptr": "/components/schemas/User"
             "required": true
+        "meta":
+          "x-description": "OK"
       - "status": "404"
         "bodies":
           - "contentType": "application/json"
@@ -518,6 +523,9 @@
               "spec": "api-a"
               "jsonptr": "/components/responses/NotFound/content/application~1json/schema"
             "required": true
+        "meta":
+          "x-description": "Not Found"
+          "x-svarg-test-field": "response"
     "meta":
       "x-svarg-test-field": "abc"
     "priority": 0
@@ -542,6 +550,8 @@
               "spec": "api-b"
               "jsonptr": "/components/schemas/Order"
             "required": true
+        "meta":
+          "x-description": "Created"
       - "status": "400"
         "bodies":
           - "contentType": "application/json"
@@ -550,6 +560,8 @@
               "spec": "api-b"
               "jsonptr": "/components/schemas/Error"
             "required": true
+        "meta":
+          "x-description": "Bad Request"
     "priority": 1
 "webhooks":
   - "id": "postNewOrderWebhook"
@@ -564,6 +576,8 @@
         "required": false
     "responses":
       - "status": "200"
+        "meta":
+          "x-description": "OK"
   - "id": "postOrderStatus"
     "spec": "api-a"
     "path": ""
@@ -576,3 +590,5 @@
         "required": false
     "responses":
       - "status": "200"
+        "meta":
+          "x-description": "Callback received"
