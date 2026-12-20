@@ -196,31 +196,17 @@ ir::array_schema lowering_context::make_array_type(const schema_object& schema, 
 }
 
 ir::object_schema lowering_context::make_object_type(const schema_object& schema, const fs::path& file,
-                                                     json_pointer jp, ir::schema& owner) {
+                                                     json_pointer jp) {
   ir::object_schema ot;
-  boost::json::array null_when_absent;
   if (schema.properties) {
     for (auto& [prop_name, prop] : *schema.properties) {
       ir::object_field_info fi;
       fi.name = prop_name;
       auto [schemaref, field_schema] = resolve_schema(prop.value, file, jp / "properties" / prop_name, *this);
       fi.type = schemaref;
-      bool nullable = field_schema.nullable.value_or(false);
-      if (field_schema.default_) {
-        if (!nullable)
-          fi.default_value = field_schema.default_;
-        else
-          emit_warn(file, jp, "property `{}` is nullable and has default, `default` ignored", prop_name);
-      }
       bool listed_required = schema.required && std::ranges::contains(*schema.required, prop_name);
-      if (nullable) {
-        // null - это отсутствие поля, поэтому оно необязательное, но спека требует его: отсутствующее
-        // сериализуется как null (см. x_null_when_absent)
-        fi.required = false;
-        if (listed_required)
-          null_when_absent.emplace_back(prop_name);
-      } else if (field_schema.default_) {
-        fi.required = false;
+      if (field_schema.default_) {
+        fi.default_value = field_schema.default_;
         if (listed_required)
           emit_warn(file, jp, "property `{}` marked as required, but has default. `required` ignored",
                     prop_name);
@@ -263,17 +249,12 @@ ir::object_schema lowering_context::make_object_type(const schema_object& schema
     ot.additional_properties =
         resolve_schema(*schema.additionalProperties, file, jp / "additionalProperties", *this).ir_schema;
   }
-  if (!null_when_absent.empty()) {
-    if (!owner.meta)
-      owner.meta.emplace();
-    (*owner.meta)[std::string(x_null_when_absent)] = Any(boost::json::value(std::move(null_when_absent)));
-  }
   return ot;
 }
 
 std::optional<ir::discriminator_desc> lowering_context::discriminator_lowering(
-    const discriminator_object& d, const arrayof<ir::schema_ref>& schemas, const fs::path& file,
-    const json_pointer& jp) {
+    const discriminator_object& d, const arrayof<reference_or<schema_object>>& parts,
+    const arrayof<ir::schema_ref>& schemas, const fs::path& file, const json_pointer& jp) {
   // OpenAPI: "inline schemas will not be considered" - значение дискриминатора сопоставляется только с
   // именованными схемами. Значение, которое должна принять инлайн схема, тогда отвергалось бы, поэтому
   // дискриминатор не используется, варианты различаются как без него
@@ -286,18 +267,24 @@ std::optional<ir::discriminator_desc> lowering_context::discriminator_lowering(
   // а для фундаментальных типов определять содержимое без помощи дискриминатора
   ir::discriminator_desc ird;
   ird.propertyName = d.propertyName;
+  // имена типов как написаны в спеке до резолва ссылок
+  auto name_of = [&](size_t i) {
+    auto* r = parts[i].get_if_ref();
+    return r ? try_get_name(parse_ref(r->ref_).json_ptr).value_or(*schemas[i].name) : *schemas[i].name;
+  };
   // значение в mapping - $ref на схему или её имя
   auto find_schema = [&](std::string_view target) -> std::optional<size_t> {
     if (!target.contains('#')) {
       for (size_t i = 0; i < schemas.size(); ++i)
-        if (schemas[i].name == target)
+        if (name_of(i) == target)
           return i;
       return std::nullopt;
     }
     parsed_ref r = parse_ref(target);
     std::string spec = spec_name(r.file);
     for (size_t i = 0; i < schemas.size(); ++i)
-      if (schemas[i].jsonptr == r.json_ptr && (r.file.empty() || schemas[i].spec == spec))
+      if ((schemas[i].jsonptr == r.json_ptr && (r.file.empty() || schemas[i].spec == spec)) ||
+          try_get_name(r.json_ptr) == name_of(i))
         return i;
     return std::nullopt;
   };
@@ -316,7 +303,7 @@ std::optional<ir::discriminator_desc> lowering_context::discriminator_lowering(
   // остальные варианты - по имени схемы (неявный mapping)
   for (size_t i = 0; i < schemas.size(); ++i)
     if (!mapped[i])
-      ird.mapping.try_emplace(*schemas[i].name, schemas[i]);
+      ird.mapping.try_emplace(name_of(i), schemas[i]);
   return ird;
 }
 
@@ -454,6 +441,8 @@ schema_or_ref lowering_context::schema_lowering(const schema_object& schema, con
     }
     if (schema.format)
       (*res.meta)[std::string(x_format_hint)] = Any(to_json(*schema.format));
+    if (schema.nullable.value_or(false))
+      (*res.meta)[std::string(x_svarg_nullable)] = Any(boost::json::value(true));
     add_doc_meta(res.meta, x_title, schema.title);
     add_doc_meta(res.meta, x_description, schema.description);
   }
@@ -524,7 +513,7 @@ schema_or_ref lowering_context::schema_lowering(const schema_object& schema, con
       const auto& t = rtypes[0];
 
       if (t == "object") {
-        res.type.data = make_object_type(schema, file, jp, res);
+        res.type.data = make_object_type(schema, file, jp);
       } else if (t == "array") {
         res.type.data = make_array_type(schema, file, jp);
       } else {
@@ -546,7 +535,7 @@ schema_or_ref lowering_context::schema_lowering(const schema_object& schema, con
           part.jsonptr = res.jsonptr / std::format("@{}", t);
           part.name = std::nullopt;
           if (t == "object")
-            part.type.data = make_object_type(schema, file, jp, part);
+            part.type.data = make_object_type(schema, file, jp);
           else
             part.type.data = make_array_type(schema, file, jp);
           ir::schema_ref r = part.ref();
@@ -610,14 +599,14 @@ schema_or_ref lowering_context::schema_lowering(const schema_object& schema, con
     ir::anyof_schema t;
     resolve_array("anyOf", *schema.anyOf, t.schemas);
     if (schema.discriminator)
-      t.discriminator = discriminator_lowering(*schema.discriminator, t.schemas, file, jp);
+      t.discriminator = discriminator_lowering(*schema.discriminator, *schema.anyOf, t.schemas, file, jp);
     collect_result("anyOf", std::move(t));
   }
   if (schema.oneOf) {
     ir::oneof_schema t;
     resolve_array("oneOf", *schema.oneOf, t.schemas);
     if (schema.discriminator)
-      t.discriminator = discriminator_lowering(*schema.discriminator, t.schemas, file, jp);
+      t.discriminator = discriminator_lowering(*schema.discriminator, *schema.oneOf, t.schemas, file, jp);
     collect_result("oneOf", std::move(t));
   }
   if (schema.not_) {

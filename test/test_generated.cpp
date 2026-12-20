@@ -833,7 +833,7 @@ TEST("discriminator") {
   REQUIRE(svarg::to_json(p).as_object().at("petType") == "kitty");
 
   AnyPet a;
-  REQUIRE(parse(a, R"({"petType": "Cat", "bark": true})"));
+  REQUIRE(parse(a, R"({"petType": "CatAlias", "bark": true})"));
   REQUIRE(get_special_field(a).get<Cat>() && !get_special_field(a).get<Dog>());
   REQUIRE(!parse(a, R"({"petType": "kitty"})"));
 }

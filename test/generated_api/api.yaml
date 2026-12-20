@@ -822,19 +822,21 @@ components:
     # {petType: ...} подходил бы под оба варианта
     Pet:
       oneOf:
-        - $ref: "#/components/schemas/Cat"
+        - $ref: "#/components/schemas/CatAlias"
         - $ref: "#/components/schemas/Dog"
       discriminator:
         propertyName: petType
         mapping:
-          kitty: "#/components/schemas/Cat"
+          kitty: "#/components/schemas/CatAlias"
     # anyOf с дискриминатором, только неявные значения
     AnyPet:
       anyOf:
-        - $ref: "#/components/schemas/Cat"
+        - $ref: "#/components/schemas/CatAlias"
         - $ref: "#/components/schemas/Dog"
       discriminator:
         propertyName: petType
+    CatAlias:
+      $ref: "#/components/schemas/Cat"
     # oneOf с дискриминатором, у варианта additionalProperties: свойство с именем дискриминатора не пишется
     Flyer:
       oneOf:

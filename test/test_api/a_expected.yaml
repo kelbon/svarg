@@ -131,9 +131,16 @@
             "name": "address"
             "required": false
           - "type":
-              "spec": "@string@"
+              "spec": "api-a"
+              "jsonptr": "/components/schemas/User/properties/favoriteItem"
             "name": "favoriteItem"
             "required": false
+  - "spec": "api-a"
+    "jsonptr": "/components/schemas/User/properties/favoriteItem"
+    "type":
+      "fundamental": "string"
+    "meta":
+      "x-svarg-nullable": true
   - "spec": "api-a"
     "jsonptr": "/components/schemas/User/properties/id"
     "type":
