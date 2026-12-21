@@ -31,7 +31,7 @@ struct form_codec {
     application_x_www_form_urlencoded form;
     FOR_EACH_FIELD_INDEX_OF(T) {
       if (is_field_present<I>(obj))
-        form.arg<field_media_type_v<T, I>>(get_field_name<I, T>(), get_field<I>(obj));
+        form.arg<field_media_type_v<T, I>>(get_field_name<I, T>(), deoptional(get_field<I>(obj)));
     };
     if constexpr (has_additional_properties<T>) {
       using V = additional_properties_schema_t<T>;
@@ -51,7 +51,9 @@ struct form_codec {
             if (std::optional<size_t> i = get_field_index<T>(name)) {
               unparsed.set(*i, false);
               return visit_field_index<fields_count<T>()>(
-                  [&]<size_t I>() { return decode_value<field_media_type_v<T, I>>(value, get_field<I>(out)); },
+                  [&]<size_t I>() {
+                    return decode_value<field_media_type_v<T, I>>(value, get_field<I>(out));
+                  },
                   *i);
             }
           }

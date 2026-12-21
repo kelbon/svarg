@@ -31,6 +31,7 @@ struct application_x_www_form_urlencoded {
   // в JSON
   template <constexpr_string MediaType, typename T>
   void arg(std::string_view k, const T& value) {
+    // `arg` вызывается только если аргумент есть
     nonbody_arg(k, encode_value<MediaType>(value));
   }
 

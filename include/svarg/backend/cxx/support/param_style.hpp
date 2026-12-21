@@ -68,7 +68,8 @@ consteval bool explode_of() {
       if constexpr (constexpr std::optional<bool> e = get_field_info<I, T>().explode; e.has_value())
         return *e;
     }
-    return style == param_style_e::default_ && (L == param_location_e::query || L == param_location_e::cookie);
+    return style == param_style_e::default_ &&
+           (L == param_location_e::query || L == param_location_e::cookie);
   }
 }
 
@@ -138,14 +139,6 @@ auto& emplace_value(V& v) {
     return v;
 }
 
-template <typename V>
-const auto& present_value(const V& v) {
-  if constexpr (requires { v.has_value(); })
-    return *v;
-  else
-    return v;
-}
-
 // элементы массива, уже закодированные `enc`
 template <typename V>
 [[nodiscard]] std::vector<std::string> array_items(const V& v, auto&& enc) {
@@ -157,7 +150,7 @@ template <typename V>
   }();
   std::vector<std::string> r;
   for (const auto& x : items)
-    r.push_back(enc(serialize_nonbody_into(x)));
+    r.push_back(enc(to_text(x)));
   return r;
 }
 
@@ -167,7 +160,7 @@ template <typename V>
   std::vector<std::pair<std::string, std::string>> r;
   FOR_EACH_FIELD_INDEX_OF(V) {
     if (is_field_present<I>(v))
-      r.emplace_back(enc(get_field_name<I, V>()), enc(serialize_nonbody_into(get_field<I>(v))));
+      r.emplace_back(enc(get_field_name<I, V>()), enc(to_text(deoptional(get_field<I>(v)))));
   };
   return r;
 }
@@ -203,7 +196,7 @@ template <typename V>
 template <typename V>
 [[nodiscard]] error_code add_array_item(std::string_view value, boost::json::value& acc) {
   typename array_items_type<V>::type::value_type x;
-  if (error_code ec = parse_nonbody_from(value, x))
+  if (error_code ec = from_text(value, x))
     return ec;
   if (acc.is_null())
     acc = boost::json::array();
@@ -225,7 +218,7 @@ template <typename V>
   return visit_field_index<fields_count<V>()>(
       [&]<size_t I>() -> error_code {
         std::remove_cvref_t<decltype(get_field<I>(std::declval<V&>()))> x;
-        if (error_code ec = parse_nonbody_from(value, x))
+        if (error_code ec = from_text(value, x))
           return ec;
         acc.as_object()[key] = to_json(x);
         return {};
@@ -235,7 +228,8 @@ template <typename V>
 
 // элементы без explode: "1,2" или "R,100,G,200", `sep` - разделитель
 template <typename V>
-[[nodiscard]] error_code add_joined(std::string_view raw, auto&& dec, boost::json::value& acc, char sep = ',') {
+[[nodiscard]] error_code add_joined(std::string_view raw, auto&& dec, boost::json::value& acc,
+                                    char sep = ',') {
   std::vector<std::string_view> parts = split(raw, sep);
   std::string buf, kbuf;
   if constexpr (param_kind_of<V>() == param_kind_e::array) {
@@ -332,7 +326,7 @@ template <param_location_e L, size_t I, typename T>
   if constexpr (!content_encoding_of<T, I>().empty()) {
     return prefix + enc(serialize_nonbody_field<I>(params));
   } else {
-    const V& v = noexport::present_value(get_field<I>(params));
+    const V& v = deoptional(get_field<I>(params));
     if constexpr (kind == param_kind_e::array) {
       std::vector<std::string> items = noexport::array_items(v, enc);
       if constexpr (explode && style == param_style_e::label)
@@ -351,7 +345,7 @@ template <param_location_e L, size_t I, typename T>
       else
         return prefix + noexport::join(props, ",", kv);
     } else {
-      return prefix + enc(serialize_nonbody_into(v));
+      return prefix + enc(to_text(v));
     }
   }
 }
@@ -371,7 +365,8 @@ template <param_location_e L, size_t I, typename T>
   };
   std::string buf;
   // префикс label и matrix
-  constexpr bool exploded_matrix_object = style == param_style_e::matrix && explode && kind == param_kind_e::object;
+  constexpr bool exploded_matrix_object =
+      style == param_style_e::matrix && explode && kind == param_kind_e::object;
   if constexpr (style == param_style_e::label) {
     if (!raw.starts_with('.'))
       return parse_error("label style parameter `{}` must start with `.`: `{}`", get_field_name<I, T>(), raw);
@@ -396,7 +391,8 @@ template <param_location_e L, size_t I, typename T>
     if constexpr (exploded_matrix_object) {
       // ;R=100;G=200
       if (!raw.starts_with(';'))
-        return parse_error("matrix style parameter `{}` must start with `;`: `{}`", get_field_name<I, T>(), raw);
+        return parse_error("matrix style parameter `{}` must start with `;`: `{}`", get_field_name<I, T>(),
+                           raw);
       if ((ec = noexport::add_key_values<V>(noexport::split(raw.substr(1), ';'), dec, acc)))
         return ec;
     } else if constexpr (kind == param_kind_e::object && explode) {
@@ -453,7 +449,7 @@ void serialize_param_pairs(const T& params, auto&& emit) {
     constexpr std::string_view sep = style == param_style_e::space_delimited  ? "%20"
                                      : style == param_style_e::pipe_delimited ? "|"
                                                                               : ",";
-    const V& v = noexport::present_value(get_field<I>(params));
+    const V& v = deoptional(get_field<I>(params));
     if constexpr (kind == param_kind_e::array) {
       std::vector<std::string> items = noexport::array_items(v, enc);
       if constexpr (explode) {
@@ -472,10 +468,12 @@ void serialize_param_pairs(const T& params, auto&& emit) {
         for (auto& [k, val] : props)
           emit(k, val);
       } else {
-        emit(name, noexport::join(props, sep, [&](const auto& kv) { return std::format("{}{}{}", kv.first, sep, kv.second); }));
+        emit(name, noexport::join(props, sep, [&](const auto& kv) {
+               return std::format("{}{}{}", kv.first, sep, kv.second);
+             }));
       }
     } else {
-      emit(name, enc(serialize_nonbody_into(v)));
+      emit(name, enc(to_text(v)));
     }
   }
 }
@@ -519,8 +517,10 @@ struct param_pairs_parser {
           return visit_field_index<fields_count<T>()>(
               [&]<size_t I>() -> error_code {
                 using V = field_t<I>;
-                if constexpr (L == param_location_e::query && style_of<T, I>() == param_style_e::deep_object &&
-                              param_kind_of<V>() == param_kind_e::object && content_encoding_of<T, I>().empty()) {
+                if constexpr (L == param_location_e::query &&
+                              style_of<T, I>() == param_style_e::deep_object &&
+                              param_kind_of<V>() == param_kind_e::object &&
+                              content_encoding_of<T, I>().empty()) {
                   unparsed.set(I, false);
                   return noexport::add_object_property<V>(property, dec(raw_value, vbuf), acc[I]);
                 } else {
@@ -576,10 +576,11 @@ struct param_pairs_parser {
     } else if constexpr (kind == param_kind_e::array && explode_of<L, T, I>()) {
       return noexport::add_array_item<V>(dec(raw_value, vbuf), acc[I]);
     } else if constexpr (constexpr param_style_e style = style_of<T, I>();
-                         L == param_location_e::query &&
-                         (style == param_style_e::space_delimited || style == param_style_e::pipe_delimited)) {
+                         L == param_location_e::query && (style == param_style_e::space_delimited ||
+                                                          style == param_style_e::pipe_delimited)) {
       std::string normalized = noexport::normalize_delimiters(raw_value, style);
-      return noexport::add_joined<V>(normalized, dec, acc[I], style == param_style_e::space_delimited ? ' ' : '|');
+      return noexport::add_joined<V>(normalized, dec, acc[I],
+                                     style == param_style_e::space_delimited ? ' ' : '|');
     } else {
       // элементы разделены до декодирования: %2C внутри элемента не разделитель
       return noexport::add_joined<V>(raw_value, dec, acc[I]);

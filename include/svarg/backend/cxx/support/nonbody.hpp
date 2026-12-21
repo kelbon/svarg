@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <cassert>
 #include <format>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -17,56 +18,104 @@
 #include "svarg/utils/from_chars.hpp"
 #include "svarg/backend/cxx/support/concepts.hpp"
 #include "svarg/backend/cxx/support/validate.hpp"
-#include "svarg/backend/cxx/support/from_json_value.hpp"
 #include "svarg/backend/cxx/support/to_json_value.hpp"
-
-// параметры path/query/header/cookie: значение передаётся как есть, без JSON кодирования
-// (строка "abc", а не "\"abc\""). Сначала значение разбирается по представлению (типу),
-// затем проверяется по схемам-требованиям и ограничениям, как и при разборе JSON
 
 namespace svarg::cxx {
 
-// Своё текстовое представление типа (параметры path/query/header/cookie, поля form, text/plain, части
-// multipart) - специализация text_value. В JSON тип переводится специализациями svarg::to_json_value и
-// svarg::from_json_value:
-//
-//   template <>
-//   struct svarg::cxx::text_value<my::date> {
-//     static std::string serialize(const my::date&);
-//     static svarg::error_code parse(std::string_view, my::date&);
-//   };
+// используется для параметров path/query/header/cookie, полей form, text/plain, частей multipart
+// если специализации нет, используется to/json json
 template <typename T>
-struct text_value;  // не определён: встроенное представление
+struct to_text_value {
+  using svarg_not_specialized = int;
+
+  // std::string operator()(const T& v) const;
+};
 
 template <typename T>
-constexpr bool has_text_value = requires { sizeof(text_value<T>); };
+struct from_text_value {
+  using svarg_not_specialized = int;
+
+  // error_code operator()(std::string_view str, T& out) const;
+};
+
+template <typename T>
+constexpr bool has_to_text_value = !requires { typename to_text_value<T>::svarg_not_specialized; };
+
+template <typename T>
+constexpr bool has_from_text_value = !requires { typename from_text_value<T>::svarg_not_specialized; };
+
+template <typename V>
+const V& deoptional(const V& v) {
+  return v;
+}
+template <typename T>
+const T& deoptional(const std::optional<T>& v) {
+  assert(v.has_value());
+  return *v;
+}
+template <typename T>
+const T& deoptional(const metel::box<T>& v) {
+  assert(v.has_value());
+  return *v;
+}
 
 namespace noexport {
 
 template <typename T>
-constexpr bool is_nullable_wrapper = !std::is_same_v<svarg::noexport::deoptional_type_t<T>, T>;
-
-// требования проверяются по JSON значению, но строить его нужно только если есть svarg_required_schemas,
-// для ограничений достаточно разобранного значения
-template <typename T>
 [[nodiscard]] error_code validate_nonbody(const T& v) {
-  if constexpr (required_schemas_t<T>::size == 0)
-    return validate_required_schemas(boost::json::value{}, v);
-  else
-    return validate_required_schemas(to_json(get_special_field(v)), v);
+  if constexpr (required_schemas_t<T>::size != 0) {
+    if (error_code ec = validate_required_schemas<T>(to_json(get_special_field(v))))
+      return ec;
+  }
+  return validate_constraints(v);
 }
 
 }  // namespace noexport
 
 template <typename T>
-[[nodiscard]] error_code parse_nonbody_from(std::string_view str, T& out) {
-  using U = std::remove_cv_t<T>;
-  if constexpr (has_text_value<U>) {
-    return text_value<U>::parse(str, out);
-  } else if constexpr (std::is_same_v<U, std::string>) {
+[[nodiscard]] error_code from_text(std::string_view str, T& out) {
+  if constexpr (has_from_text_value<T>) {
+    return from_text_value<std::remove_cvref_t<T>>{}(str, out);
+  } else {
+    std::error_code jec;
+    boost::json::value v = boost::json::parse(str, jec);
+    if (jec)
+      return parse_error("cannot parse `{}` as JSON: {}", str, jec.message());
+    return try_from_json(v, out);
+  }
+}
+
+template <typename T>
+[[nodiscard]] std::string to_text(const T& value) {
+  if constexpr (has_to_text_value<T>)
+    return to_text_value<std::remove_cvref_t<T>>{}(value);
+  else
+    return boost::json::serialize(to_json(value));
+}
+
+template <>
+struct to_text_value<std::string> {
+  std::string operator()(const std::string& value) const {
+    return value;
+  }
+};
+template <>
+struct from_text_value<std::string> {
+  error_code operator()(std::string_view str, std::string& out) const {
     out = str;
     return {};
-  } else if constexpr (std::is_same_v<U, bool>) {
+  }
+};
+
+template <>
+struct to_text_value<bool> {
+  std::string operator()(bool value) const {
+    return value ? "true" : "false";
+  }
+};
+template <>
+struct from_text_value<bool> {
+  error_code operator()(std::string_view str, bool& out) const {
     if (str == "true")
       out = true;
     else if (str == "false")
@@ -74,11 +123,35 @@ template <typename T>
     else
       return parse_error("cannot parse boolean from `{}`", str);
     return {};
-  } else if constexpr (std::is_integral_v<U> || std::is_floating_point_v<U>) {
+  }
+};
+
+template <typename T>
+  requires(std::is_integral_v<T> || std::is_floating_point_v<T>)
+struct to_text_value<T> {
+  std::string operator()(const T& value) const {
+    return std::format("{}", value);
+  }
+};
+template <typename T>
+  requires(std::is_integral_v<T> || std::is_floating_point_v<T>)
+struct from_text_value<T> {
+  error_code operator()(std::string_view str, T& out) const {
     if (!try_from_chars(str, out))
-      return parse_error("cannot parse `{}` from `{}`", type_name<U>(), str);
+      return parse_error("cannot parse `{}` from `{}`", type_name<T>(), str);
     return {};
-  } else if constexpr (std::is_same_v<U, number>) {
+  }
+};
+
+template <>
+struct to_text_value<number> {
+  std::string operator()(const number& value) const {
+    return std::visit([](auto x) { return std::format("{}", x); }, value.data);
+  }
+};
+template <>
+struct from_text_value<number> {
+  error_code operator()(std::string_view str, number& out) const {
     int64_t i;
     uint64_t u;
     double d;
@@ -91,77 +164,105 @@ template <typename T>
     else
       return parse_error("cannot parse number from `{}`", str);
     return {};
-  } else if constexpr (std::is_same_v<U, null>) {
+  }
+};
+
+template <>
+struct to_text_value<null> {
+  std::string operator()(const null&) const {
+    return "null";
+  }
+};
+template <>
+struct from_text_value<null> {
+  error_code operator()(std::string_view str, null&) const {
     if (str != "null")
       return parse_error("expected null, got `{}`", str);
     return {};
-  } else if constexpr (noexport::is_nullable_wrapper<U>) {
-    return parse_nonbody_from(str, out.emplace());
-  } else if constexpr (a_string_enum<U>) {
-    auto it = std::ranges::find(U::values, str);
-    if (it == U::values.end())
-      return validate_error("string `{}` cannot be value of enum {}", str, type_name<U>());
+  }
+};
+
+// to_text_value для optional/box не существует, т.к. в тексте непонятно что делать с пустым
+template <typename T>
+struct from_text_value<std::optional<T>> {
+  error_code operator()(std::string_view str, std::optional<T>& out) const {
+    return from_text(str, out.emplace());
+  }
+};
+template <typename T>
+struct from_text_value<metel::box<T>> {
+  error_code operator()(std::string_view str, metel::box<T>& out) const {
+    return from_text(str, out.emplace());
+  }
+};
+
+template <a_string_enum T>
+struct to_text_value<T> {
+  std::string operator()(const T& value) const {
+    return std::string(T::values[std::to_underlying(get_special_field(value))]);
+  }
+};
+template <a_string_enum T>
+struct from_text_value<T> {
+  error_code operator()(std::string_view str, T& out) const {
+    auto it = std::ranges::find(T::values, str);
+    if (it == T::values.end())
+      return validate_error("string `{}` cannot be value of enum {}", str, type_name<T>());
     // порядок значений енама совпадает с порядком в массиве
-    get_special_field(out) = typename U::svarg_values_e(std::distance(U::values.begin(), it));
+    get_special_field(out) = typename T::svarg_values_e(std::distance(T::values.begin(), it));
     return {};
-  } else if constexpr (an_open_string_enum<U>) {
+  }
+};
+
+template <an_open_string_enum T>
+struct to_text_value<T> {
+  std::string operator()(const T& value) const {
+    return value.value;
+  }
+};
+template <an_open_string_enum T>
+struct from_text_value<T> {
+  error_code operator()(std::string_view str, T& out) const {
     out.value = str;
     return {};
-  } else if constexpr (an_enum<U>) {
+  }
+};
+
+template <an_enum T>
+struct to_text_value<T> {
+  std::string operator()(const T& value) const {
+    return to_text(get_special_field(value));
+  }
+};
+template <an_enum T>
+struct from_text_value<T> {
+  error_code operator()(std::string_view str, T& out) const {
     std::decay_t<decltype(get_special_field(out))> v;
-    error_code ec = parse_nonbody_from(str, v);
+    error_code ec = from_text(str, v);
     if (ec)
       return ec;
-    if (!std::ranges::contains(U::values, v))
-      return validate_error("`{}` cannot represent enum {}", str, type_name<U>());
+    if (!std::ranges::contains(T::values, v))
+      return validate_error("`{}` cannot represent enum {}", str, type_name<T>());
     get_special_field(out) = std::move(v);
     return {};
-  } else if constexpr (an_fundamental<U>) {
-    error_code ec = parse_nonbody_from(str, get_special_field(out));
+  }
+};
+
+template <an_fundamental T>
+struct to_text_value<T> {
+  std::string operator()(const T& value) const {
+    assert(!noexport::validate_nonbody(value).failed());
+    return to_text(get_special_field(value));
+  }
+};
+template <an_fundamental T>
+struct from_text_value<T> {
+  error_code operator()(std::string_view str, T& out) const {
+    error_code ec = from_text(str, get_special_field(out));
     if (ec)
       return ec;
     return noexport::validate_nonbody(out);
-  } else {
-    // объекты, массивы и т.д. пока как JSON (style/explode не поддерживаются)
-    std::error_code jec;
-    boost::json::value v = boost::json::parse(str, jec);
-    if (jec)
-      return parse_error("cannot parse `{}` as JSON: {}", str, jec.message());
-    return try_from_json(v, out);
   }
-}
-
-// обратное к parse_nonbody_from. Опциональное значение должно присутствовать
-template <typename T>
-[[nodiscard]] std::string serialize_nonbody_into(const T& value) {
-  if constexpr (has_text_value<T>) {
-    return text_value<T>::serialize(value);
-  } else if constexpr (std::is_same_v<T, std::string>) {
-    return value;
-  } else if constexpr (std::is_same_v<T, bool>) {
-    return value ? "true" : "false";
-  } else if constexpr (std::is_integral_v<T> || std::is_floating_point_v<T>) {
-    return std::format("{}", value);
-  } else if constexpr (std::is_same_v<T, number>) {
-    return std::visit([](auto x) { return std::format("{}", x); }, value.data);
-  } else if constexpr (std::is_same_v<T, null>) {
-    return "null";
-  } else if constexpr (noexport::is_nullable_wrapper<T>) {
-    assert(value.has_value());
-    return serialize_nonbody_into(*value);
-  } else if constexpr (a_string_enum<T>) {
-    return std::string(T::values[std::to_underlying(get_special_field(value))]);
-  } else if constexpr (an_open_string_enum<T>) {
-    return value.value;
-  } else if constexpr (an_enum<T>) {
-    return serialize_nonbody_into(get_special_field(value));
-  } else if constexpr (an_fundamental<T>) {
-    // как и to_json, отправлять значение не удовлетворяющее схеме нельзя
-    noexport::validate_nonbody(value).rethrow_if_failed();
-    return serialize_nonbody_into(get_special_field(value));
-  } else {
-    return boost::json::serialize(to_json(value));
-  }
-}
+};
 
 }  // namespace svarg::cxx

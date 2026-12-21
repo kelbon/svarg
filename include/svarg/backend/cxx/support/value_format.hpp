@@ -21,17 +21,20 @@
 
 namespace svarg::cxx {
 
-// значение, которое кодируется текстом без JSON (см. parse_nonbody_from)
+namespace noexport {
+
 template <typename T>
-constexpr bool is_plain_value = [] {
-  using U = std::remove_cv_t<T>;
-  if constexpr (noexport::is_nullable_wrapper<U>)
-    return is_plain_value<svarg::noexport::deoptional_type_t<U>>;
-  else
-    return has_text_value<U> || std::is_same_v<U, std::string> || std::is_arithmetic_v<U> ||
-           std::is_same_v<U, number> || std::is_same_v<U, null> || a_string_enum<U> ||
-           an_open_string_enum<U> || an_enum<U> || an_fundamental<U>;
-}();
+constexpr bool plain_value = has_to_text_value<T> && has_from_text_value<T>;
+template <typename T>
+constexpr bool plain_value<std::optional<T>> = plain_value<std::remove_cv_t<T>>;
+template <typename T>
+constexpr bool plain_value<metel::box<T>> = plain_value<std::remove_cv_t<T>>;
+
+}  // namespace noexport
+
+// значение, которое кодируется текстом (а не json)
+template <typename T>
+constexpr bool is_plain_value = noexport::plain_value<std::remove_cv_t<T>>;
 
 // свойство multipart тела, у которого в encoding описаны хедеры части. Вне multipart (JSON) это просто
 // `value`, хедеры игнорируются
@@ -119,12 +122,12 @@ struct raw_codec {
   template <typename T>
   static void serialize(const T& value, std::string_view, content_type_params&, http_body& out) {
     check<T>();
-    append(out, serialize_nonbody_into(value));
+    append(out, to_text(value));
   }
   template <typename T>
   [[nodiscard]] static error_code parse(std::string_view, std::string_view data, T& out) {
     check<T>();
-    return parse_nonbody_from(data, out);
+    return from_text(data, out);
   }
 
  private:
@@ -140,11 +143,11 @@ struct raw_codec {
 
 // параметр с `content:` (encoding поля не пуст) кодируется его кодеком, остальные - как текст
 template <size_t FieldIndex, typename T>
-std::string serialize_nonbody_field(const T& f, std::index_sequence<FieldIndex> = {}) {
+std::string serialize_nonbody_field(const T& f) {
   if constexpr (!get_field_encoding<FieldIndex, T>().empty())
-    return encode_value<field_encoding_v<T, FieldIndex>>(get_field<FieldIndex>(f));
-  else
-    return serialize_nonbody_into(get_field<FieldIndex>(f));
+    return encode_value<field_encoding_v<T, FieldIndex>>(deoptional(get_field<FieldIndex>(f)));
+  else  // вызывается только если филд присутствует
+    return to_text(deoptional(get_field<FieldIndex>(f)));
 }
 
 // обратное к serialize_nonbody_field
@@ -153,7 +156,7 @@ template <size_t FieldIndex, typename T>
   if constexpr (!get_field_encoding<FieldIndex, T>().empty())
     return decode_value<field_encoding_v<T, FieldIndex>>(value, get_field<FieldIndex>(f));
   else
-    return parse_nonbody_from(value, get_field<FieldIndex>(f));
+    return from_text(value, get_field<FieldIndex>(f));
 }
 
 }  // namespace svarg::cxx
