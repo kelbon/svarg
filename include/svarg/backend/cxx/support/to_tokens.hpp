@@ -123,11 +123,8 @@ void object_fields_to_tokens(const T& v, W& w) {
     if (is_field_present<I>(v)) {
       write_field_key<T, I>(w);
       // необязательное поле в optional/box: присутствует - значит не пусто
-      if constexpr (!info.required && requires {
-                      field.has_value();
-                      *field;
-                    })
-        write_tokens(*field, w);
+      if constexpr (!info.required)
+        write_tokens(deoptional(field), w);
       else
         write_tokens(field, w);
     } else if constexpr (info.null_when_absent) {

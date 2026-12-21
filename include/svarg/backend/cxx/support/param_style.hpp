@@ -109,7 +109,7 @@ consteval bool all_fields_plain() {
 
 template <typename V>
 consteval param_kind_e param_kind_of() {
-  using U = svarg::noexport::deoptional_type_t<V>;
+  using U = std::remove_cvref_t<decltype(deoptional(std::declval<V>()))>;
   if constexpr (is_plain_value<U>) {
     return param_kind_e::plain;
   } else if constexpr (!std::is_void_v<typename noexport::array_items_type<U>::type>) {
@@ -296,7 +296,7 @@ template <typename V>
 template <param_location_e L, size_t I, typename T>
 [[nodiscard]] std::string serialize_param_field(const T& params, std::string_view separator = {}) {
   static_assert(L == param_location_e::path || L == param_location_e::header);
-  using V = svarg::noexport::deoptional_type_t<std::remove_cvref_t<decltype(get_field<I>(params))>>;
+  using V = deoptional_field_type<I, T>;
   constexpr param_kind_e kind = param_kind_of<V>();
   constexpr param_style_e style = L == param_location_e::path ? style_of<T, I>() : param_style_e::default_;
   constexpr bool explode = explode_of<L, T, I>();
@@ -353,7 +353,7 @@ template <param_location_e L, size_t I, typename T>
 template <param_location_e L, size_t I, typename T>
 [[nodiscard]] error_code parse_param_field(std::string_view raw, T& params) {
   static_assert(L == param_location_e::path || L == param_location_e::header);
-  using V = svarg::noexport::deoptional_type_t<std::remove_cvref_t<decltype(get_field<I>(params))>>;
+  using V = deoptional_field_type<I, T>;
   constexpr param_kind_e kind = param_kind_of<V>();
   constexpr param_style_e style = L == param_location_e::path ? style_of<T, I>() : param_style_e::default_;
   constexpr bool explode = explode_of<L, T, I>();
@@ -441,7 +441,7 @@ void serialize_param_pairs(const T& params, auto&& emit) {
   if constexpr (!content_encoding_of<T, I>().empty()) {
     emit(name, enc(serialize_nonbody_field<I>(params)));
   } else {
-    using V = svarg::noexport::deoptional_type_t<std::remove_cvref_t<decltype(get_field<I>(params))>>;
+    using V = deoptional_field_type<I, T>;
     constexpr param_kind_e kind = param_kind_of<V>();
     constexpr param_style_e style = L == param_location_e::query ? style_of<T, I>() : param_style_e::default_;
     constexpr bool explode = explode_of<L, T, I>();
@@ -563,8 +563,7 @@ struct param_pairs_parser {
 
  private:
   template <size_t I>
-  using field_t =
-      svarg::noexport::deoptional_type_t<std::remove_cvref_t<decltype(get_field<I>(std::declval<T&>()))>>;
+  using field_t = deoptional_field_type<I, T>;
 
   template <size_t I>
   [[nodiscard]] error_code on_field(std::string_view raw_value) {

@@ -82,13 +82,7 @@ template <typename H>
 template <an_object T, size_t I>
 void serialize_part(const T& obj, std::string_view boundary, bool form_data, http_body& body) {
   constexpr std::string_view media_type = field_media_type<T, I>();
-  const auto& field = get_field<I>(obj);
-  const auto& f = [&]() -> decltype(auto) {
-    if constexpr (requires { field.has_value(); })
-      return *field;
-    else
-      return field;
-  }();
+  const auto& f = deoptional(get_field<I>(obj));
   std::string out = std::format("--{}\r\n", boundary);
   if (form_data) {
     // имя свойства в кавычках, `"` и `\` экранируются
