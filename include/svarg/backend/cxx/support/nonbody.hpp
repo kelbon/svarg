@@ -23,7 +23,7 @@
 namespace svarg::cxx {
 
 // используется для параметров path/query/header/cookie, полей form, text/plain, частей multipart
-// если специализации нет, используется to/json json
+// если специализации нет, используется to/from json
 template <typename T>
 struct to_text_value {
   using svarg_not_specialized = int;
@@ -39,10 +39,12 @@ struct from_text_value {
 };
 
 template <typename T>
-constexpr bool has_to_text_value = !requires { typename to_text_value<T>::svarg_not_specialized; };
+constexpr bool has_to_text_value =
+    !requires { typename to_text_value<std::remove_cvref_t<T>>::svarg_not_specialized; };
 
 template <typename T>
-constexpr bool has_from_text_value = !requires { typename from_text_value<T>::svarg_not_specialized; };
+constexpr bool has_from_text_value =
+    !requires { typename from_text_value<std::remove_cvref_t<T>>::svarg_not_specialized; };
 
 template <typename V>
 const V& deoptional(const V& v) {

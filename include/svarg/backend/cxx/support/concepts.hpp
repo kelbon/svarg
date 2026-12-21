@@ -29,22 +29,6 @@
 
 // описание генерируемых по умолчанию структур - операций и схем
 
-namespace svarg::noexport {
-
-template <typename T>
-struct deoptional_type : std::type_identity<T> {};
-
-template <typename T>
-struct deoptional_type<std::optional<T>> : std::type_identity<T> {};
-
-template <typename T>
-struct deoptional_type<metel::box<T>> : std::type_identity<T> {};
-
-template <typename T>
-using deoptional_type_t = typename deoptional_type<std::decay_t<T>>::type;
-
-}  // namespace svarg::noexport
-
 namespace svarg::cxx {
 
 template <typename T>

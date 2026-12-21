@@ -73,13 +73,17 @@ constexpr std::string_view default_media_type() {
   return is_plain_value<T> ? "text/plain" : "application/json";
 }
 
+template <size_t I, typename T>
+using deoptional_field_type =
+    std::remove_cvref_t<decltype(deoptional(get_field<I>(std::declval<std::remove_cv_t<T>&>())))>;
+
 // медиа тип свойства I объекта T (поле form/multipart тела): encoding.contentType или по умолчанию
 template <typename T, size_t I>
 constexpr std::string_view field_media_type() {
   if constexpr (constexpr std::string_view enc = get_field_encoding<I, T>(); !enc.empty()) {
     return enc;
   } else {
-    using F = svarg::noexport::deoptional_type_t<decltype(get_field<I>(std::declval<T&>()))>;
+    using F = deoptional_field_type<I, T>;
     return default_media_type<typename part_value<F>::type>();
   }
 }
