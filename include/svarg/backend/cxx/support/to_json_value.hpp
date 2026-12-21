@@ -23,7 +23,7 @@ template <cxx::an_fundamental T>
 struct to_json_value<T> {
   static boost::json::value operator()(const T& v) {
     boost::json::value j = to_json(get_special_field(v));
-    cxx::validate_required_schemas(j, v).rethrow_if_failed();
+    assert(!cxx::validate_parsed_schema(j, v).failed());
     return j;
   }
 };
@@ -32,7 +32,7 @@ template <cxx::an_array T>
 struct to_json_value<T> {
   static boost::json::value operator()(const T& v) {
     boost::json::value j = to_json(get_special_field(v));
-    cxx::validate_required_schemas(j, v).rethrow_if_failed();
+    assert(!cxx::validate_parsed_schema(j, v).failed());
     return j;
   }
 };
@@ -57,7 +57,7 @@ template <cxx::an_enum T>
 struct to_json_value<T> {
   static boost::json::value operator()(const T& v) {
     boost::json::value j = to_json(get_special_field(v));
-    cxx::validate_required_schemas(j, v).rethrow_if_failed();
+    assert(!cxx::validate_parsed_schema(j, v).failed());
     return j;
   }
 };
@@ -67,7 +67,7 @@ struct to_json_value<T> {
   static boost::json::value operator()(const T& v) {
     // для anyOf игнорируется дискриминатор при сериализации, пользователь сам должен указать правильный
     boost::json::value j = to_json(get_special_field(v));
-    cxx::validate_required_schemas(j, v).rethrow_if_failed();
+    assert(!cxx::validate_parsed_schema(j, v).failed());
     return j;
   }
 };
@@ -90,7 +90,7 @@ struct to_json_value<T> {
           j.get_object()[T::svarg_discriminator_field] = boost::json::string(discriminator);
       }
     }
-    cxx::validate_required_schemas(j, v).rethrow_if_failed();
+    assert(!cxx::validate_parsed_schema(j, v).failed());
     return j;
   }
 };
@@ -99,7 +99,7 @@ template <cxx::an_allof T>
 struct to_json_value<T> {
   static boost::json::value operator()(const T& v) {
     boost::json::value j = to_json(get_special_field(v));
-    cxx::validate_required_schemas(j, v).rethrow_if_failed();
+    assert(!cxx::validate_parsed_schema(j, v).failed());
     return j;
   }
 };
@@ -128,7 +128,7 @@ boost::json::value aggregate_to_json(const A& v) {
     for (auto&& [name, value] : cxx::get_additional_properties(v))
       obj[name] = to_json(value);
   }
-  cxx::validate_required_schemas(j, v).rethrow_if_failed();
+  assert(!cxx::validate_parsed_schema(j, v).failed());
   return j;
 }
 

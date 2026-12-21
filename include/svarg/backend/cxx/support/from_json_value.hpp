@@ -28,7 +28,7 @@ struct from_json_value<T> {
     error_code ec = try_from_json(j, get_special_field(v));
     if (ec)
       return ec;
-    return cxx::validate_required_schemas(j, v);
+    return cxx::validate_parsed_schema(j, v);
   }
 };
 
@@ -38,7 +38,7 @@ struct from_json_value<T> {
     error_code ec = try_from_json(j, get_special_field(v));
     if (ec)
       return ec;
-    return cxx::validate_required_schemas(j, v);
+    return cxx::validate_parsed_schema(j, v);
   }
 };
 
@@ -48,7 +48,7 @@ struct from_json_value<T> {
     error_code ec = try_from_json(j, get_special_field(v));
     if (ec)
       return ec;
-    return cxx::validate_required_schemas(j, v);
+    return cxx::validate_parsed_schema(j, v);
   }
 };
 
@@ -173,7 +173,7 @@ struct from_json_value<T> {
     }
     if (ec)
       return ec;
-    return cxx::validate_required_schemas(j, v);
+    return cxx::validate_parsed_schema(j, v);
   }
 };
 
@@ -183,7 +183,7 @@ struct from_json_value<T> {
     error_code ec = try_from_json(j, get_special_field(v));
     if (ec)
       return ec;
-    return cxx::validate_required_schemas(j, v);
+    return cxx::validate_parsed_schema(j, v);
   }
 };
 
@@ -239,7 +239,7 @@ struct from_json_value<T> {
     error_code ec = aggregate_from_json(v, j);
     if (ec)
       return ec;
-    return cxx::validate_required_schemas(j, v);
+    return cxx::validate_parsed_schema(j, v);
   }
 };
 

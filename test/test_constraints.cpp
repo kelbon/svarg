@@ -9,11 +9,11 @@ using namespace svarg::cxx;
 using svarg::arrayof;
 
 // доступ к полю по индексу, как у сгенерированных типов (svarg_field<I>)
-#define TEST_FIELDS(...)                                                  \
-  static constexpr bool svarg_has_field = true;                          \
-  template <size_t I>                                                    \
-  constexpr decltype(auto) svarg_field(this auto&& self) noexcept {      \
-    return std::get<I>(std::tie(__VA_ARGS__));                           \
+#define TEST_FIELDS(...)                                            \
+  static constexpr bool svarg_has_field = true;                     \
+  template <size_t I>                                               \
+  constexpr decltype(auto) svarg_field(this auto&& self) noexcept { \
+    return std::get<I>(std::tie(__VA_ARGS__));                      \
   }
 
 struct name_t {
@@ -245,26 +245,21 @@ TEST("parsed value is kept") {
 template <typename T>
 static bool parses_nonbody(std::string_view str) {
   T v;
-  return !parse_nonbody_from(str, v).failed();
+  return !from_text(str, v).failed();
 }
 
 TEST("nonbody string") {
   name_t v;
-  REQUIRE(!parse_nonbody_from("abc", v).failed());
+  REQUIRE(!from_text("abc", v).failed());
   REQUIRE(v.svarg_implfield == "abc");
   REQUIRE(!parses_nonbody<name_t>(R"("ab")"));  // кавычки - часть значения
   REQUIRE(!parses_nonbody<name_t>("a"));        // minLength
   REQUIRE(!parses_nonbody<name_t>("AB"));       // pattern
   REQUIRE(!parses_nonbody<short_name_t>("abcd"));
   REQUIRE(!parses_nonbody<short_name_t>("AB"));  // pattern требования
-  REQUIRE(serialize_nonbody_into(v) == "abc");
-  bool thrown = false;
-  try {
-    (void)serialize_nonbody_into(name_t{"A"});
-  } catch (svarg::validate_error&) {
-    thrown = true;
-  }
-  REQUIRE(thrown);
+  REQUIRE(to_text(v) == "abc");
+  name_t n{"A"};
+  REQUIRE(svarg::cxx::noexport::validate_nonbody(n).failed());
 }
 
 TEST("nonbody numbers") {
@@ -275,26 +270,26 @@ TEST("nonbody numbers") {
   REQUIRE(parses_nonbody<ratio_t>("1"));
   REQUIRE(!parses_nonbody<ratio_t>("0.5"));
   REQUIRE(!parses_nonbody<ratio_t>("x"));
-  REQUIRE(serialize_nonbody_into(even_t{4}) == "4");
+  REQUIRE(to_text(even_t{4}) == "4");
 }
 
 TEST("nonbody enums") {
   color_t c;
-  REQUIRE(!parse_nonbody_from("green", c).failed());
+  REQUIRE(!from_text("green", c).failed());
   REQUIRE(c.svarg_implfield == color_t::green);
   REQUIRE(!parses_nonbody<color_t>("blue"));
-  REQUIRE(serialize_nonbody_into(c) == "green");
+  REQUIRE(to_text(c) == "green");
 
   REQUIRE(parses_nonbody<level_t>("3"));
   REQUIRE(!parses_nonbody<level_t>("2"));
-  REQUIRE(serialize_nonbody_into(level_t{3}) == "3");
+  REQUIRE(to_text(level_t{3}) == "3");
 }
 
 TEST("nonbody optional") {
   std::optional<even_t> v;
-  REQUIRE(!parse_nonbody_from("4", v).failed());
+  REQUIRE(!from_text("4", v).failed());
   REQUIRE(v && v->svarg_implfield == 4);
-  REQUIRE(serialize_nonbody_into(v) == "4");
+  REQUIRE(to_text(*v) == "4");
 }
 
 namespace test_types {
@@ -309,11 +304,15 @@ struct date {
 }  // namespace test_types
 
 template <>
-struct svarg::cxx::text_value<test_types::date> {
-  static std::string serialize(const test_types::date& v) {
+struct svarg::cxx::to_text_value<test_types::date> {
+  std::string operator()(const test_types::date& v) const {
     return std::format("{:04}-{:02}-{:02}", v.y, v.m, v.d);
   }
-  static svarg::error_code parse(std::string_view s, test_types::date& v) {
+};
+
+template <>
+struct svarg::cxx::from_text_value<test_types::date> {
+  svarg::error_code operator()(std::string_view s, test_types::date& v) const {
     if (s.size() != 10 || s[4] != '-' || s[7] != '-' || !svarg::try_from_chars(s.substr(0, 4), v.y) ||
         !svarg::try_from_chars(s.substr(5, 2), v.m) || !svarg::try_from_chars(s.substr(8, 2), v.d))
       return svarg::parse_error("bad date `{}`", s);
@@ -325,15 +324,15 @@ TEST("nonbody user type") {
   using test_types::date;
   static_assert(is_plain_value<date> && is_plain_value<std::optional<date>>);
   date v;
-  REQUIRE(!parse_nonbody_from("2026-11-04", v).failed());
+  REQUIRE(!from_text("2026-11-04", v).failed());
   REQUIRE(v == date{2026, 11, 4});
-  REQUIRE(serialize_nonbody_into(v) == "2026-11-04");
-  REQUIRE(parse_nonbody_from("04.11.2026", v).failed());
+  REQUIRE(to_text(v) == "2026-11-04");
+  REQUIRE(from_text("04.11.2026", v).failed());
 
   std::optional<date> o;
-  REQUIRE(!parse_nonbody_from("2000-01-02", o).failed());
+  REQUIRE(!from_text("2000-01-02", o).failed());
   REQUIRE(o == date{2000, 1, 2});
-  // text/plain и параметры с `content:` тоже через text_value
+  // text/plain и параметры с `content:` тоже через to_text_value
   REQUIRE(encode_value<"text/plain">(*o) == "2000-01-02");
 }
 

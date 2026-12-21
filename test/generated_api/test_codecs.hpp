@@ -26,7 +26,7 @@ struct kv_codec {
     FOR_EACH_FIELD_INDEX_OF(T) {
       if (is_field_present<I>(obj))
         s += std::format("{}{}={}", s.empty() ? "" : ";", get_field_name<I, T>(),
-                         serialize_nonbody_into(get_field<I>(obj)));
+                         to_text(deoptional(get_field<I>(obj))));
     };
     append(out, s);
   }
@@ -40,7 +40,7 @@ struct kv_codec {
       if (!i || eq == pair.npos)
         return svarg::parse_error("bad kv pair `{}`", pair);
       svarg::error_code ec = visit_field_index<fields_count<T>()>(
-          [&]<size_t I>() { return parse_nonbody_from(pair.substr(eq + 1), get_field<I>(out)); }, *i);
+          [&]<size_t I>() { return from_text(pair.substr(eq + 1), get_field<I>(out)); }, *i);
       if (ec)
         return ec;
     }
@@ -84,11 +84,15 @@ struct point {
 
 // текст (параметры) и JSON для типа формата
 template <>
-struct svarg::cxx::text_value<test_codecs::date> {
-  static std::string serialize(const test_codecs::date& v) {
+struct svarg::cxx::to_text_value<test_codecs::date> {
+  std::string operator()(const test_codecs::date& v) const {
     return std::format("{:04}-{:02}-{:02}", v.y, v.m, v.d);
   }
-  static svarg::error_code parse(std::string_view s, test_codecs::date& v) {
+};
+
+template <>
+struct svarg::cxx::from_text_value<test_codecs::date> {
+  svarg::error_code operator()(std::string_view s, test_codecs::date& v) const {
     if (s.size() != 10 || s[4] != '-' || s[7] != '-' || !svarg::try_from_chars(s.substr(0, 4), v.y) ||
         !svarg::try_from_chars(s.substr(5, 2), v.m) || !svarg::try_from_chars(s.substr(8, 2), v.d))
       return svarg::parse_error("bad date `{}`", s);
@@ -99,7 +103,7 @@ struct svarg::cxx::text_value<test_codecs::date> {
 template <>
 struct svarg::to_json_value<test_codecs::date> {
   boost::json::value operator()(const test_codecs::date& v) const {
-    return boost::json::string(svarg::cxx::text_value<test_codecs::date>::serialize(v));
+    return boost::json::string(svarg::cxx::to_text_value<test_codecs::date>{}(v));
   }
 };
 
@@ -107,7 +111,7 @@ struct svarg::to_json_value<test_codecs::date> {
 template <>
 struct svarg::cxx::to_tokens<test_codecs::date> {
   static void operator()(const test_codecs::date& v, auto& w) {
-    w.on_string(svarg::cxx::text_value<test_codecs::date>::serialize(v));
+    w.on_string(svarg::cxx::to_text_value<test_codecs::date>{}(v));
   }
 };
 
@@ -116,7 +120,7 @@ struct svarg::from_json_value<test_codecs::date> {
   svarg::error_code operator()(const boost::json::value& j, test_codecs::date& v) const {
     if (!j.is_string())
       return svarg::parse_error("date must be a string");
-    return svarg::cxx::text_value<test_codecs::date>::parse(j.get_string(), v);
+    return svarg::cxx::from_text_value<test_codecs::date>{}(j.get_string(), v);
   }
 };
 

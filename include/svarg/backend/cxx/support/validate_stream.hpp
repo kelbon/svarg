@@ -110,8 +110,7 @@ tokens_consumer from_tokens_with_requirements(T& v, sax_token& tok, metel::typel
   }(std::index_sequence_for<Schemas...>{});
   co_yield dd::elements_of(feed_in_parallel(main, requirements.parsers, requirements.errors));
   requirements.rethrow_first_error();
-  if constexpr (has_constraints<T>)
-    check_constraints(v).rethrow_if_failed();
+  validate_constraints(v).rethrow_if_failed();
 }
 
 template <typename T>
