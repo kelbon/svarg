@@ -1,6 +1,6 @@
 #pragma once
 
-#include "common_types.hpp"
+#include "api/svarg_common.hpp"
 
 namespace api::paths::_ping::get::responses::_200::content::application_json {
 

@@ -150,7 +150,7 @@ std::string renderer::render_server(const std::vector<const ir::operation*>& ope
                          r.op->id, method, r.path);
   }
 
-  std::string result = render_file_begin();
+  std::string result = render_file_begin(spec);
   result += "#include \"svarg/backend/cxx/support/router.hpp\"\n\n";
   for (auto* op : operations)
     result += std::format("#include \"{}\"\n", make_file_path(*op, options, /*is_webhook=*/false));
@@ -251,7 +251,7 @@ std::string renderer::render_client(const std::vector<const ir::operation*>& ope
   assert(!operations.empty());
   std::string res;
 
-  res += render_file_begin();
+  res += render_file_begin(spec);
   for (auto* op : operations)
     res += std::format("#include \"{}\"\n", make_file_path(*op, options, /*is_webhook=*/false));
 

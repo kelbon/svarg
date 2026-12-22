@@ -1,6 +1,6 @@
 #pragma once
 
-#include "common_types.hpp"
+#include "api/svarg_common.hpp"
 
 #include "svarg/backend/cxx/support/router.hpp"
 

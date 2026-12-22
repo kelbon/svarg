@@ -87,4 +87,5 @@ For the spec `shop.yaml` - the `shop/` directory:
 - `server.hpp`, `client.hpp` - if the spec has operations
 - `operations/<operationId>.hpp`, `schemas/...` - a header per operation and per schema
 - `all_schemas.hpp`, `all_operations.hpp`, `all_webhooks.hpp` - everything together
+- `svarg_common.hpp` - the runtime and `FILE_PREFIX`, included by all other headers
 - `shop.cpp` (and `shop_1.cpp`... when `SOURCES_PER_SPEC` > 1 is given) - server, client, parsing and serialization of operations
