@@ -247,7 +247,7 @@ std::string renderer::render_instantiations(const ir::operation& op, bool is_ext
 }
 
 render_result renderer::render_operation(const ir::operation& op, bool is_webhook) const {
-  std::string result = render_file_begin();
+  std::string result = render_file_begin(op.spec);
 
   // обращения все из root, так как обращаемся из /paths в /components/schemas
   json_pointer paths("/paths");

@@ -20,4 +20,3 @@ paths:
                     example: ok
                 required:
                   - status
- 

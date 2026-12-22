@@ -792,7 +792,7 @@ std::string renderer::render_open_string_enum(const ir::enum_schema& e, const ir
 }
 
 render_result renderer::render_schema(const ir::schema& s) const {
-  std::string file_begin = render_file_begin();
+  std::string file_begin = render_file_begin(s.spec);
   // ограничения рендерятся внутрь владельца, своего файла нет
   if (s.type.is_constraints())
     return {.filename = {}, .rendered = {}};

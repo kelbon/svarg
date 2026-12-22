@@ -87,4 +87,5 @@ if (auto* ok = r.get_if_200())
 - `server.hpp`, `client.hpp` - если в спеке есть операции
 - `operations/<operationId>.hpp`, `schemas/...` - по заголовку на операцию и схему
 - `all_schemas.hpp`, `all_operations.hpp`, `all_webhooks.hpp` - всё вместе
+- `svarg_common.hpp` - рантайм и `FILE_PREFIX`, его включают все остальные заголовки
 - `shop.cpp` (и `shop_1.cpp`... при указанном `SOURCES_PER_SPEC`> 1) - сервер, клиент, разбор и сериализация операций

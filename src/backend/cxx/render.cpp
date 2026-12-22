@@ -22,12 +22,16 @@ std::pair<std::string, std::string> parse_format_option(std::string_view arg) {
   return {std::string(arg.substr(0, eq)), std::string(arg.substr(eq + 1))};
 }
 
-// начало каждого сгенерированного заголовка: рантайм и file_prefix пользователя (его кодеки и т.п.)
-std::string renderer::render_file_begin() const {
+std::string renderer::render_file_begin(std::string_view spec) const {
+  return std::format("#pragma once\n\n#include \"{}/svarg_common.hpp\"\n\n", spec);
+}
+
+// рантайм и file_prefix
+std::string renderer::render_common_header() const {
   std::string r = "#pragma once\n\n#include \"common_types.hpp\"\n";
   if (!options.file_prefix.empty())
     r += std::format("\n{}\n", options.file_prefix);
-  return r + "\n";
+  return r;
 }
 
 std::string renderer::make_namespace(std::string_view spec, json_pointer jp) const {
@@ -140,6 +144,8 @@ std::vector<fs::path> renderer::render2cxx(fs::path output_dir,
     std::string all_webhooks;
   };
   std::map<std::string, all_files_content> spec2rendered;
+  for (const std::string& spec : sources_for)
+    spec2rendered[spec];
   if (ir.schemas) {
     for (auto& s : *ir.schemas) {
       // include только именованные, так как все неименованные (инлайн схемы) через них тоже подключатся, т.к.
@@ -162,6 +168,7 @@ std::vector<fs::path> renderer::render2cxx(fs::path output_dir,
     }
   }
   for (auto& [spec, all] : spec2rendered) {
+    write_file(output_dir / spec / "svarg_common.hpp", render_common_header());
     write_file(output_dir / spec / "all_schemas.hpp", all.all_schemas);
     write_file(output_dir / spec / "all_operations.hpp", all.all_operations);
     write_file(output_dir / spec / "all_webhooks.hpp", all.all_webhooks);

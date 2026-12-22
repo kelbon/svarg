@@ -138,7 +138,7 @@ function(svarg_generate_cxx)
 
     # --- 2. Сгенерированные .cpp ------------------------------------------
     # svarg на каждую входную спеку пишет <имя>/<имя>.cpp и <имя>/<имя>_1..N-1.cpp (имя - имя файла без
-    # расширения), даже если они пустые. Заголовки - побочный продукт, их список CMake не нужен.
+    # расширения), даже если они пустые
     # Порядок - по именам спек, как цели в депфайле svarg: ninja сверяет первую цель депфайла с первым
     # выходом команды и, если они разные, перезапускает генерацию на каждой сборке
     set(names "")
@@ -149,8 +149,12 @@ function(svarg_generate_cxx)
     list(REMOVE_DUPLICATES names)
     list(SORT names)
     set(srcs "")
+    # на каждую спеку генерируется специальный файл от которого зависят все хедера спеки
+    # таким образом сборка узнаёт о изменениях до генерации, иначе генерация создавала бы изменения для пересборки ещё раз
+    set(spec_generated_tags "")
     foreach(name IN LISTS names)
         list(APPEND srcs "${out_dir}/${name}/${name}.cpp")
+        list(APPEND spec_generated_tags "${out_dir}/${name}/svarg_common.hpp")
         math(EXPR last_part "${sources_per_spec} - 1")
         if(last_part GREATER 0)
             foreach(i RANGE 1 ${last_part})
@@ -163,7 +167,7 @@ function(svarg_generate_cxx)
     # остальные зависимости (спеки, на которые ссылаются входные) svarg пишет в депфайл: все прочитанные файлы
     set(depfile "${CMAKE_CURRENT_BINARY_DIR}/${ARGS_TARGET}.svarg.d")
     add_custom_command(
-        OUTPUT ${srcs}
+        OUTPUT ${srcs} ${spec_generated_tags}
         COMMAND "${SVARG_GENERATOR_EXECUTABLE}" --depfile "${depfile}" ${svarg_args}
         DEPENDS ${spec_files} svarg_generator "${SVARG_GENERATOR_EXECUTABLE}"
         DEPFILE "${depfile}"

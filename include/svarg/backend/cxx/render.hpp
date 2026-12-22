@@ -62,7 +62,7 @@ struct render_options {
 struct field_render_info {
   std::optional<std::string> encoding;  // медиа тип значения
   std::optional<bool> explode;          // массивы/объекты в параметрах, если указано явно
-  std::optional<std::string> style;  // стиль параметра (cxx::param_style_e), если не по умолчанию
+  std::optional<std::string> style;     // стиль параметра (cxx::param_style_e), если не по умолчанию
   bool null_when_absent = false;        // x-null-when-absent объекта
 };
 
@@ -165,6 +165,7 @@ struct renderer {
     generated.push_back(path);
     if (options.dry_run)
       return;
+    fs::create_directories(path.parent_path());
     write_into(path, content);
   }
   // пишет все файлы `renders`, возвращает вектор неповторяющихся путей
@@ -172,8 +173,11 @@ struct renderer {
   std::vector<fs::path> render_all_schemas(fs::path output_dir) const;
   std::vector<fs::path> render_all_operations(fs::path output_dir, const std::set<ir::operation>& ops,
                                               bool is_webhooks) const;
-  // начало каждого заголовка: pragma once, рантайм, file_prefix
-  std::string render_file_begin() const;
+  // начало каждого заголовка: pragma once и <spec>/svarg_common.hpp
+  std::string render_file_begin(std::string_view spec) const;
+  // <spec>/svarg_common.hpp: рантайм, file_prefix. Его включают все заголовки спеки, по нему сборка узнаёт,
+  // что они перегенерированы (см. svarg_generate_cxx)
+  std::string render_common_header() const;
   // неймспейс для того, что лежит по `jp` (без последнего сегмента - это имя). Сегменты, которые сами
   // являются схемами, получают inline_scope_suffix
   std::string make_namespace(std::string_view spec, json_pointer jp) const;
