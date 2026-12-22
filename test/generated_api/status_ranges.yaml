@@ -1,0 +1,19 @@
+# ответы 2XX и 4XX (см. test_status_ranges.cpp)
+openapi: 3.1.0
+info: {title: status_ranges, version: "1"}
+paths:
+  /x:
+    get:
+      operationId: getX
+      responses:
+        "200": {description: ok}
+        2XX:
+          description: other success
+          content: {application/json: {schema: {type: object, required: [a], properties: {a: {type: string}}}}}
+        4XX: {description: client error}
+        default: {description: other}
+  /only_range:
+    get:
+      operationId: onlyRange
+      responses:
+        5XX: {description: server error}
