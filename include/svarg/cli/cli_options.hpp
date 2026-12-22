@@ -38,6 +38,9 @@ template <typename CliOpts>
     case allow_remove_e::only_inline_schemas:
       options.ir_opts.allow_rm_unused = ir::remove_category_e::only_inline_schemas;
       break;
+    case allow_remove_e::simple:
+      options.ir_opts.allow_rm_unused = ir::remove_category_e::simple;
+      break;
     case allow_remove_e::any:
       options.ir_opts.allow_rm_unused = ir::remove_category_e::any;
       break;

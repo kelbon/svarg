@@ -10,6 +10,7 @@ namespace svarg::ir {
 enum struct remove_category_e {
   noone = 0,            // не удалять никого
   only_inline_schemas,  // те, у которых нет имён
+  simple,               // безымянные и простые типа UserId: {type: string} (заменяется на string)
   any,                  // какая угодно неспользуемая схема
 };
 

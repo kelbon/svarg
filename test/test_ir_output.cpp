@@ -10,9 +10,9 @@
 
 #include "svarg/backend/cxx/render.hpp"
 
-// для некоторых схем не генерируется, так как они простые и это ожидаемо
-// (тривиальные схемы превращаются сразу в фундаментальную ссылку)
+// без проходов в IR есть все схемы, в том числе простые (их убирает pass_rm_trivial_schemas)
 std::unordered_set<std::string> a_jsonptrs{
+    "/paths/~1users~1{userId}/get/parameters/1/schema",
     "/components/schemas/User",
     "/components/schemas/UserPatch",
     "/components/schemas/OrderStatusEvent",
@@ -72,6 +72,8 @@ std::unordered_set<std::string> b_jsonptrs{
     "/paths/~1items~1{itemId}/get/parameters/1/schema",
     "/paths/~1orders~1{orderId}/get/parameters/0/schema",
     "/components/schemas/Unused",
+    "/components/schemas/Unused/properties/f1",
+    "/components/schemas/Unused/properties/f2",
     "/components/schemas/UnusedSelfRecursive",
     "/paths/~1items~1{itemId}/get/responses/200/content/application~1json/schema",
     // сгенерированные через $ref с перекрытым полем

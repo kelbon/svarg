@@ -1,0 +1,90 @@
+"schemas":
+  - "spec": "spec"
+    "jsonptr": "/components/schemas/Limited"
+    "name": "Limited"
+    "type":
+      "fundamental": "string"
+    "required":
+      - "spec": "spec"
+        "jsonptr": "/components/schemas/Limited/constraints"
+  - "spec": "spec"
+    "jsonptr": "/components/schemas/Limited/constraints"
+    "type":
+      "constraints":
+        "maxLength": 5
+  - "spec": "spec"
+    "jsonptr": "/components/schemas/Obj"
+    "name": "Obj"
+    "type":
+      "object":
+        "fields":
+          - "type":
+              "name": "Str"
+              "spec": "spec"
+              "jsonptr": "/components/schemas/Str"
+            "name": "named"
+            "required": false
+          - "type":
+              "spec": "@string@"
+            "name": "inline"
+            "required": false
+          - "type":
+              "spec": "spec"
+              "jsonptr": "/components/schemas/Obj/properties/openEnum"
+            "name": "openEnum"
+            "required": false
+          - "type":
+              "spec": "spec"
+              "jsonptr": "/components/schemas/Obj/properties/notOpenEnum"
+            "name": "notOpenEnum"
+            "required": false
+  - "spec": "spec"
+    "jsonptr": "/components/schemas/Obj/properties/notOpenEnum"
+    "type":
+      "anyOf":
+        "schemas":
+          - "spec": "spec"
+            "jsonptr": "/components/schemas/Obj/properties/notOpenEnum/anyOf/0"
+          - "name": "Limited"
+            "spec": "spec"
+            "jsonptr": "/components/schemas/Limited"
+  - "spec": "spec"
+    "jsonptr": "/components/schemas/Obj/properties/notOpenEnum/anyOf/0"
+    "type":
+      "enum":
+        "type":
+          "spec": "@string@"
+        "values":
+          - "a"
+          - "b"
+  - "spec": "spec"
+    "jsonptr": "/components/schemas/Obj/properties/openEnum"
+    "type":
+      "enum":
+        "type":
+          "spec": "@string@"
+        "values":
+          - "a"
+          - "b"
+        "open": true
+  - "spec": "spec"
+    "jsonptr": "/components/schemas/Obj/properties/openEnum/anyOf/0"
+    "type":
+      "enum":
+        "type":
+          "spec": "@string@"
+        "values":
+          - "a"
+          - "b"
+  - "spec": "spec"
+    "jsonptr": "/components/schemas/Str"
+    "name": "Str"
+    "type":
+      "fundamental": "string"
+  - "spec": "spec"
+    "jsonptr": "/components/schemas/Unused"
+    "name": "Unused"
+    "type":
+      "fundamental": "integer"
+    "meta":
+      "svarg-description": "not used"

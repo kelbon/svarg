@@ -19,6 +19,8 @@
 #                                                               # must be declared in FILE_PREFIX
 #       UNIQUE_NAMES true                                       # optional, default false
 #                                                               # maps to --simple-identifiers false/true
+#       ALLOW_REMOVE only_inline_schemas                        # optional, default simple
+#                                                               # maps to --allow-remove
 #   )
 #
 #   target_link_libraries(my_app PRIVATE users_api_generated)
@@ -32,7 +34,7 @@ include_guard(GLOBAL)
 
 function(svarg_generate_cxx)
     set(oneValueArgs TARGET SPECS_DIR OUT_DIR SOURCES_PER_SPEC FILE_PREFIX TASK_CONTEXT
-                     UNIQUE_NAMES)
+                     UNIQUE_NAMES ALLOW_REMOVE)
     set(multiValueArgs SPECS INCLUDE_DIRS STREAM_CONTENT_TYPES FORMATS)
     cmake_parse_arguments(ARGS "" "${oneValueArgs}" "${multiValueArgs}" ${ARGN})
 
@@ -103,6 +105,11 @@ function(svarg_generate_cxx)
         list(APPEND names_args --simple-identifiers false)
     endif()
 
+    set(allow_remove simple)
+    if(ARGS_ALLOW_REMOVE)
+        set(allow_remove "${ARGS_ALLOW_REMOVE}")
+    endif()
+
     # svarg собран с поддержкой $ref по URL - значит, она нужна
     set(network_args "")
     if(SVARG_ENABLE_NETWORK_REFS)
@@ -126,6 +133,7 @@ function(svarg_generate_cxx)
 
     set(svarg_args "--out" "${out_dir}" "--specs-dir" "${specs_dir}" ${include_args} ${stream_args}
         ${format_args} ${prefix_args} ${task_context_args} ${sources_args} ${names_args} ${network_args}
+        --allow-remove "${allow_remove}"
         ${spec_files})
 
     # --- 2. Сгенерированные .cpp ------------------------------------------

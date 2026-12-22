@@ -239,5 +239,22 @@ TEST("merge equal schemas") {
                     &ir::pass_merge_equal_schemas));
 }
 
+// именованная простая схема удаляется при simple и any, инлайн - всегда. Открытый enum получается и из ссылки на
+// именованную строку
+TEST("named simple schemas") {
+  openapi_options opts;
+  opts.ir_opts.enable_optimizations = false;
+  auto no_pass = [](ir::ir_object ir, const ir::ir_options&) { return ir::pass_result{std::move(ir), 0}; };
+  for (auto allow : {ir::remove_category_e::noone, ir::remove_category_e::only_inline_schemas}) {
+    opts.ir_opts.allow_rm_unused = allow;
+    REQUIRE(test_spec("named_simple_schemas/spec.yaml", "named_simple_schemas/output.yaml", opts, no_pass));
+  }
+  for (auto allow : {ir::remove_category_e::simple, ir::remove_category_e::any}) {
+    opts.ir_opts.allow_rm_unused = allow;
+    REQUIRE(
+        test_spec("named_simple_schemas/spec.yaml", "named_simple_schemas/output_simple.yaml", opts, no_pass));
+  }
+}
+
 REGISTER_TEST_LISTENER(moko3::gtest_listener);
 MOKO3_MAIN;

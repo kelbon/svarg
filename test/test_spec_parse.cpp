@@ -41,7 +41,7 @@ TEST("generate ir from openapi") {
       {"./test_specs/TS29510_Nnrf_NFDiscovery.yaml", "./test_specs/TS29571_CommonData.yaml"},
       {.ir_opts = {.allow_rm_unused = svarg::ir::remove_category_e::noone}});
 
-  REQUIRE(o.schemas && o.schemas->size() == 2125);
+  REQUIRE(o.schemas && o.schemas->size() == 2153);
   REQUIRE(o.operations && o.operations->size() == 6);
   REQUIRE(o.webhooks && o.webhooks->size() == 1);
 }
@@ -52,7 +52,7 @@ TEST("generate ir with allofs") {
       svarg::openapi2ir(std::filesystem::current_path(), {"./test_specs/TS26512_EventExposure.yaml"},
                         {.ir_opts = {.allow_rm_unused = svarg::ir::remove_category_e::noone}});
 
-  REQUIRE(o.schemas && o.schemas->size() == 188);
+  REQUIRE(o.schemas && o.schemas->size() == 192);
   REQUIRE(!o.operations);
   REQUIRE(!o.webhooks);
 }

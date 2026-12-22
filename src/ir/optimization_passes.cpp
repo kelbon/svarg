@@ -62,26 +62,20 @@ pass_result pass_rm_trivial_schemas(ir_object ir, const ir_options& options) {
   if (!ir.schemas)
     return {std::move(ir), 0};
   ir.validate();
-  auto it = ir.schemas->begin();
-  auto e = ir.schemas->end();
+  auto need_remove = [&](const schema& s) {
+    return s.is_trivial() && (!s.name || options.allow_rm_unused >= remove_category_e::simple);
+  };
   size_t count = 0;
-  for (; it != e;) {
-    auto& s = *it;
-    if (s.is_trivial() && (!s.name || options.allow_rm_unused == remove_category_e::any)) {
-      schema_ref replace = make_fundamental_ref(std::get<fundamental_e>(s.type.data));
-      auto foo = [&](schema_ref& r) {
-        if (r.refers_to(s)) {
-          r = replace;
-          ++count;
-        }
-      };
-      schema_ref_vtor replacer(foo);
-      replacer.visit(ir);
-      it = ir.schemas->erase(it);
-    } else {
-      ++it;
+  auto foo = [&](schema_ref& r) {
+    auto it = ir.schemas->find(r);
+    if (it != ir.schemas->end() && need_remove(*it)) {
+      r = make_fundamental_ref(std::get<fundamental_e>(it->type.data));
+      ++count;
     }
-  }
+  };
+  schema_ref_vtor replacer(foo);
+  replacer.visit(ir);
+  std::erase_if(*ir.schemas, need_remove);
   if (ir.schemas->empty())
     ir.schemas.reset();
   SVARG_ASSERT(validate_ir_object(ir));
@@ -116,6 +110,7 @@ size_t do_pass_rm_unused_schemas(ir_object& ir, const ir_options& options) {
         case remove_category_e::noone:
           return false;
         case remove_category_e::only_inline_schemas:
+        case remove_category_e::simple:
           return it->name == std::nullopt;
         case remove_category_e::any:
           return true;
@@ -356,7 +351,12 @@ pass_result pass_open_enums(ir_object ir, const ir_options&) {
   if (!ir.schemas)
     return {std::move(ir), 0};
   access_schema get(*ir.schemas);
-  auto is_string = [](const schema_ref& r) { return r.is_fundamental(fundamental_e::string); };
+  auto is_string = [&](const schema_ref& r) {
+    if (r.is_fundamental())
+      return r.is_fundamental(fundamental_e::string);
+    const schema& s = get(r);
+    return s.is_trivial() && std::get<fundamental_e>(s.type.data) == fundamental_e::string;
+  };
   // перечисление строк без требований: требования сузили бы "любую строку"
   auto string_enum = [&](const schema_ref& r) -> const enum_schema* {
     if (r.is_fundamental())
