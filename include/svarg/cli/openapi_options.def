@@ -8,7 +8,7 @@ OPTION(clinok::multiarg<std::string>, include_dirs, "include directories. If not
 RENAME(include_dirs, "include-dirs")
 ALIAS(I, include-dirs)
 
-DECLARE_STRING_ENUM(allow_remove_e, noone, only_inline_schemas, any)
+DECLARE_STRING_ENUM(allow_remove_e, noone, only_inline_schemas, simple, any)
 OPTION(allow_remove_e, allow_remove, "which schemas optimization is allowed to remove", default("only_inline_schemas"))
 RENAME(allow_remove, "allow-remove")
 

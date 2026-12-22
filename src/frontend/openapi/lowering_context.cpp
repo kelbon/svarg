@@ -374,38 +374,6 @@ static ir::fundamental_e detect_enum_type(const arrayof<Any>& values) noexcept {
   return c;
 }
 
-[[nodiscard]] static std::optional<ir::schema_ref> try_simple(const schema_object& schema) {
-  SVARG_ASSERT(!schema.allow_always() && !schema.allow_never());
-  if (schema.enum_ || schema.const_ || schema.oneOf || schema.anyOf || schema.allOf || schema.not_)
-    return std::nullopt;
-  if (has_user_meta(schema.SVARG_META_KEYFIELD))
-    return std::nullopt;
-  if (has_constraints(schema))
-    return std::nullopt;
-  if (schema.if_ || schema.then || schema.else_ || schema.dependentSchemas || schema.dependentRequired)
-    return std::nullopt;
-  if (schema.type) {
-    if (schema.type->values.size() != 1)
-      return std::nullopt;
-    std::string_view type = schema.type->values.front();
-    if (type == "object" || type == "array")
-      return std::nullopt;
-
-    if ((type == "string" || type == "integer" || type == "number") && schema.format)
-      return std::nullopt;
-    if (schema.nullable && *schema.nullable)
-      return std::nullopt;
-    ir::fundamental_e e;
-    if (!efromstr(type, e))
-      throw bad_enum_value<ir::fundamental_e>(type);
-    return ir::make_fundamental_ref(e);
-  }
-  if (schema.nullable && *schema.nullable)
-    return std::nullopt;
-  // пустая схема типа type: {}
-  return ir::make_fundamental_ref(ir::fundamental_e::any);
-}
-
 /*
 - добавляет встреченные схемы в `schemas`. Как минимум один из schema + инлайн схемы
 - file - путь до текущего файла (относительно директории со спеками)
@@ -472,9 +440,6 @@ schema_or_ref lowering_context::schema_lowering(const schema_object& schema, con
     res.type.data = ir::fundamental_e::never;
     return ret_schema();
   }
-  // упрощение всяких type: string до фундаментальной ссылки
-  if (std::optional ref = try_simple(schema))
-    return schema_or_ref(std::move(*ref));
   res.type.data = ir::fundamental_e::any;  // позже заменится (или нет)
 
   // если нужно anyOf/... парсить как требования, а не как представление типа

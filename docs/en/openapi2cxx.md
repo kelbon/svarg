@@ -21,6 +21,7 @@ svarg_generate_cxx(
     SOURCES_PER_SPEC     4                                 # --sources-per-spec
     TASK_CONTEXT         my::task_ctx                      # --task-context
     UNIQUE_NAMES         <false/true>                      # --simple-identifiers true/false
+    ALLOW_REMOVE         only_inline_schemas               # --allow-remove, default "simple"
 )
 target_link_libraries(my_app PRIVATE api_generated)
 ```
@@ -172,7 +173,7 @@ Options that affect the generated code:
 | `--task-context` | | task context: server handlers and client `send` return `dd::task<T, context>` (e.g. for tracing). The type is declared in `--file-prefix` |
 | `--add-format` | | C++ type of a format: `string+date=my::date`, see [formats](cxx_format.md) |
 | `--ignore-requirements` | | do not check schema constraints and requirements: less code, incomplete validation |
-| `--allow-remove` | `only_inline_schemas` | which schemas the optimization may remove: `noone`, `only_inline_schemas`, `any` |
+| `--allow-remove` | `only_inline_schemas` | which schemas the optimization may remove: `noone`, `only_inline_schemas`, `simple`, `any` |
 
 Other options:
 

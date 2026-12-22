@@ -1,0 +1,17 @@
+openapi: 3.1.0
+info: {title: t, version: "1"}
+paths: {}
+components:
+  schemas:
+    Str: {type: string}
+    Limited: {type: string, maxLength: 5}
+    Unused: {type: integer, description: not used}
+    Obj:
+      type: object
+      properties:
+        named: {$ref: "#/components/schemas/Str"}
+        inline: {type: string}
+        # любая строка по ссылке - тоже открытый enum
+        openEnum: {anyOf: [{type: string, enum: [a, b]}, {$ref: "#/components/schemas/Str"}]}
+        # требования сужают строку, поэтому не открытый
+        notOpenEnum: {anyOf: [{type: string, enum: [a, b]}, {$ref: "#/components/schemas/Limited"}]}

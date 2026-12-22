@@ -21,6 +21,7 @@ svarg_generate_cxx(
     SOURCES_PER_SPEC     4                                 # --sources-per-spec
     TASK_CONTEXT         my::task_ctx                      # --task-context
     UNIQUE_NAMES         <false/true>                      # --simple-identifiers true/false
+    ALLOW_REMOVE         only_inline_schemas               # --allow-remove по умолчанию "simple"
 )
 target_link_libraries(my_app PRIVATE api_generated)
 ```
@@ -172,7 +173,7 @@ svarg-ir принимает опции чтения спек (`-s`, `-I`, `--all
 | `--task-context` | | контекст задач: обработчики сервера и `send` клиента возвращают `dd::task<T, контекст>` (например, для трассировки). Тип объявляется в `--file-prefix` |
 | `--add-format` | | C++ тип формата: `string+date=my::date`, см. [форматы](cxx_format.md) |
 | `--ignore-requirements` | | не проверять ограничения и требования схем: меньше кода, неполная проверка |
-| `--allow-remove` | `only_inline_schemas` | какие схемы оптимизация может удалять: `noone`, `only_inline_schemas`, `any` |
+| `--allow-remove` | `only_inline_schemas` | какие схемы оптимизация может удалять: `noone`, `only_inline_schemas`, `simple`, `any` |
 
 Остальные опции:
 
