@@ -117,8 +117,9 @@ rendered_with_name renderer::render_response(const ir::response_desc& rsp, std::
       // имя совпадает с полем, которое не генерируется когда есть чёткий статус
       result += std::format("static constexpr int status = {};\n\n", rsp.status.to_string());
     else
-      result += std::format("static constexpr status_range_e status_range = status_range_e::{};\n\n",
-                            rsp.status.to_string());
+      result += std::format(
+          "static constexpr svarg::status_range_e status_range = svarg::status_range_e::_{};\n\n",
+          rsp.status.to_string());
   }
   if (rsp.is_default() || rsp.is_range())
     result += "int status = 0;\n";
@@ -386,7 +387,7 @@ render_result renderer::render_operation(const ir::operation& op, bool is_webhoo
     // затам ренжи, чтобы более специализированный был проверен раньше
     for (auto&& [struct_name, r] : statuses(/*ranges=*/true)) {
       result += std::format(
-          "if (svarg::match_status_range<status_range_e::{}>(status)) return vtor.template "
+          "if (svarg::match_status_range<svarg::status_range_e::_{}>(status)) return vtor.template "
           "operator()<{}>();\n",
           r.status.to_string(), struct_name);
     }

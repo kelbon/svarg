@@ -76,3 +76,12 @@ svarg_generate_cxx(
 )
 target_include_directories(test_task_context_api PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/generated_api")
 target_link_libraries(test_task_context PRIVATE test_task_context_api)
+
+# test_status_ranges - generated_api/status_ranges.yaml: ответы 2XX, 4XX
+svarg_generate_cxx(
+    TARGET       test_status_ranges_api
+    SPECS_DIR    ${CMAKE_CURRENT_SOURCE_DIR}/generated_api
+    OUT_DIR      ${CMAKE_CURRENT_BINARY_DIR}/generated_status_ranges
+    SPECS        status_ranges.yaml
+)
+target_link_libraries(test_status_ranges PRIVATE test_status_ranges_api)
