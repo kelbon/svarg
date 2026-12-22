@@ -170,7 +170,7 @@ std::string renderer::render_server(const std::vector<const ir::operation*>& ope
     // перегрузка в наследнике скрывает остальные при вызове через наследника (нужен using server::handle),
     // сам сервер вызывает их через базу
     result += std::format("virtual {} handle({}, hidi::http_request, hidi::request_context) = 0;\n\n",
-                          task_type("hidi::http_response"), make_cxx_ident(op->id, options));
+                          task_type("hidi::http_response"), operation_ref(*op));
   }
 
   result += std::format(
@@ -183,12 +183,12 @@ std::string renderer::render_server(const std::vector<const ir::operation*>& ope
       "hidi::request_context) {{\n"
       "co_return ::svarg::cxx::bad_request_response(ec);\n}}\n\n"
       "// маршрут пользователя: id >= user_route_begin\n"
-      "virtual {1} on_user_route(size_t, hidi::http_request req, "
+      "virtual {1} on_user_route(std::size_t, hidi::http_request req, "
       "hidi::request_context ctx) {{\n"
       "return on_unknown_operation(std::move(req), std::move(ctx));\n}}\n\n"
       "dd::task<hidi::http_response> handle_request(hidi::http_request req, hidi::request_context ctx) "
       "override;\n\n"
-      "static constexpr size_t user_route_begin = {0};\n\n"
+      "static constexpr std::size_t user_route_begin = {0};\n\n"
       "static constexpr std::string_view base_path = {2};\n\n"
       "::svarg::cxx::router& routes() noexcept {{\nreturn routes_;\n}}\n\n"
       "const ::svarg::cxx::router& routes() const noexcept {{\nreturn routes_;\n}}\n\n"
@@ -236,7 +236,7 @@ std::string renderer::render_server(const std::vector<const ir::operation*>& ope
         "return t;\n"
         "return {};\n"
         "}}\n",
-        i, make_cxx_ident(r.op->id, options), render_string(r.base_path),
+        i, operation_ref(*r.op), render_string(r.base_path),
         plain("on_bad_request(std::move(req), std::move(ec), std::move(ctx))"),
         plain("handle(std::move(op), std::move(req), std::move(ctx))"));
   }
@@ -283,7 +283,7 @@ std::string renderer::render_client(const std::vector<const ir::operation*>& ope
     res += std::format("std::string base_path = {};\n\n", render_string(server_base_path(first)));
 
     for (auto* op : ops) {
-      auto opname = make_cxx_ident(op->id, options);
+      auto opname = operation_ref(*op);
       // перегрузки send по типу операции. Если среди ответов есть поток, его тело отдаётся колбэком по мере
       // прихода, остальные ответы разбираются как обычно
       if (has_stream_responses(*op)) {

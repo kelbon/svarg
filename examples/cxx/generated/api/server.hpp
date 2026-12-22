@@ -27,14 +27,14 @@ struct server : hidi::h2server {
   }
 
   // маршрут пользователя: id >= user_route_begin
-  virtual dd::task<hidi::http_response> on_user_route(size_t, hidi::http_request req,
+  virtual dd::task<hidi::http_response> on_user_route(std::size_t, hidi::http_request req,
                                                       hidi::request_context ctx) {
     return on_unknown_operation(std::move(req), std::move(ctx));
   }
 
   dd::task<hidi::http_response> handle_request(hidi::http_request req, hidi::request_context ctx) override;
 
-  static constexpr size_t user_route_begin = 1;
+  static constexpr std::size_t user_route_begin = 1;
 
   static constexpr std::string_view base_path = "";
 

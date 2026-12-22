@@ -180,6 +180,8 @@ struct renderer {
   // обращение из relative_spec + relative к spec + jp (общий префикс неймспейсов опускается)
   std::string make_namespace(std::string_view spec, const json_pointer& jp, std::string_view relative_spec,
                              const json_pointer& relative) const;
+  // обращение к операции из server/client её спеки
+  std::string operation_ref(const ir::operation& op) const;
 
   // ===== render_schemas.cpp: схемы =====
 

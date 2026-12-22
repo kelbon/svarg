@@ -17,10 +17,10 @@ static std::string render_bound(const number& n) {
       []<typename T>(T v) -> std::string {
         if constexpr (std::is_same_v<T, int64_t>) {
           if (v == std::numeric_limits<int64_t>::min())
-            return "::svarg::cxx::bound_t(std::numeric_limits<int64_t>::min())";
-          return std::format("::svarg::cxx::bound_t(int64_t({}))", v);
+            return "::svarg::cxx::bound_t(std::numeric_limits<std::int64_t>::min())";
+          return std::format("::svarg::cxx::bound_t(std::int64_t({}))", v);
         } else if constexpr (std::is_same_v<T, uint64_t>) {
-          return std::format("::svarg::cxx::bound_t(uint64_t({}u))", v);
+          return std::format("::svarg::cxx::bound_t(std::uint64_t({}u))", v);
         } else {
           // {} даёт кратчайшее представление, которое читается обратно в то же значение
           return std::format("::svarg::cxx::bound_t(double({}))", v);
@@ -388,9 +388,9 @@ std::string renderer::render_default_value(const ir::schema_ref& type, const Any
         throw invalid();
       case ir::fundamental_e::number:
         if (v.is_int64())
-          return std::format("::svarg::cxx::number(int64_t({}))", v.get_int64());
+          return std::format("::svarg::cxx::number(std::int64_t({}))", v.get_int64());
         if (v.is_uint64())
-          return std::format("::svarg::cxx::number(uint64_t({}ull))", v.get_uint64());
+          return std::format("::svarg::cxx::number(std::uint64_t({}ull))", v.get_uint64());
         if (v.is_double())
           return std::format("::svarg::cxx::number(double({}))", v.get_double());
         throw invalid();
@@ -555,7 +555,7 @@ std::string renderer::render_object_fields(const arrayof<ir::object_field_info>&
   if (!fields.empty()) {
     result +=
         "static constexpr bool svarg_has_field = true;\n"
-        "template <size_t I>\n"
+        "template <std::size_t I>\n"
         "[[nodiscard]] constexpr decltype(auto) svarg_field(this auto&& self) noexcept {\n";
     size_t i = 0;
     auto add = [&](const ir::object_field_info& f) {

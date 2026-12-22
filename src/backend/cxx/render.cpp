@@ -57,6 +57,13 @@ std::string renderer::make_namespace(std::string_view spec, const json_pointer& 
   return namespace_relative(make_namespace(relative_spec, relative), make_namespace(spec, jp));
 }
 
+std::string renderer::operation_ref(const ir::operation& op) const {
+  std::string name = make_cxx_ident(op.id, options);
+  if (options.simple_cxx_identifiers)
+    return name;
+  return std::format("::{}::{}", make_cxx_ident(op.spec, options), name);
+}
+
 std::vector<fs::path> renderer::render_all(fs::path output_dir, dd::generator<render_result> renders) const {
   std::error_code ec;
   // set для одинакового порядка

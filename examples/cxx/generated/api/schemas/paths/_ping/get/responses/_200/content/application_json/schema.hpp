@@ -16,7 +16,7 @@ struct schema {
   }};
 
   static constexpr bool svarg_has_field = true;
-  template <size_t I>
+  template <std::size_t I>
   [[nodiscard]] constexpr decltype(auto) svarg_field(this auto&& self) noexcept {
     if constexpr (I == 0)
       return ::svarg::noadl::forwardLike<decltype(self)>(self.status);
